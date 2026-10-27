@@ -18,6 +18,8 @@ Running the build compiles every icon into a release in `dist/`:
 | `nucleus-icons-32.png` | Indexed PNG atlas of every icon at 32 x 32 |
 | `nucleus-icons-64.png` | Indexed PNG atlas of the few icons that have a 64 x 64 variant, such as brand marks |
 | `nucleus-icons.json` | Manifest including palette, page sizes and the cell positions |
+| `nucleus-motion-<name>.png` | Vertical frame strips for the animated boot logo and loading bars, on the same palette |
+| `nucleus-motion.json` | Frame size, count, rate and layout of each strip |
 | `LICENSE` | The licence for the artwork and tooling |
 
 Both PNG pages use an 8 bit palette with index 0 transparent and every other
@@ -42,7 +44,10 @@ The manifest looks like this:
 ```
 
 To draw an icon, you can look up its id/page, and copy the `cell` sized square
-at `x, y` from that page.
+at `x, y` from that page. To play an animation, read its entry in
+`nucleus-motion.json` and step down the strip one frame height at a time at
+the given rate. The frame strips share the atlas palette, so a boot screen can
+load one 256 colour palette for everything.
 
 ## Version 0.1
 
@@ -98,8 +103,10 @@ platform. The SVG sources are supposed to remin easy to edit and review.
 src/
   palette.json          the colour palette, the single source of truth
   icons/<domain>/       SVG sources, one <name>.16.svg and <name>.32.svg per icon
+  motion/<name>/        animation frames as numbered SVGs with a meta.json
 scripts/
-  build.js              compiles dist/ from the sources
+  build.js              compiles the atlas pages from the sources
+  motion.js             compiles the animation strips from src/motion
   lib/palette.js        palette lookup and quantisation, shared with Storybook
   lib/png.js            indexed PNG encoder
   contents.js           refreshes the domain table in this readme

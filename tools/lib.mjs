@@ -88,9 +88,13 @@ export function loops(d) {
   return res
 }
 
+// A canvas size is a number for a square or [width, height] for a frame
+export const dims = size => (Array.isArray(size) ? size : [size, size])
+
 // Even odd scanline fill of axis aligned loops onto a boolean mask
 export function rasterise(d, size) {
-  const mask = new Uint8Array(size * size)
+  const [w, h] = dims(size)
+  const mask = new Uint8Array(w * h)
   const edges = []
   for (const loop of loops(d)) {
     for (const i of range(0, loop.length)) {
@@ -98,10 +102,10 @@ export function rasterise(d, size) {
       if (x0 === x1 && y0 !== y1) edges.push([x0, Math.min(y0, y1), Math.max(y0, y1)])
     }
   }
-  for (const y of range(0, size)) {
+  for (const y of range(0, h)) {
     const xs = edges.filter(([, y0, y1]) => y0 <= y + 0.5 && y + 0.5 < y1).map(e => e[0]).sort((a, b) => a - b)
     for (const i of range(0, Math.floor(xs.length / 2))) {
-      for (const x of range(xs[2 * i], xs[2 * i + 1])) mask[y * size + x] = 1
+      for (const x of range(Math.max(0, xs[2 * i]), Math.min(w, xs[2 * i + 1]))) mask[y * w + x] = 1
     }
   }
   return mask
@@ -109,18 +113,19 @@ export function rasterise(d, size) {
 
 // Paint the layers onto a colour grid: halos first, then fills, then the bevel of every surface layer
 export function render(size, layers) {
-  const colour = new Array(size * size).fill(null)
-  const top = new Int16Array(size * size).fill(-1)
+  const [w, h] = dims(size)
+  const colour = new Array(w * h).fill(null)
+  const top = new Int16Array(w * h).fill(-1)
   const masks = layers.map(l => rasterise(l.d, size))
   masks.forEach((mask, li) => {
     if (layers[li].halo) {
-      for (const y of range(0, size)) for (const x of range(0, size)) {
-        if (!mask[y * size + x]) continue
+      for (const y of range(0, h)) for (const x of range(0, w)) {
+        if (!mask[y * w + x]) continue
         for (const dy of [-1, 0, 1]) for (const dx of [-1, 0, 1]) {
           const nx = x + dx, ny = y + dy
-          if (nx < 0 || ny < 0 || nx >= size || ny >= size || mask[ny * size + nx]) continue
-          colour[ny * size + nx] = layers[li].halo
-          top[ny * size + nx] = -2
+          if (nx < 0 || ny < 0 || nx >= w || ny >= h || mask[ny * w + nx]) continue
+          colour[ny * w + nx] = layers[li].halo
+          top[ny * w + nx] = -2
         }
       }
     }
@@ -134,22 +139,16 @@ export function render(size, layers) {
   layers.forEach((layer, li) => {
     if (!layer.bevel) return
     const { light, dark } = tones(layer.fill)
-    const width = 1
-    let region = masks[li]
-    for (const _ of range(0, width)) {
-      const next = new Uint8Array(region)
-      const at = (x, y) => x >= 0 && y >= 0 && x < size && y < size && region[y * size + x] === 1
-      for (const y of range(0, size)) for (const x of range(0, size)) {
-        if (!at(x, y)) continue
-        const up = at(x, y - 1), down = at(x, y + 1), left = at(x - 1, y), right = at(x + 1, y)
-        const shade = !down || (!right && up)
-        const highlight = !shade && (!up || !left)
-        if (!shade && !highlight) continue
-        next[y * size + x] = 0
-        const i = y * size + x
-        if (top[i] === li) colour[i] = shade ? dark : light
-      }
-      region = next
+    const region = masks[li]
+    const at = (x, y) => x >= 0 && y >= 0 && x < w && y < h && region[y * w + x] === 1
+    for (const y of range(0, h)) for (const x of range(0, w)) {
+      if (!at(x, y)) continue
+      const up = at(x, y - 1), down = at(x, y + 1), left = at(x - 1, y), right = at(x + 1, y)
+      const shade = !down || (!right && up)
+      const highlight = !shade && (!up || !left)
+      if (!shade && !highlight) continue
+      const i = y * w + x
+      if (top[i] === li) colour[i] = shade ? dark : light
     }
   })
   return colour
@@ -157,34 +156,35 @@ export function render(size, layers) {
 
 // Emit one path per colour, merging runs into rectangles greedily
 export function emit(size, colour, title) {
+  const [w, h] = dims(size)
   const byColour = new Map()
-  const used = new Uint8Array(size * size)
-  for (const y of range(0, size)) for (const x of range(0, size)) {
-    const i = y * size + x
+  const used = new Uint8Array(w * h)
+  for (const y of range(0, h)) for (const x of range(0, w)) {
+    const i = y * w + x
     if (!colour[i] || used[i]) continue
     const c = colour[i]
-    let w = 1
-    while (x + w < size && colour[i + w] === c && !used[i + w]) w++
-    let h = 1
-    while (y + h < size) {
+    let runW = 1
+    while (x + runW < w && colour[i + runW] === c && !used[i + runW]) runW++
+    let runH = 1
+    while (y + runH < h) {
       let ok = true
-      for (const k of range(0, w)) {
-        const j = (y + h) * size + x + k
+      for (const k of range(0, runW)) {
+        const j = (y + runH) * w + x + k
         if (colour[j] !== c || used[j]) ok = false
       }
       if (!ok) break
-      h++
+      runH++
     }
-    for (const yy of range(0, h)) for (const k of range(0, w)) used[(y + yy) * size + x + k] = 1
+    for (const yy of range(0, runH)) for (const k of range(0, runW)) used[(y + yy) * w + x + k] = 1
     if (!byColour.has(c)) byColour.set(c, [])
-    byColour.get(c).push(r(x, y, w, h))
+    byColour.get(c).push(r(x, y, runW, runH))
   }
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${size}" height="${size}" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges">\n` +
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}" shape-rendering="crispEdges">\n` +
     `  <title>${title}</title>\n` +
     [...byColour].map(([c, d]) => `  <path fill="${c}" d="${d.join('')}"/>`).join('\n') + '\n</svg>\n'
 }
 
-// Write every icon at 16 and 32 as out/<domain>/<name>.<size>.svg
+// Write every icon at each size it defines as out/<domain>/<name>.<size>.svg
 export function write(out, icons) {
   for (const [id, sizes] of Object.entries(icons)) {
     const [domain, name] = id.split('/')
@@ -192,6 +192,17 @@ export function write(out, icons) {
     for (const size of Object.keys(sizes).map(Number)) writeFileSync(`${out}/${domain}/${name}.${size}.svg`, emit(size, render(size, sizes[size]), name))
   }
   console.log('wrote', Object.keys(icons).length, 'icons')
+}
+
+// Write an animation as out/<name>/<index>.svg frames of one size plus a meta.json with the frame rate
+export function writeFrames(out, name, [w, h], frames, fps) {
+  mkdirSync(`${out}/${name}`, { recursive: true })
+  frames.forEach((layers, i) => {
+    const index = String(i).padStart(2, '0')
+    writeFileSync(`${out}/${name}/${index}.svg`, emit([w, h], render([w, h], layers), `${name} ${index}`))
+  })
+  writeFileSync(`${out}/${name}/meta.json`, JSON.stringify({ width: w, height: h, frames: frames.length, fps }, null, 2) + '\n')
+  console.log('wrote', frames.length, 'frames of', name)
 }
 
 // Shared bodies. Pages keep a white interior of x4..11 y2..13 at 16 and x7..24 y3..27 at 32

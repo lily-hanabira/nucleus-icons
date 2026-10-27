@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="96" height="12" viewBox="0 0 96 12" shape-rendering="crispEdges">
+  <title>bar-progress 00</title>
+  <path fill="#1e2430" d="M1 0h94v1h-94zM0 1h1v10h-1zM95 1h1v10h-1zM1 11h94v1h-94z"/>
+  <path fill="#8a92a4" d="M1 1h94v1h-94z"/>
+  <path fill="#b8bec9" d="M1 2h94v8h-94z"/>
+  <path fill="#dde1e8" d="M1 10h94v1h-94z"/>
+</svg>

@@ -95,6 +95,14 @@ New colours are added to the palette only when a ramp genuinely cannot express
 a surface. Atlas index 0 is reserved for transparency, so the palette holds at
 most 255 colours.
 
+## Motion
+
+Animations live in `src/motion/<name>/` as numbered frame SVGs of one size
+with a `meta.json` giving the frame rate. Frames follow every pixel rule above
+and loop seamlessly. Motion is reserved for a few boot and loading pieces,
+and only what moves changes between frames: outlines, facets and bevels stay
+fixed so the dither reads as shading rather than noise.
+
 ## Domains
 
 Icons are grouped by domain. A domain is a folder under `src/icons`. Current
