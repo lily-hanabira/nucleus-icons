@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>scripting-lua</title>
+  <path fill="#1e2430" d="M1 2h14v1h-14zM1 13h14v1h-14zM1 3h1v10h-1zM14 3h1v10h-1z"/>
+  <path fill="#3fc9c3" d="M2 3h12v1h-12zM2 4h1v9h-1z"/>
+  <path fill="#0f6a6a" d="M3 4h3v1h-3zM3 10h3v1h-3zM7 4h3v2h-3zM12 4h1v2h-1zM3 5h2v1h-2zM3 9h2v1h-2zM3 6h1v3h-1zM7 6h6v2h-6zM11 8h2v1h-2zM10 9h3v1h-3zM9 10h4v1h-4zM3 11h10v1h-10z"/>
+  <path fill="#ffffff" d="M6 4h1v1h-1zM10 4h2v2h-2zM5 5h2v1h-2zM4 6h3v2h-3zM4 8h7v1h-7zM5 9h5v1h-5zM6 10h3v1h-3z"/>
+  <path fill="#3a4150" d="M13 4h1v8h-1zM3 12h11v1h-11z"/>
+</svg>

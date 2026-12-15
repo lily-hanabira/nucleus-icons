@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>security-certificate</title>
+  <path fill="#1e2430" d="M4 3h23v1h-23zM4 4h1v21h-1zM26 4h1v11h-1zM26 16h1v1h-1zM19 15h8v1h-8zM18 16h1v1h-1zM17 17h1v1h-1zM27 17h1v1h-1zM27 25h1v1h-1zM27 27h1v1h-1zM16 18h1v7h-1zM16 27h1v1h-1zM28 18h1v7h-1zM28 28h1v1h-1zM4 25h14v1h-14zM16 26h3v1h-3zM26 26h2v1h-2zM18 27h8v1h-8zM18 28h2v1h-2zM23 28h1v1h-1z"/>
+  <path fill="#ffffff" d="M5 4h21v1h-21zM5 5h1v20h-1z"/>
+  <path fill="#f4f6f8" d="M6 5h19v2h-19zM6 9h19v3h-19zM6 13h19v2h-19zM6 7h2v2h-2zM6 12h2v1h-2zM6 15h2v1h-2zM23 7h2v2h-2zM20 12h5v1h-5zM17 15h2v1h-2zM6 16h12v1h-12zM6 17h11v1h-11zM6 18h10v6h-10z"/>
+  <path fill="#b8bec9" d="M25 5h1v10h-1zM6 24h10v1h-10z"/>
+  <path fill="#163e7a" d="M8 7h15v2h-15z"/>
+  <path fill="#5c6478" d="M8 12h12v1h-12zM8 15h9v1h-9z"/>
+  <path fill="#cf2b2b" d="M19 16h7v1h-7zM19 26h7v1h-7zM18 17h1v1h-1zM24 17h3v1h-3zM17 18h11v1h-11zM17 24h11v1h-11zM17 19h3v5h-3zM25 19h3v5h-3zM18 25h9v1h-9z"/>
+  <path fill="#f6c6da" d="M19 17h5v1h-5z"/>
+  <path fill="#8a1c1c" d="M20 19h5v5h-5zM26 27h1v1h-1z"/>
+</svg>
