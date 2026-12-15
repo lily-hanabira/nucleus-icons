@@ -85,6 +85,19 @@ The table is generated from the sources by `npm run contents`.
 
 ![The first eight icons of every domain at 4x](docs/domains.png)
 
+## Application component icons
+
+Each entry is an atlas ID. Both the 16 px and 32 px artwork are available
+through the standard component catalog in Storybook.
+
+| Use | IDs |
+| --- | --- |
+| Scripting runtimes | `components/scripting-engine`, `components/scripting-javascript`, `components/scripting-lua` |
+| Display and composition | `components/compositor`, `components/display-engine` |
+| Security | `components/security-scanner`, `components/security-lock`, `components/security-encryption`, `components/security-certificate` |
+| Convenience and input | `components/tool-star`, `components/tool-anchor`, `components/tool-touch`, `components/tool-pen` |
+| Legacy compatibility | `components/legacy-emulator`, `components/legacy-chip`, `components/legacy-bridge` |
+
 ## Why it exists
 
 Bastion Nucleus needs a consistent visual language across its shell, agent
