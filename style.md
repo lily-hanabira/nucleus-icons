@@ -110,7 +110,7 @@ domains:
 | devices | Hardware: cpu, display, disk, ports, cards, mouse, power, optical, laptops and desktops with OS badges, a range of computers, consoles and headsets |
 | control | Control panel applets: globe, security, graphics, agent, playback and find, plus system settings such as language, regional, sound, themes, fonts, displays, associations, performance, profiler and memory |
 | actions | Commands: save, delete, properties, cut, copy, paste, undo, redo, next, previous |
-| components | Building blocks: db, tensors, package, container, service, library, font, index, plugin, boxes, and 3d primitives, texture, material, wireframe, camera, light |
+| components | Building blocks for storage, services, 3D, scripting, display, security, input and legacy compatibility |
 | mail | Envelopes: closed, open, send, reply, delete, attachment, urgent |
 | apps | Bundled applications: monitors, editors, viewers, colour picker, theme, debugger, compiler, web, Nucleus tile, the Bloom suite |
 | labels | Numbered and lettered boxes for ordering and keyed lists |

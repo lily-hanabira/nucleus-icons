@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>scripting-lua</title>
+  <path fill="#1e2430" d="M3 4h26v1h-26zM3 27h26v1h-26zM3 5h1v22h-1zM28 5h1v22h-1z"/>
+  <path fill="#3fc9c3" d="M4 5h24v1h-24zM4 6h1v21h-1z"/>
+  <path fill="#0f6a6a" d="M5 6h22v3h-22zM5 9h5v1h-5zM5 25h5v1h-5zM13 9h9v1h-9zM25 9h2v3h-2zM5 10h4v1h-4zM5 24h4v1h-4zM12 10h10v2h-10zM5 11h3v1h-3zM5 23h3v1h-3zM5 12h2v1h-2zM5 22h2v1h-2zM12 12h15v5h-15zM5 13h1v9h-1zM13 17h14v1h-14zM14 18h13v1h-13zM15 19h7v1h-7zM23 19h4v3h-4zM22 22h5v1h-5zM21 23h6v1h-6zM20 24h7v1h-7zM19 25h8v1h-8z"/>
+  <path fill="#3a4150" d="M27 6h1v20h-1zM5 26h23v1h-23z"/>
+  <path fill="#ffffff" d="M10 9h3v1h-3zM22 9h3v3h-3zM9 10h3v1h-3zM8 11h4v1h-4zM7 12h5v1h-5zM6 13h6v4h-6zM6 17h7v1h-7zM6 18h8v1h-8zM6 19h9v1h-9zM22 19h1v1h-1zM6 20h17v2h-17zM7 22h15v1h-15zM8 23h13v1h-13zM9 24h11v1h-11zM10 25h9v1h-9z"/>
+</svg>

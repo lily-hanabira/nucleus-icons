@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32" viewBox="0 0 32 32" shape-rendering="crispEdges">
+  <title>legacy-chip</title>
+  <path fill="#1e2430" d="M7 2h6v1h-6zM19 2h6v1h-6zM7 3h1v3h-1zM7 8h1v3h-1zM7 13h1v3h-1zM7 18h1v3h-1zM7 23h1v3h-1zM7 28h1v1h-1zM24 3h1v1h-1zM23 4h2v2h-2zM23 8h2v3h-2zM23 13h2v3h-2zM23 18h2v3h-2zM23 23h2v3h-2zM2 6h6v2h-6zM2 11h6v2h-6zM2 16h6v2h-6zM2 21h6v2h-6zM2 26h6v2h-6zM23 6h7v2h-7zM23 11h7v2h-7zM23 16h7v2h-7zM23 21h7v2h-7zM23 26h7v2h-7zM11 8h10v1h-10zM11 22h10v1h-10zM11 9h1v13h-1zM20 9h1v1h-1zM19 10h2v11h-2zM13 21h8v1h-8zM9 28h16v1h-16zM7 29h18v1h-18z"/>
+  <path fill="#b8bec9" d="M8 3h5v1h-5zM19 3h5v1h-5zM8 4h1v25h-1zM2 5h5v1h-5zM2 10h5v1h-5zM2 15h5v1h-5zM2 20h5v1h-5zM2 25h5v1h-5zM25 5h5v1h-5zM25 10h5v1h-5zM25 15h5v1h-5zM25 20h5v1h-5zM25 25h5v1h-5zM11 25h2v2h-2z"/>
+  <path fill="#3a4150" d="M9 4h4v1h-4zM19 4h4v1h-4zM9 5h14v3h-14zM9 23h14v2h-14zM9 27h14v1h-14zM9 8h2v15h-2zM9 25h2v2h-2zM21 8h2v15h-2zM13 25h10v2h-10z"/>
+  <path fill="#a98ae6" d="M12 9h8v1h-8zM12 10h1v5h-1zM12 16h1v6h-1zM12 15h5v1h-5z"/>
+  <path fill="#4a2a8a" d="M13 10h6v2h-6zM13 13h6v2h-6zM13 16h6v5h-6zM17 15h2v1h-2z"/>
+  <path fill="#d9c9f5" d="M13 12h6v1h-6z"/>
+</svg>
