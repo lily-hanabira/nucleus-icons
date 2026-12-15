@@ -1,66 +1,7 @@
-// System icons: folders, pages, generic executable, settings and terminal
+// System icons: pages, generic executable, settings and terminal
 import { ink, g1, g2, n2, g3, g4, g5, g6, b2, b3, b4, b6, gr2, gr3, r2, n3, n4, r, circle, tri, diag, S, F, S1, write, page } from './lib.mjs'
 
-// Integers from a up to but not including b
-const range = (a, b) => Array.from({ length: b - a }, (_, i) => a + i)
-
-// Slanted front flap of an open folder. Left edge runs from l0 at the top to l1 at the bottom
-const flap = (top, bottom, right, l0, l1) => {
-  const left = y => Math.round(l0 + ((l1 - l0) * (y - top)) / (bottom - top))
-  let outline = r(left(top), top, right - left(top) + 1, 1) + r(left(bottom), bottom, right - left(bottom) + 1, 1)
-  let fill = ''
-  for (const y of range(top + 1, bottom)) {
-    outline += r(left(y), y, 1, 1) + r(right, y, 1, 1)
-    fill += r(left(y) + 1, y, right - left(y) - 1, 1)
-  }
-  return [outline, fill]
-}
-
-// Closed folder, the base of the folder variants
-const closed = {
-  16: [
-    F(ink, r(1, 2, 7, 3), r(1, 4, 14, 10)),
-    F(n3, r(2, 3, 5, 2)),
-    S(n4, r(2, 5, 12, 8)),
-    F(ink, r(1, 7, 14, 7)),
-    S(n3, r(2, 8, 12, 5)),
-  ],
-  32: [
-    F(ink, r(2, 4, 13, 5), r(2, 8, 28, 20)),
-    S1(n3, r(3, 5, 11, 4)),
-    S(n4, r(3, 9, 26, 18)),
-    F(ink, r(2, 13, 28, 15)),
-    S(n3, r(3, 14, 26, 13)),
-  ],
-}
-
-const [flap16o, flap16f] = flap(7, 13, 14, 6, 1)
-const [flap32o, flap32f] = flap(14, 27, 29, 12, 2)
-
 const icons = {
-  'system/folder-closed': closed,
-  'system/folder-open': {
-    16: [
-      F(ink, r(1, 2, 7, 3), r(1, 4, 14, 10)),
-      F(n3, r(2, 3, 5, 2)),
-      S(n4, r(2, 5, 12, 8)),
-      F(n2, r(2, 5, 12, 2)),
-      F(ink, flap16o),
-      S(n3, flap16f),
-    ],
-    32: [
-      F(ink, r(2, 4, 13, 5), r(2, 8, 28, 20)),
-      S1(n3, r(3, 5, 11, 4)),
-      S(n4, r(3, 9, 26, 18)),
-      F(n2, r(3, 9, 26, 5)),
-      F(ink, flap32o),
-      S(n3, flap32f),
-    ],
-  },
-  'system/folder-system': {
-    16: [...closed[16], F(ink, r(8, 8, 5, 5)), F(b2, r(9, 9, 3, 1)), F(b6, r(9, 10, 3, 2))],
-    32: [...closed[32], F(ink, r(17, 16, 9, 9)), F(b3, r(18, 17, 7, 2)), S1(b6, r(18, 19, 7, 5))],
-  },
   'system/page-blank': page,
   'system/page-text': {
     16: [...page[16], F(g3, r(5, 7, 6, 1), r(5, 9, 6, 1), r(5, 11, 4, 1))],

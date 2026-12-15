@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>legacy-chip</title>
+  <path fill="#3a4150" d="M4 1h8v1h-8zM4 2h1v12h-1zM9 2h2v4h-2zM6 3h3v3h-3zM10 6h1v8h-1zM6 11h4v3h-4zM5 13h1v1h-1z"/>
+  <path fill="#ffffff" d="M1 2h1v1h-1zM12 2h1v1h-1zM1 5h1v1h-1zM12 5h1v1h-1zM1 8h1v1h-1zM12 8h1v1h-1zM1 11h1v1h-1zM12 11h1v1h-1z"/>
+  <path fill="#dde1e8" d="M2 2h1v1h-1zM13 2h1v1h-1zM2 5h1v1h-1zM13 5h1v1h-1zM2 8h1v1h-1zM13 8h1v1h-1zM2 11h1v1h-1zM13 11h1v1h-1z"/>
+  <path fill="#8a92a4" d="M3 2h1v2h-1zM14 2h1v2h-1zM1 3h2v1h-2zM12 3h2v1h-2zM3 5h1v2h-1zM14 5h1v2h-1zM1 6h2v1h-2zM12 6h2v1h-2zM3 8h1v2h-1zM14 8h1v2h-1zM1 9h2v1h-2zM12 9h2v1h-2zM3 11h1v2h-1zM14 11h1v2h-1zM1 12h2v1h-2zM12 12h2v1h-2z"/>
+  <path fill="#5c6478" d="M5 2h2v1h-2zM5 3h1v10h-1z"/>
+  <path fill="#1e2430" d="M7 2h2v1h-2zM11 2h1v13h-1zM4 14h7v1h-7z"/>
+  <path fill="#f0d6a0" d="M6 6h4v1h-4zM6 7h1v4h-1zM9 7h1v4h-1zM7 8h2v1h-2zM7 10h2v1h-2z"/>
+  <path fill="#a87836" d="M7 7h2v1h-2zM7 9h2v1h-2z"/>
+</svg>
