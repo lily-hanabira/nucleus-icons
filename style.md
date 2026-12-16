@@ -115,6 +115,20 @@ and loop seamlessly. Motion is reserved for a few boot and loading pieces,
 and only what moves changes between frames: outlines, facets and bevels stay
 fixed so the dither reads as shading rather than noise.
 
+## Wallpapers
+
+Desktop tiles live in `src/wallpapers/<name>.svg` at 64 x 64 or 128 x 128. They
+follow the pixel and palette rules above with these differences:
+
+- A tile repeats on both axes with no seam, so anything crossing one edge
+  continues on the opposite one. Every pixel is opaque.
+- Icons come first. Keep a surface to neighbouring steps of one ramp and save
+  white and accents for small details.
+- Ordered dither on a 4 x 4 cell may blend neighbouring steps. It stands in for
+  the gradients that the palette does not have.
+- Judge a tile repeated across a desktop, not alone. A lone bright or empty spot
+  turns into a grid of them.
+
 ## Domains
 
 Icons are grouped by domain. A domain is a folder under `src/icons`. Current

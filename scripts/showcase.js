@@ -21,16 +21,17 @@ const HERO = [
 ]
 
 // Rasterise an SVG at its native size and return a data uri
-const dataUri = (id, size) => {
-  const svg = readFileSync(join(SRC, `${id}.${size}.svg`), 'utf8')
+const rasterUri = path => {
+  const svg = readFileSync(path, 'utf8')
   const png = new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng().toString('base64')
   return `data:image/png;base64,${png}`
 }
+const dataUri = (id, size) => rasterUri(join(SRC, `${id}.${size}.svg`))
 
 // Compose placed images into one upscaled PNG with hard pixels
-function compose(width, height, images, file) {
+function compose(width, height, images, file, scale = SCALE) {
   const parts = images.map(i => `<image x="${i.x}" y="${i.y}" width="${i.size}" height="${i.size}" image-rendering="optimizeSpeed" xlink:href="${i.uri}"/>`)
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * SCALE}" height="${height * SCALE}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${BG}"/>${parts.join('')}</svg>`
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="${width * scale}" height="${height * scale}" viewBox="0 0 ${width} ${height}"><rect width="100%" height="100%" fill="${BG}"/>${parts.join('')}</svg>`
   writeFileSync(join(OUT, file), new Resvg(svg, { font: { loadSystemFonts: false } }).render().asPng())
   console.log(`wrote docs/${file}`)
 }
@@ -57,3 +58,16 @@ domains.forEach((domain, row) => {
   names.forEach((name, col) => images.push({ x: 8 + col * 40, y: 8 + row * 40, size: 32, uri: dataUri(`${domain}/${name}`, 32) }))
 })
 compose(16 + perRow * 40, 16 + domains.length * 40, images, 'domains.png')
+
+// Wallpaper sampler: every tile repeated over a 256 pixel panel, four to a row at 2x
+const WALLS = join(ROOT, 'src', 'wallpapers')
+const panel = 256
+const walls = readdirSync(WALLS).filter(f => f.endsWith('.svg'))
+const repeats = walls.flatMap((file, i) => {
+  const path = join(WALLS, file)
+  const size = Number(/width="(\d+)"/.exec(readFileSync(path, 'utf8'))[1])
+  const uri = rasterUri(path), n = panel / size
+  const left = 8 + (i % 4) * (panel + 8), top = 8 + Math.floor(i / 4) * (panel + 8)
+  return Array.from({ length: n * n }, (_, k) => ({ x: left + (k % n) * size, y: top + Math.floor(k / n) * size, size, uri }))
+})
+compose(8 + 4 * (panel + 8), 8 + Math.ceil(walls.length / 4) * (panel + 8), repeats, 'wallpapers.png', 2)
