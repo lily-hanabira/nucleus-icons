@@ -1,0 +1,19 @@
+{
+  "glow_white": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "glow_warm": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "glow_cool": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "glow_red": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "glow_green": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "glow_violet": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "halo": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "flare_star": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "flare_streak": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "flare_ghost": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "light_cone": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "light_shafts": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "spark": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "sparks_burst": {"width":64,"height":64,"frames":8,"fps":15,"loop":false,"blend":"add","anchor":"center"},
+  "sparkle": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"center"},
+  "firefly": {"width":64,"height":64,"frames":8,"fps":6,"loop":true,"blend":"add","anchor":"center"},
+  "electric_arc": {"width":64,"height":64,"frames":6,"fps":15,"loop":true,"blend":"add","anchor":"horizon"}
+}

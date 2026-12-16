@@ -1,0 +1,9 @@
+{
+  "shadow_blob": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "scorch": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "puddle": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "crack_decal": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "footprints": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile"},
+  "tyre_tracks": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile"},
+  "cobweb": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"}
+}

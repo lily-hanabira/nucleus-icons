@@ -1,0 +1,10 @@
+{
+  "smoke_white": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "smoke_grey": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "smoke_black": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "smoke_toxic": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "smoke_magic": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "steam": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "dust": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "smoke_column": {"width":64,"height":64,"frames":8,"fps":8,"loop":true,"blend":"alpha","anchor":"bottom"}
+}

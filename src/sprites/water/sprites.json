@@ -1,0 +1,7 @@
+{
+  "splash": {"width":64,"height":64,"frames":8,"fps":14,"loop":false,"blend":"alpha","anchor":"bottom"},
+  "ripple": {"width":64,"height":64,"frames":8,"fps":8,"loop":false,"blend":"alpha","anchor":"center"},
+  "bubble": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "droplet": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "foam": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[0.02,0.05]}
+}

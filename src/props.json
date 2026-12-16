@@ -1,0 +1,1239 @@
+{
+  "chair_wood": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.44,0.05],"at":[-0.185,0,-0.185],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.44,0.05],"at":[0.185,0,-0.185],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.44,0.05],"at":[-0.185,0,0.185],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.44,0.05],"at":[0.185,0,0.185],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.46,0.04,0.46],"at":[0,0.44,0],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.5,0.05],"at":[-0.185,0.48,-0.185],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.5,0.05],"at":[0.185,0.48,-0.185],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.36,0.07,0.025],"at":[0,0.6,-0.185],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[0.36,0.07,0.025],"at":[0,0.74,-0.185],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[0.36,0.07,0.025],"at":[0,0.88,-0.185],"along":"x"}
+    ]
+  },
+  "chair_cushioned": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.4,0.05],"at":[-0.225,0,-0.215],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.4,0.05],"at":[0.225,0,-0.215],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.4,0.05],"at":[-0.225,0,0.215],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.4,0.05],"at":[0.225,0,0.215],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.54,0.07,0.52],"at":[0,0.38,0],"along":"x"},
+      {"shape":"box","texture":"cushion_red","size":[0.5,0.09,0.48],"at":[0,0.45,0.01],"taper":[0.92,0.92],"tile":0.5},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.62,0.06],"at":[-0.24,0.45,-0.22],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.62,0.06],"at":[0.24,0.45,-0.22],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.54,0.08,0.06],"at":[0,1.03,-0.22],"along":"x"},
+      {"shape":"box","texture":"cushion_red","size":[0.42,0.46,0.08],"at":[0,0.55,-0.2],"tile":0.42}
+    ]
+  },
+  "armchair": {
+    "group": "seating",
+    "parts": [
+      {"shape":"lathe","texture":"wood_walnut","profile":[[0.03,0],[0.03,0.12]],"at":[-0.36,0,-0.32],"along":"y","sides":6},
+      {"shape":"lathe","texture":"wood_walnut","profile":[[0.03,0],[0.03,0.12]],"at":[0.36,0,-0.32],"along":"y","sides":6},
+      {"shape":"lathe","texture":"wood_walnut","profile":[[0.03,0],[0.03,0.12]],"at":[-0.36,0,0.32],"along":"y","sides":6},
+      {"shape":"lathe","texture":"wood_walnut","profile":[[0.03,0],[0.03,0.12]],"at":[0.36,0,0.32],"along":"y","sides":6},
+      {"shape":"box","texture":"velvet_green","size":[0.9,0.24,0.8],"at":[0,0.12,0]},
+      {"shape":"box","texture":"cushion_green","size":[0.58,0.14,0.62],"at":[0,0.36,0.08],"taper":[0.94,0.94],"tile":0.6},
+      {"shape":"box","texture":"cushion_green","size":[0.66,0.62,0.18],"at":[0,0.36,-0.31],"tile":0.6},
+      {"shape":"box","texture":"velvet_green","size":[0.14,0.26,0.78],"at":[-0.38,0.36,0]},
+      {"shape":"lathe","texture":"velvet_green","profile":[[0.09,0],[0.09,0.8]],"at":[-0.38,0.62,-0.4],"turn":[90,0,0],"sides":8},
+      {"shape":"box","texture":"velvet_green","size":[0.14,0.26,0.78],"at":[0.38,0.36,0]},
+      {"shape":"lathe","texture":"velvet_green","profile":[[0.09,0],[0.09,0.8]],"at":[0.38,0.62,-0.4],"turn":[90,0,0],"sides":8}
+    ]
+  },
+  "sofa": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"wood_walnut","size":[0.06,0.1,0.06],"at":[-0.86,0,-0.34],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.06,0.1,0.06],"at":[0.86,0,-0.34],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.06,0.1,0.06],"at":[-0.86,0,0.34],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.06,0.1,0.06],"at":[0.86,0,0.34],"along":"y"},
+      {"shape":"box","texture":"cushion_velvet_blue","size":[1.9,0.26,0.84],"at":[0,0.1,0],"tile":0.8},
+      {"shape":"box","texture":"velvet_blue","size":[0.82,0.15,0.64],"at":[-0.42,0.36,0.08],"taper":[0.96,0.94]},
+      {"shape":"box","texture":"velvet_blue","size":[0.82,0.46,0.16],"at":[-0.42,0.46,-0.28],"turn":[-8,0,0]},
+      {"shape":"box","texture":"velvet_blue","size":[0.82,0.15,0.64],"at":[0.42,0.36,0.08],"taper":[0.96,0.94]},
+      {"shape":"box","texture":"velvet_blue","size":[0.82,0.46,0.16],"at":[0.42,0.46,-0.28],"turn":[-8,0,0]},
+      {"shape":"box","texture":"velvet_blue","size":[0.16,0.54,0.84],"at":[-0.92,0.1,0]},
+      {"shape":"box","texture":"velvet_blue","size":[0.16,0.54,0.84],"at":[0.92,0.1,0]},
+      {"shape":"box","texture":"velvet_blue","size":[1.9,0.7,0.12],"at":[0,0.1,-0.4]},
+      {"shape":"box","texture":"pillow_linen","size":[0.38,0.34,0.12],"at":[-0.6,0.52,-0.08],"turn":[-18,14,8],"fit":"face"},
+      {"shape":"box","texture":"seigaiha","size":[0.38,0.34,0.12],"at":[0.62,0.52,-0.08],"turn":[-18,-14,-6],"tile":0.4}
+    ]
+  },
+  "stool": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.5,0.05],"at":[-0.12,0,-0.12],"along":"y","turn":[-4.8,0,4.8]},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.5,0.05],"at":[0.12,0,-0.12],"along":"y","turn":[-4.8,0,-4.8]},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.5,0.05],"at":[-0.12,0,0.12],"along":"y","turn":[4.8,0,4.8]},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.5,0.05],"at":[0.12,0,0.12],"along":"y","turn":[4.8,0,-4.8]},
+      {"shape":"lathe","texture":"wood_oak","profile":[[0.19,0],[0.19,0.06]],"at":[0,0.46,0],"along":"y"}
+    ]
+  },
+  "bench": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"wood_beam_dark","size":[0.08,0.42,0.3],"at":[-0.62,0,0],"along":"y"},
+      {"shape":"box","texture":"wood_beam_dark","size":[0.08,0.42,0.3],"at":[0.62,0,0],"along":"y"},
+      {"shape":"box","texture":"wood_beam","size":[1.6,0.07,0.34],"at":[0,0.42,0],"along":"x"},
+      {"shape":"box","texture":"wood_beam_dark","size":[1.2,0.06,0.05],"at":[0,0.18,0],"along":"x"}
+    ]
+  },
+  "bench_park": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"iron_cast","size":[0.06,0.44,0.42],"at":[-0.65,0,0]},
+      {"shape":"box","texture":"iron_cast","size":[0.05,0.5,0.05],"at":[-0.65,0.4,-0.22],"turn":[-12,0,0]},
+      {"shape":"box","texture":"iron_cast","size":[0.06,0.44,0.42],"at":[0.65,0,0]},
+      {"shape":"box","texture":"iron_cast","size":[0.05,0.5,0.05],"at":[0.65,0.4,-0.22],"turn":[-12,0,0]},
+      {"shape":"box","texture":"wood_planks_painted","size":[1.6,0.04,0.12],"at":[0,0.44,-0.15],"along":"x"},
+      {"shape":"box","texture":"wood_planks_painted","size":[1.6,0.04,0.12],"at":[0,0.44,0],"along":"x"},
+      {"shape":"box","texture":"wood_planks_painted","size":[1.6,0.04,0.12],"at":[0,0.44,0.15],"along":"x"},
+      {"shape":"box","texture":"wood_planks_painted","size":[1.6,0.12,0.04],"at":[0,0.54,-0.25],"along":"x","turn":[-12,0,0]},
+      {"shape":"box","texture":"wood_planks_painted","size":[1.6,0.12,0.04],"at":[0,0.7,-0.282],"along":"x","turn":[-12,0,0]}
+    ]
+  },
+  "pew": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"wood_walnut","size":[0.08,0.95,0.5],"at":[-0.95,0,0],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.08,0.95,0.5],"at":[0.95,0,0],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[1.84,0.05,0.4],"at":[0,0.42,0.04],"along":"x"},
+      {"shape":"box","texture":"panel_walnut","size":[1.84,0.5,0.05],"at":[0,0.45,-0.2],"along":"x","turn":[-6,0,0],"tile":0.5},
+      {"shape":"box","texture":"wood_walnut","size":[1.84,0.4,0.04],"at":[0,0,-0.12],"along":"x"}
+    ]
+  },
+  "throne": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"marble_red","size":[1.3,0.16,1.2],"at":[0,0,0.1]},
+      {"shape":"box","texture":"gold_leaf","size":[0.9,0.36,0.7],"at":[0,0.16,0]},
+      {"shape":"box","texture":"cushion_red","size":[0.72,0.12,0.62],"at":[0,0.52,0.04],"tile":0.5},
+      {"shape":"box","texture":"gilded_panel","size":[0.94,1.5,0.12],"at":[0,0.4,-0.34]},
+      {"shape":"box","texture":"cushion_red","size":[0.66,0.96,0.08],"at":[0,0.62,-0.26],"tile":0.5},
+      {"shape":"box","texture":"gold_leaf","size":[0.94,0.3,0.12],"at":[0,1.9,-0.34],"taper":[0,1]},
+      {"shape":"box","texture":"gilded_panel","size":[0.1,0.34,0.62],"at":[-0.42,0.52,0]},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0,0],[0.04,0.011],[0.069,0.04],[0.08,0.08],[0.069,0.12],[0.04,0.149],[0,0.16]],"at":[-0.42,0.84,0.3],"sides":10},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.049,0.021],[0.07,0.07],[0.049,0.119],[0,0.14]],"at":[-0.42,1.9,-0.34],"sides":8,"facet":true},
+      {"shape":"box","texture":"gilded_panel","size":[0.1,0.34,0.62],"at":[0.42,0.52,0]},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0,0],[0.04,0.011],[0.069,0.04],[0.08,0.08],[0.069,0.12],[0.04,0.149],[0,0.16]],"at":[0.42,0.84,0.3],"sides":10},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.049,0.021],[0.07,0.07],[0.049,0.119],[0,0.14]],"at":[0.42,1.9,-0.34],"sides":8,"facet":true}
+    ]
+  },
+  "chair_office": {
+    "group": "seating",
+    "parts": [
+      {"shape":"box","texture":"plastic_black","size":[0.05,0.04,0.32],"at":[0,0.06,0.16],"turn":[0,0,0]},
+      {"shape":"lathe","texture":"rubber","profile":[[0,0],[0.025,0.01],[0.035,0.035],[0.025,0.06],[0,0.07]],"at":[0,0,0.304],"sides":6},
+      {"shape":"box","texture":"plastic_black","size":[0.05,0.04,0.32],"at":[0.152,0.06,0.049],"turn":[0,72,0]},
+      {"shape":"lathe","texture":"rubber","profile":[[0,0],[0.025,0.01],[0.035,0.035],[0.025,0.06],[0,0.07]],"at":[0.289,0,0.094],"sides":6},
+      {"shape":"box","texture":"plastic_black","size":[0.05,0.04,0.32],"at":[0.094,0.06,-0.129],"turn":[0,144,0]},
+      {"shape":"lathe","texture":"rubber","profile":[[0,0],[0.025,0.01],[0.035,0.035],[0.025,0.06],[0,0.07]],"at":[0.179,0,-0.246],"sides":6},
+      {"shape":"box","texture":"plastic_black","size":[0.05,0.04,0.32],"at":[-0.094,0.06,-0.129],"turn":[0,216,0]},
+      {"shape":"lathe","texture":"rubber","profile":[[0,0],[0.025,0.01],[0.035,0.035],[0.025,0.06],[0,0.07]],"at":[-0.179,0,-0.246],"sides":6},
+      {"shape":"box","texture":"plastic_black","size":[0.05,0.04,0.32],"at":[-0.152,0.06,0.049],"turn":[0,288,0]},
+      {"shape":"lathe","texture":"rubber","profile":[[0,0],[0.025,0.01],[0.035,0.035],[0.025,0.06],[0,0.07]],"at":[-0.289,0,0.094],"sides":6},
+      {"shape":"lathe","texture":"chrome","profile":[[0.03,0],[0.03,0.38]],"at":[0,0.08,0],"sides":8},
+      {"shape":"box","texture":"carpet_office","size":[0.5,0.09,0.48],"at":[0,0.46,0.02],"taper":[0.9,0.9],"tile":0.5},
+      {"shape":"box","texture":"plastic_black","size":[0.06,0.3,0.04],"at":[0,0.46,-0.24]},
+      {"shape":"box","texture":"carpet_office","size":[0.46,0.56,0.08],"at":[0,0.66,-0.25],"turn":[-6,0,0],"tile":0.5},
+      {"shape":"box","texture":"plastic_black","size":[0.05,0.03,0.28],"at":[-0.28,0.7,0.02]},
+      {"shape":"box","texture":"plastic_black","size":[0.03,0.22,0.04],"at":[-0.28,0.49,-0.02]},
+      {"shape":"box","texture":"plastic_black","size":[0.05,0.03,0.28],"at":[0.28,0.7,0.02]},
+      {"shape":"box","texture":"plastic_black","size":[0.03,0.22,0.04],"at":[0.28,0.49,-0.02]}
+    ]
+  },
+  "table_dining": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_oak","size":[0.08,0.7,0.08],"at":[-0.71,0,-0.38],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.08,0.7,0.08],"at":[0.71,0,-0.38],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.08,0.7,0.08],"at":[-0.71,0,0.38],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[0.08,0.7,0.08],"at":[0.71,0,0.38],"along":"y"},
+      {"shape":"box","texture":"wood_oak","size":[1.4,0.09,0.74],"at":[0,0.63,0],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[1.62,0.05,0.95],"at":[0,0.72,0],"along":"x"}
+    ]
+  },
+  "table_trestle": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_beam_dark","size":[0.1,0.7,0.12],"at":[-0.6,0,0.16],"along":"y","turn":[-14,0,0]},
+      {"shape":"box","texture":"wood_beam_dark","size":[0.1,0.7,0.12],"at":[-0.6,0,-0.16],"along":"y","turn":[14,0,0]},
+      {"shape":"box","texture":"wood_beam_dark","size":[0.1,0.7,0.12],"at":[0.6,0,0.16],"along":"y","turn":[-14,0,0]},
+      {"shape":"box","texture":"wood_beam_dark","size":[0.1,0.7,0.12],"at":[0.6,0,-0.16],"along":"y","turn":[14,0,0]},
+      {"shape":"box","texture":"wood_beam_dark","size":[1.2,0.08,0.08],"at":[0,0.34,0],"along":"x"},
+      {"shape":"box","texture":"wood_planks","size":[1.9,0.07,0.86],"at":[0,0.69,0],"along":"x"}
+    ]
+  },
+  "table_low": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.07,0.3,0.07],"at":[-0.5,0,-0.3],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.07,0.3,0.07],"at":[0.5,0,-0.3],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.07,0.3,0.07],"at":[-0.5,0,0.3],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.07,0.3,0.07],"at":[0.5,0,0.3],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[1.2,0.06,0.8],"at":[0,0.3,0],"along":"x"}
+    ]
+  },
+  "desk": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"laminate_oak","size":[1.6,0.04,0.75],"at":[0,0.71,0],"along":"x"},
+      {"shape":"box","texture":"laminate_oak","size":[0.04,0.71,0.7],"at":[-0.76,0,0],"along":"y"},
+      {"shape":"box","texture":"plastic_white","size":[0.42,0.68,0.64],"at":[0.55,0.02,0],"faces":{"front":"drawers"}},
+      {"shape":"box","texture":"laminate_oak","size":[1.1,0.4,0.03],"at":[-0.2,0.3,-0.3],"along":"x"}
+    ]
+  },
+  "bed": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_cherry","size":[0.08,0.9,0.08],"at":[-0.72,0,-0.98],"along":"y"},
+      {"shape":"box","texture":"wood_cherry","size":[0.08,0.9,0.08],"at":[0.72,0,-0.98],"along":"y"},
+      {"shape":"box","texture":"wood_cherry","size":[0.08,0.5,0.08],"at":[-0.72,0,0.98],"along":"y"},
+      {"shape":"box","texture":"wood_cherry","size":[0.08,0.5,0.08],"at":[0.72,0,0.98],"along":"y"},
+      {"shape":"box","texture":"wood_cherry","size":[1.44,0.22,2],"at":[0,0.16,0],"along":"z"},
+      {"shape":"box","texture":"panel_walnut","size":[1.36,0.5,0.05],"at":[0,0.36,-0.98],"along":"x","tile":0.5},
+      {"shape":"box","texture":"wood_cherry","size":[1.52,0.07,0.1],"at":[0,0.86,-0.98],"along":"x"},
+      {"shape":"box","texture":"mattress_ticking","size":[1.36,0.2,1.9],"at":[0,0.36,0],"tile":0.6},
+      {"shape":"box","texture":"duvet_blue","size":[1.46,0.12,1.32],"at":[0,0.5,0.3],"taper":[0.95,0.96],"tile":0.8},
+      {"shape":"box","texture":"duvet_blue","size":[1.47,0.2,1.3],"at":[0,0.34,0.31],"tile":0.8},
+      {"shape":"box","texture":"duvet_white","size":[1.46,0.135,0.22],"at":[0,0.5,-0.42],"tile":0.8},
+      {"shape":"box","texture":"pillow_linen","size":[0.58,0.15,0.36],"at":[-0.34,0.56,-0.72],"turn":[12,0,0],"taper":[0.8,0.7],"fit":"face"},
+      {"shape":"box","texture":"pillow_linen","size":[0.58,0.15,0.36],"at":[0.34,0.56,-0.72],"turn":[12,0,0],"taper":[0.8,0.7],"fit":"face"}
+    ]
+  },
+  "futon": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"tatami","size":[1.2,0.04,2.1],"at":[0,0,0]},
+      {"shape":"box","texture":"duvet_white","size":[1,0.1,1.9],"at":[0,0.04,0],"taper":[0.96,0.98]},
+      {"shape":"box","texture":"seigaiha","size":[1.06,0.08,1.2],"at":[0,0.12,0.35],"taper":[0.95,0.96],"tile":0.8},
+      {"shape":"box","texture":"pillow_linen","size":[0.5,0.12,0.28],"at":[0,0.14,-0.72],"taper":[0.8,0.7],"fit":"face"}
+    ]
+  },
+  "wardrobe": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_pine","size":[1.2,1.9,0.6],"at":[0,0.08,0],"along":"y","faces":{"front":"cupboard"}},
+      {"shape":"box","texture":"wood_pine","size":[1.3,0.08,0.68],"at":[0,1.98,0],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[1.26,0.08,0.64],"at":[0,0,0],"along":"x"}
+    ]
+  },
+  "drawers": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_oak","size":[0.95,0.82,0.5],"at":[0,0.06,0],"along":"x","faces":{"front":"drawers"}},
+      {"shape":"box","texture":"wood_oak","size":[1.02,0.04,0.55],"at":[0,0.88,0],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[0.06,0.06,0.06],"at":[-0.42,0,-0.2],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[0.06,0.06,0.06],"at":[0.42,0,-0.2],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[0.06,0.06,0.06],"at":[-0.42,0,0.2],"along":"x"},
+      {"shape":"box","texture":"wood_oak","size":[0.06,0.06,0.06],"at":[0.42,0,0.2],"along":"x"}
+    ]
+  },
+  "bookcase": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_walnut","size":[1.1,1.9,0.34],"at":[0,0.06,0],"along":"y","faces":{"front":"shelf_books"}},
+      {"shape":"box","texture":"wood_walnut","size":[1.18,0.07,0.4],"at":[0,1.96,0],"along":"x"},
+      {"shape":"box","texture":"wood_walnut","size":[1.14,0.06,0.36],"at":[0,0,0],"along":"x"}
+    ]
+  },
+  "shelf_wall": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_pine","size":[1.1,0.04,0.26],"at":[0,0,0.13],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[1.1,0.04,0.26],"at":[0,0.36,0.13],"along":"x"},
+      {"shape":"box","texture":"iron_wrought","size":[0.03,0.44,0.03],"at":[-0.42,-0.06,0.015]},
+      {"shape":"box","texture":"iron_wrought","size":[0.03,0.44,0.03],"at":[0.42,-0.06,0.015]},
+      {"shape":"lathe","texture":"ceramic_blue","profile":[[0.07,0],[0.05,0.16]],"at":[-0.4,0.04,0.13]},
+      {"shape":"lathe","texture":"pot_clay","profile":[[0.07,0],[0.05,0.19]],"at":[-0.22,0.04,0.13]},
+      {"shape":"lathe","texture":"ceramic_celadon","profile":[[0.07,0],[0.05,0.22]],"at":[-0.02,0.04,0.13]},
+      {"shape":"box","texture":"wood_walnut","size":[0.5,0.26,0.17],"at":[0.2,0.4,0.13],"along":"x","faces":{"front":"shelf_books"},"repeat":[1,0.3]}
+    ]
+  },
+  "window_ledge": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"panel","texture":"window_sash","size":[1,1.25],"at":[0,0.1,0.02]},
+      {"shape":"box","texture":"wood_pine","size":[1.3,0.05,0.3],"at":[0,0.06,0.15],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[0.05,0.18,0.2],"at":[-0.4,-0.12,0.1],"along":"z","taper":[1,1]},
+      {"shape":"box","texture":"wood_pine","size":[0.05,0.18,0.2],"at":[0.4,-0.12,0.1],"along":"z","taper":[1,1]},
+      {"shape":"lathe","texture":"pot_clay","profile":[[0.075,0],[0.1,0.16]],"at":[0.36,0.11,0.16]},
+      {"shape":"lathe","texture":"leaves","profile":[[0,0],[0.106,0.044],[0.15,0.15],[0.106,0.256],[0,0.3]],"at":[0.36,0.24,0.16],"sides":8,"tile":0.4},
+      {"shape":"box","texture":"curtain_cream","size":[0.26,1.45,0.06],"at":[-0.6,0.05,0.08],"tile":0.8},
+      {"shape":"box","texture":"curtain_cream","size":[0.26,1.45,0.06],"at":[0.6,0.05,0.08],"tile":0.8},
+      {"shape":"lathe","texture":"wood_walnut","profile":[[0.02,0],[0.02,1.6]],"at":[-0.8,1.5,0.08],"along":"y","turn":[0,0,-90],"sides":6}
+    ]
+  },
+  "mirror_standing": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_walnut","size":[0.56,1.5,0.05],"at":[0,0.12,0],"along":"y","turn":[-8,0,0],"faces":{"front":"mirror"}},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,1.15,0.05],"at":[-0.31,0,-0.08],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,1.15,0.05],"at":[0.31,0,-0.08],"along":"y"},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.05,0.5],"at":[-0.31,0,-0.06],"along":"z"},
+      {"shape":"box","texture":"wood_walnut","size":[0.05,0.05,0.5],"at":[0.31,0,-0.06],"along":"z"}
+    ]
+  },
+  "folding_screen": {
+    "group": "furniture",
+    "parts": [
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.6,1.5,0.03],"at":[-0.84,0,0],"along":"y","turn":[0,-22,0],"faces":{"front":"byobu_gold"}},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.6,1.5,0.03],"at":[-0.28,0,0],"along":"y","turn":[0,22,0],"faces":{"front":"byobu_gold"}},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.6,1.5,0.03],"at":[0.28,0,0],"along":"y","turn":[0,-22,0],"faces":{"front":"byobu_gold"}},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.6,1.5,0.03],"at":[0.84,0,0],"along":"y","turn":[0,22,0],"faces":{"front":"byobu_gold"}}
+    ]
+  },
+  "lamp_table": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"lathe","texture":"ceramic_celadon","profile":[[0.09,0],[0.09,0.03]],"at":[0,0,0]},
+      {"shape":"lathe","texture":"ceramic_celadon","profile":[[0.05,0],[0.1,0.08],[0.11,0.15],[0.05,0.26],[0.03,0.3]],"at":[0,0.03,0]},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.012,0],[0.012,0.1]],"at":[0,0.32,0],"sides":6},
+      {"shape":"lathe","texture":"lamp_shade","profile":[[0.18,0],[0.11,0.22]],"at":[0,0.38,0],"open":"both","double":true,"fit":"face"}
+    ]
+  },
+  "lamp_floor": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.15,0],[0.15,0.03]],"at":[0,0,0]},
+      {"shape":"lathe","texture":"iron_wrought","profile":[[0.015,0],[0.015,1.4]],"at":[0,0.03,0],"sides":6},
+      {"shape":"lathe","texture":"lamp_shade","profile":[[0.24,0],[0.15,0.28]],"at":[0,1.36,0],"open":"both","double":true,"fit":"face"}
+    ]
+  },
+  "lamp_desk": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"lathe","texture":"plastic_green","profile":[[0.1,0],[0.1,0.03]],"at":[0,0,0]},
+      {"shape":"box","texture":"chrome","size":[0.02,0.34,0.02],"at":[0,0.02,0],"turn":[-20,0,0]},
+      {"shape":"box","texture":"chrome","size":[0.02,0.3,0.02],"at":[0,0.33,-0.11],"turn":[55,0,0]},
+      {"shape":"lathe","texture":"plastic_green","profile":[[0.1,0],[0.07,0.08],[0.03,0.12]],"at":[0,0.42,0.15],"open":"bottom","double":true},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.032,0.013],[0.045,0.045],[0.032,0.077],[0,0.09]],"at":[0,0.42,0.15],"sides":8}
+    ]
+  },
+  "lantern": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"box","texture":"iron_wrought","size":[0.2,0.03,0.2],"at":[0,0,0]},
+      {"shape":"box","texture":"iron_wrought","size":[0.16,0.24,0.16],"at":[0,0.03,0],"faces":{"front":"lantern_glass","back":"lantern_glass","left":"lantern_glass","right":"lantern_glass"}},
+      {"shape":"box","texture":"iron_wrought","size":[0.22,0.1,0.22],"at":[0,0.27,0],"taper":[0.25,0.25]},
+      {"shape":"lathe","texture":"iron_wrought","profile":[[0.012,0],[0.012,0.06]],"at":[0,0.37,0],"sides":5}
+    ]
+  },
+  "lantern_paper_red": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"lathe","texture":"wood_lacquer_black","profile":[[0.1,0],[0.1,0.03]],"at":[0,0,0],"along":"y"},
+      {"shape":"lathe","texture":"lamp_paper_red","profile":[[0.1,0],[0.17,0.08],[0.2,0.22],[0.17,0.36],[0.1,0.44]],"at":[0,0.03,0],"repeat":[2,1],"sides":12},
+      {"shape":"lathe","texture":"wood_lacquer_black","profile":[[0.1,0],[0.1,0.03]],"at":[0,0.47,0],"along":"y"}
+    ]
+  },
+  "andon": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.34,0.04,0.34],"at":[0,0,0],"along":"x"},
+      {"shape":"box","texture":"lamp_paper","size":[0.26,0.52,0.26],"at":[0,0.1,0]},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.025,0.66,0.025],"at":[-0.14,0.02,-0.14],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.025,0.66,0.025],"at":[0.14,0.02,-0.14],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.025,0.66,0.025],"at":[-0.14,0.02,0.14],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.025,0.66,0.025],"at":[0.14,0.02,0.14],"along":"y"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.32,0.03,0.32],"at":[0,0.66,0],"along":"x"}
+    ]
+  },
+  "lantern_stone": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"lathe","texture":"granite","profile":[[0.34,0],[0.34,0.14]],"at":[0,0,0],"sides":6,"facet":true},
+      {"shape":"lathe","texture":"granite","profile":[[0.12,0],[0.12,0.6]],"at":[0,0.14,0],"sides":8},
+      {"shape":"lathe","texture":"granite","profile":[[0.18,0],[0.3,0.12]],"at":[0,0.74,0],"sides":6,"facet":true},
+      {"shape":"box","texture":"lantern_stone","size":[0.34,0.34,0.34],"at":[0,0.86,0]},
+      {"shape":"lathe","texture":"mossy_stone","profile":[[0.46,0],[0.42,0.06],[0.14,0.24],[0.06,0.28]],"at":[0,1.2,0],"sides":6,"facet":true},
+      {"shape":"lathe","texture":"granite","profile":[[0,0],[0.04,0.014],[0.069,0.052],[0.08,0.104],[0.069,0.156],[0.04,0.194],[0,0.208]],"at":[0,1.46,0],"sides":10}
+    ]
+  },
+  "chandelier": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.015,0],[0.015,0.7]],"at":[0,0.62,0],"sides":6},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.02,0],[0.1,0.08],[0.06,0.2],[0.09,0.3],[0.03,0.6]],"at":[0,0.05,0]},
+      {"shape":"lathe","texture":"chandelier_crystal","profile":[[0.5,0],[0.56,0.24]],"at":[0,0.06,0],"open":"both","double":true,"repeat":[5,1]},
+      {"shape":"lathe","texture":"chandelier_crystal","profile":[[0.28,0],[0.3,0.2]],"at":[0,-0.1,0],"open":"both","double":true,"repeat":[3,1]},
+      {"shape":"lathe","texture":"trim_gilded","profile":[[0.57,0],[0.57,0.06]],"at":[0,0.29,0],"open":"both","double":true},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[0,0.35,0.56],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[0,0.45,0.56],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[0.329,0.35,0.453],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[0.329,0.45,0.453],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[0.533,0.35,0.173],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[0.533,0.45,0.173],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[0.533,0.35,-0.173],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[0.533,0.45,-0.173],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[0.329,0.35,-0.453],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[0.329,0.45,-0.453],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[0,0.35,-0.56],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[0,0.45,-0.56],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[-0.329,0.35,-0.453],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[-0.329,0.45,-0.453],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[-0.533,0.35,-0.173],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[-0.533,0.45,-0.173],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[-0.533,0.35,0.173],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[-0.533,0.45,0.173],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.1]],"at":[-0.329,0.35,0.453],"sides":6},
+      {"shape":"lathe","texture":"light_bulb","profile":[[0,0],[0.018,0.012],[0.025,0.04],[0.018,0.068],[0,0.08]],"at":[-0.329,0.45,0.453],"sides":6}
+    ]
+  },
+  "street_lamp": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.14,0],[0.08,0.4]],"at":[0,0,0],"sides":8},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.05,0],[0.05,2.9]],"at":[0,0.4,0],"sides":8},
+      {"shape":"box","texture":"iron_cast","size":[0.5,0.04,0.04],"at":[0,2.9,0]},
+      {"shape":"box","texture":"iron_wrought","size":[0.2,0.34,0.2],"at":[0,3.3,0],"faces":{"front":"lantern_glass","back":"lantern_glass","left":"lantern_glass","right":"lantern_glass"}},
+      {"shape":"box","texture":"iron_cast","size":[0.3,0.16,0.3],"at":[0,3.64,0],"taper":[0.2,0.2]}
+    ]
+  },
+  "brazier": {
+    "group": "lighting",
+    "parts": [
+      {"shape":"box","texture":"bronze_gate_band","size":[0.05,0.9,0.05],"at":[0,0,0.2],"along":"y","turn":[-10,0,0]},
+      {"shape":"box","texture":"bronze_gate_band","size":[0.05,0.9,0.05],"at":[0.173,0,-0.1],"along":"y","turn":[-10,120,0]},
+      {"shape":"box","texture":"bronze_gate_band","size":[0.05,0.9,0.05],"at":[-0.173,0,-0.1],"along":"y","turn":[-10,240,0]},
+      {"shape":"lathe","texture":"metal_copper","profile":[[0.1,0],[0.3,0.1],[0.38,0.24]],"at":[0,0.78,0],"open":"top","double":true},
+      {"shape":"lathe","texture":"forge_coals","profile":[[0.35,0],[0.35,0.02]],"at":[0,0.95,0],"tile":0.5}
+    ]
+  },
+  "anvil": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.28,0],[0.28,0.46]],"at":[0,0,0],"cap":"wood_log_end"},
+      {"shape":"box","texture":"anvil_iron","size":[0.34,0.08,0.24],"at":[0,0.46,0],"taper":[0.8,0.8]},
+      {"shape":"box","texture":"anvil_iron","size":[0.2,0.12,0.14],"at":[0,0.54,0]},
+      {"shape":"box","texture":"anvil_iron","size":[0.42,0.12,0.18],"at":[0.02,0.66,0]},
+      {"shape":"lathe","texture":"anvil_iron","profile":[[0.075,0],[0.06,0.14],[0.02,0.28]],"at":[-0.18,0.71,0],"turn":[0,0,90],"sides":8}
+    ]
+  },
+  "forge": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"box","texture":"firebrick","size":[1.3,0.72,0.95],"at":[0,0,0]},
+      {"shape":"box","texture":"firebrick","size":[1.3,0.14,0.16],"at":[0,0.72,-0.4]},
+      {"shape":"box","texture":"firebrick","size":[1.3,0.14,0.12],"at":[0,0.72,0.42]},
+      {"shape":"box","texture":"firebrick","size":[0.14,0.14,0.72],"at":[-0.58,0.72,0]},
+      {"shape":"box","texture":"firebrick","size":[0.14,0.14,0.72],"at":[0.58,0.72,0]},
+      {"shape":"panel","texture":"forge_coals","size":[1.04,0.7],"at":[0,0.8,0.36],"turn":[-90,0,0],"tile":0.6},
+      {"shape":"box","texture":"iron_wrought","size":[0.07,0.66,0.07],"at":[-0.57,0.86,-0.4]},
+      {"shape":"box","texture":"iron_wrought","size":[0.07,0.66,0.07],"at":[0.57,0.86,-0.4]},
+      {"shape":"box","texture":"iron_wrought","size":[0.07,0.66,0.07],"at":[-0.57,0.86,0.4]},
+      {"shape":"box","texture":"iron_wrought","size":[0.07,0.66,0.07],"at":[0.57,0.86,0.4]},
+      {"shape":"box","texture":"steel_riveted","size":[1.36,0.7,1],"at":[0,1.5,0],"taper":[0.36,0.4],"tile":0.8,"faces":{"bottom":"soot"}},
+      {"shape":"box","texture":"firebrick","size":[0.46,1,0.38],"at":[0,2.2,0]},
+      {"shape":"box","texture":"metal_hot","size":[0.04,0.03,0.5],"at":[0.2,0.84,0.28],"turn":[4,20,0],"tile":0.4}
+    ]
+  },
+  "hammer": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"wood_oak","profile":[[0.016,0],[0.016,0.32]],"at":[0,0,0],"along":"y","sides":6},
+      {"shape":"box","texture":"anvil_iron","size":[0.14,0.055,0.055],"at":[0.01,0.3,0],"tile":0.3}
+    ]
+  },
+  "tongs": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"box","texture":"iron_wrought","size":[0.015,0.5,0.015],"at":[-0.04,0,0],"turn":[0,0,-7]},
+      {"shape":"box","texture":"iron_wrought","size":[0.015,0.5,0.015],"at":[0.04,0,0],"turn":[0,0,7]}
+    ]
+  },
+  "grindstone": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"box","texture":"wood_beam_dark","size":[0.06,0.62,0.3],"at":[-0.2,0,0],"along":"y","taper":[1,0.3]},
+      {"shape":"box","texture":"wood_beam_dark","size":[0.06,0.62,0.3],"at":[0.2,0,0],"along":"y","taper":[1,0.3]},
+      {"shape":"lathe","texture":"sandstone","profile":[[0.28,0],[0.28,0.12]],"at":[0.06,0.6,0],"turn":[0,0,90],"sides":16},
+      {"shape":"lathe","texture":"iron_wrought","profile":[[0.02,0],[0.02,0.6]],"at":[0.3,0.6,0],"turn":[0,0,90],"sides":6}
+    ]
+  },
+  "broom": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"wood_pine","profile":[[0.014,0],[0.014,1.15]],"at":[0,0.3,0],"along":"y","sides":6},
+      {"shape":"lathe","texture":"broom_bristles","profile":[[0.14,0],[0.11,0.16],[0.035,0.32]],"at":[0,0,0],"fit":"face","repeat":[2,1],"sides":8}
+    ]
+  },
+  "bucket": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"bucket_side","profile":[[0.12,0],[0.165,0.28]],"at":[0,0,0],"open":"top","double":true,"fit":"face"},
+      {"shape":"lathe","texture":"water","profile":[[0.15,0],[0.15,0.01]],"at":[0,0.2,0],"tile":0.4},
+      {"shape":"lathe","texture":"iron_wrought","profile":[[0.165,0],[0.165,0.012]],"at":[0,0.27,-0.005],"arc":180,"turn":[-70,0,0],"open":"both","double":true}
+    ]
+  },
+  "barrel": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"barrel_side","profile":[[0.25,0],[0.31,0.22],[0.33,0.42],[0.31,0.62],[0.25,0.84]],"at":[0,0,0],"fit":"face","repeat":[2,1],"cap":"barrel_lid","sides":14}
+    ]
+  },
+  "keg": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"barrel_side","profile":[[0.25,0],[0.31,0.22],[0.33,0.42],[0.31,0.62],[0.25,0.84]],"at":[0,0.4,-0.42],"fit":"face","repeat":[2,1],"cap":"barrel_lid","sides":14,"turn":[90,0,0]},
+      {"shape":"box","texture":"wood_beam_dark","size":[0.7,0.16,0.1],"at":[0,0,-0.25],"along":"x"},
+      {"shape":"box","texture":"wood_beam_dark","size":[0.7,0.16,0.1],"at":[0,0,0.25],"along":"x"},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.02,0],[0.02,0.12]],"at":[0,0.2,0.42],"turn":[90,0,0],"sides":6}
+    ]
+  },
+  "barrel_oil": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"barrel_oil","profile":[[0.29,0],[0.29,0.88]],"at":[0,0,0],"repeat":[1,1],"cap":"steel_riveted","sides":16},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.04,0],[0.04,0.02]],"at":[0.16,0.88,0],"sides":8}
+    ]
+  },
+  "crate": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"box","texture":"crate_wood","size":[0.7,0.7,0.7],"at":[0,0,0]}
+    ]
+  },
+  "crate_metal": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"box","texture":"crate_metal","size":[1.1,0.6,0.7],"at":[0,0,0]},
+      {"shape":"box","texture":"rubber","size":[0.03,0.05,0.22],"at":[-0.56,0.36,0]},
+      {"shape":"box","texture":"rubber","size":[0.03,0.05,0.22],"at":[0.56,0.36,0]}
+    ]
+  },
+  "chest": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"box","texture":"chest_side","size":[0.9,0.42,0.54],"at":[0,0,0]},
+      {"shape":"lathe","texture":"wood_beam_banded","profile":[[0.27,0],[0.27,0.9]],"at":[-0.45,0.42,0],"arc":180,"turn":[-90,0,-90],"open":"both","sides":8,"repeat":[1.5,1],"along":"y"},
+      {"shape":"lathe","texture":"wood_cherry","profile":[[0.27,0],[0.001,0.001]],"at":[-0.45,0.42,0],"arc":180,"turn":[-90,0,-90],"sides":8,"double":true},
+      {"shape":"lathe","texture":"wood_cherry","profile":[[0.27,0],[0.001,0.001]],"at":[0.45,0.42,0],"arc":180,"turn":[-90,0,-90],"sides":8,"double":true},
+      {"shape":"box","texture":"gold_hammered","size":[0.12,0.16,0.03],"at":[0,0.34,0.28],"tile":0.3}
+    ]
+  },
+  "sack": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"sack","profile":[[0.18,0],[0.24,0.12],[0.22,0.32],[0.09,0.46],[0.13,0.54]],"at":[0,0,0],"tile":0.5,"sides":10},
+      {"shape":"lathe","texture":"rope_coil","profile":[[0.1,0],[0.1,0.03]],"at":[0,0.44,0],"tile":0.2}
+    ]
+  },
+  "basket": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"lathe","texture":"basket_wicker","profile":[[0.2,0],[0.27,0.24]],"at":[0,0,0],"open":"top","double":true,"tile":0.4},
+      {"shape":"lathe","texture":"wicker","profile":[[0.26,0],[0.26,0.03]],"at":[0,0.22,0],"arc":180,"turn":[-90,0,0],"open":"both","double":true}
+    ]
+  },
+  "ladder": {
+    "group": "workshop",
+    "parts": [
+      {"shape":"box","texture":"wood_pine","size":[0.05,2.2,0.04],"at":[-0.2,0,0],"along":"y"},
+      {"shape":"box","texture":"wood_pine","size":[0.05,2.2,0.04],"at":[0.2,0,0],"along":"y"},
+      {"shape":"box","texture":"wood_pine","size":[0.4,0.03,0.03],"at":[0,0.2,0],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[0.4,0.03,0.03],"at":[0,0.5,0],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[0.4,0.03,0.03],"at":[0,0.8,0],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[0.4,0.03,0.03],"at":[0,1.1,0],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[0.4,0.03,0.03],"at":[0,1.4,0],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[0.4,0.03,0.03],"at":[0,1.7,0],"along":"x"},
+      {"shape":"box","texture":"wood_pine","size":[0.4,0.03,0.03],"at":[0,2,0],"along":"x"}
+    ]
+  },
+  "cauldron": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"lathe","texture":"pot_iron","profile":[[0.12,0],[0.28,0.1],[0.32,0.26],[0.25,0.42],[0.28,0.46]],"at":[0,0.1,0],"open":"top","double":true},
+      {"shape":"lathe","texture":"slime","profile":[[0.27,0],[0.27,0.01]],"at":[0,0.46,0],"tile":0.4},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.03,0],[0.03,0.16]],"at":[0,0,0.18],"sides":6},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.03,0],[0.03,0.16]],"at":[0.156,0,-0.09],"sides":6},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.03,0],[0.03,0.16]],"at":[-0.156,0,-0.09],"sides":6}
+    ]
+  },
+  "pot_clay": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"lathe","texture":"pot_clay","profile":[[0.1,0],[0.2,0.14],[0.19,0.3],[0.09,0.42],[0.12,0.48]],"at":[0,0,0],"open":"top","double":true,"fit":"face","repeat":[2,1]}
+    ]
+  },
+  "pan_copper": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"lathe","texture":"pot_copper","profile":[[0.15,0],[0.17,0.08]],"at":[0,0,0],"open":"top","double":true,"tile":0.4},
+      {"shape":"box","texture":"iron_wrought","size":[0.03,0.02,0.24],"at":[0,0.06,0.28]}
+    ]
+  },
+  "sink": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"box","texture":"plastic_white","size":[1,0.8,0.6],"at":[0,0,0],"faces":{"front":"cupboard","top":null}},
+      {"shape":"box","texture":"laminate_walnut","size":[1.04,0.05,0.64],"at":[0,0.8,0],"along":"x"},
+      {"shape":"panel","texture":"sink_steel","size":[0.6,0.44],"at":[0,0.855,0.24],"turn":[-90,0,0]},
+      {"shape":"lathe","texture":"chrome","profile":[[0.018,0],[0.018,0.26]],"at":[0,0.85,-0.25],"sides":6},
+      {"shape":"box","texture":"chrome","size":[0.03,0.03,0.2],"at":[0,1.09,-0.16]},
+      {"shape":"lathe","texture":"chrome","profile":[[0.025,0],[0.025,0.06]],"at":[-0.12,0.85,-0.25],"sides":6},
+      {"shape":"lathe","texture":"chrome","profile":[[0.025,0],[0.025,0.06]],"at":[0.12,0.85,-0.25],"sides":6}
+    ]
+  },
+  "basin_pedestal": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"lathe","texture":"porcelain","profile":[[0.13,0],[0.09,0.7]],"at":[0,0,0]},
+      {"shape":"lathe","texture":"porcelain","profile":[[0.12,0],[0.27,0.12],[0.3,0.18]],"at":[0,0.68,0],"open":"top"},
+      {"shape":"lathe","texture":"basin","profile":[[0.3,0],[0.3,0.005]],"at":[0,0.86,0]},
+      {"shape":"lathe","texture":"chrome","profile":[[0.016,0],[0.016,0.12]],"at":[0,0.86,-0.22],"sides":6},
+      {"shape":"box","texture":"chrome","size":[0.025,0.025,0.12],"at":[0,0.97,-0.17]}
+    ]
+  },
+  "stove": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"box","texture":"enamel_white","size":[0.62,0.86,0.6],"at":[0,0.04,0]},
+      {"shape":"panel","texture":"glass_smoked","size":[0.44,0.3],"at":[0,0.22,0.305],"repeat":[1,1]},
+      {"shape":"box","texture":"plastic_black","size":[0.5,0.36,0.01],"at":[0,0.19,0.296]},
+      {"shape":"box","texture":"chrome","size":[0.46,0.025,0.04],"at":[0,0.6,0.32]},
+      {"shape":"lathe","texture":"plastic_black","profile":[[0.025,0],[0.025,0.03]],"at":[-0.2,0.78,0.3],"turn":[90,0,0],"sides":8},
+      {"shape":"lathe","texture":"plastic_black","profile":[[0.025,0],[0.025,0.03]],"at":[-0.07,0.78,0.3],"turn":[90,0,0],"sides":8},
+      {"shape":"lathe","texture":"plastic_black","profile":[[0.025,0],[0.025,0.03]],"at":[0.07,0.78,0.3],"turn":[90,0,0],"sides":8},
+      {"shape":"lathe","texture":"plastic_black","profile":[[0.025,0],[0.025,0.03]],"at":[0.2,0.78,0.3],"turn":[90,0,0],"sides":8},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.1,0],[0.1,0.02]],"at":[-0.15,0.9,-0.14],"tile":0.2},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.1,0],[0.1,0.02]],"at":[0.15,0.9,-0.14],"tile":0.2},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.1,0],[0.1,0.02]],"at":[-0.15,0.9,0.14],"tile":0.2},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.1,0],[0.1,0.02]],"at":[0.15,0.9,0.14],"tile":0.2}
+    ]
+  },
+  "fridge": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"box","texture":"enamel_white","size":[0.68,1.1,0.62],"at":[0,0.04,0]},
+      {"shape":"box","texture":"enamel_white","size":[0.68,0.56,0.62],"at":[0,1.16,0]},
+      {"shape":"box","texture":"chrome","size":[0.03,0.36,0.04],"at":[0.26,0.7,0.33]},
+      {"shape":"box","texture":"chrome","size":[0.03,0.28,0.04],"at":[0.26,1.24,0.33]},
+      {"shape":"box","texture":"sticky_notes","size":[0.2,0.2,0.005],"at":[-0.14,0.82,0.315],"fit":"face"}
+    ]
+  },
+  "bowl": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"lathe","texture":"ceramic_blue","profile":[[0.05,0],[0.12,0.04],[0.16,0.1]],"at":[0,0,0],"open":"top","double":true,"tile":0.3}
+    ]
+  },
+  "mug": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"lathe","texture":"wood_oak","profile":[[0.05,0],[0.05,0.12]],"at":[0,0,0],"along":"y","sides":8,"tile":0.25,"cap":"foam_sponge"},
+      {"shape":"box","texture":"wood_oak","size":[0.05,0.07,0.015],"at":[0.07,0.025,0],"along":"y","tile":0.25}
+    ]
+  },
+  "bottle": {
+    "group": "kitchen",
+    "parts": [
+      {"shape":"lathe","texture":"glass_green","profile":[[0.04,0],[0.04,0.16],[0.015,0.22],[0.015,0.28]],"at":[0,0,0],"sides":8},
+      {"shape":"lathe","texture":"cork","profile":[[0.014,0],[0.014,0.03]],"at":[0,0.275,0],"sides":6,"tile":0.2},
+      {"shape":"lathe","texture":"paper","profile":[[0.042,0],[0.042,0.07]],"at":[0,0.05,0],"open":"both","tile":0.2}
+    ]
+  },
+  "apple_red": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"apple_red","profile":[[0,0],[0.022,0.006],[0.039,0.021],[0.045,0.041],[0.039,0.062],[0.022,0.077],[0,0.083]],"at":[0,0,0],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.005,0],[0.005,0.018]],"at":[0,0.081,0],"sides":4,"tile":0.1}
+    ]
+  },
+  "apple_green": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"apple_green","profile":[[0,0],[0.022,0.006],[0.039,0.021],[0.045,0.041],[0.039,0.062],[0.022,0.077],[0,0.083]],"at":[0,0,0],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.005,0],[0.005,0.018]],"at":[0,0.081,0],"sides":4,"tile":0.1}
+    ]
+  },
+  "orange": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"orange","profile":[[0,0],[0.023,0.006],[0.04,0.022],[0.046,0.044],[0.04,0.066],[0.023,0.082],[0,0.088]],"at":[0,0,0],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.005,0],[0.005,0.018]],"at":[0,0.086,0],"sides":4,"tile":0.1}
+    ]
+  },
+  "lemon": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"lemon","profile":[[0,0],[0.016,0.006],[0.028,0.021],[0.032,0.042],[0.028,0.062],[0.016,0.078],[0,0.083]],"at":[0,0,0],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.003,0],[0.003,0.013]],"at":[0,0.081,0],"sides":4,"tile":0.1}
+    ]
+  },
+  "strawberry": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"strawberry","profile":[[0,0],[0.011,0.004],[0.019,0.013],[0.022,0.026],[0.019,0.04],[0.011,0.049],[0,0.053]],"at":[0,0,0],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.002,0],[0.002,0.009]],"at":[0,0.051,0],"sides":4,"tile":0.1}
+    ]
+  },
+  "pumpkin": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"pumpkin","profile":[[0,0],[0.1,0.019],[0.173,0.072],[0.2,0.144],[0.173,0.216],[0.1,0.269],[0,0.288]],"at":[0,0,0],"sides":16,"fit":"face","repeat":[2,1]},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.02,0],[0.02,0.08]],"at":[0,0.281,0],"sides":4,"tile":0.1}
+    ]
+  },
+  "melon": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"melon","profile":[[0,0],[0.05,0.013],[0.087,0.047],[0.1,0.095],[0.087,0.143],[0.05,0.177],[0,0.19]],"at":[0,0,0],"sides":10,"fit":"face","repeat":[2,1]},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.01,0],[0.01,0.04]],"at":[0,0.185,0],"sides":4,"tile":0.1}
+    ]
+  },
+  "watermelon_cut": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"watermelon","profile":[[0,0],[0.057,0.013],[0.106,0.05],[0.139,0.105],[0.15,0.17]],"at":[0,0,0],"fit":"face","repeat":[2,1],"cap":"watermelon_flesh","sides":14}
+    ]
+  },
+  "banana": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"banana","profile":[[0.016,0],[0.016,0.05]],"at":[-0.08,0.032,0],"turn":[0,0,-118],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"lemon","profile":[[0.018,0],[0.018,0.05]],"at":[-0.04,0.008,0],"turn":[0,0,-104],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"lemon","profile":[[0.02,0],[0.02,0.05]],"at":[0,0,0],"turn":[0,0,-90],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"lemon","profile":[[0.018,0],[0.018,0.05]],"at":[0.04,0.008,0],"turn":[0,0,-76],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"banana","profile":[[0.016,0],[0.016,0.05]],"at":[0.08,0.032,0],"turn":[0,0,-62],"sides":6,"fit":"face"}
+    ]
+  },
+  "grapes": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0,0.1,0.05],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.032,0.1,-0.035],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.046,0.1,0.004],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.035,0.08,0.027],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.007,0.08,-0.041],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.021,0.08,0.034],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.037,0.06,-0.01],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.032,0.06,-0.017],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.012,0.06,0.032],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.012,0.04,-0.03],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.027,0.04,0.013],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.027,0.04,0.008],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.013,0.02,-0.022],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.005,0.02,0.023],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.018,0.02,-0.013],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"grapes","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.02,0,-0.003],"sides":6,"fit":"face"}
+    ]
+  },
+  "bread": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"bread_crust","profile":[[0,0],[0.05,0.03],[0.065,0.12],[0.05,0.21],[0,0.24]],"at":[-0.12,0.05,0],"turn":[0,0,-90],"fit":"face","repeat":[1,1],"sides":10}
+    ]
+  },
+  "cheese": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"cheese","profile":[[0.14,0],[0.14,0.09]],"at":[0,0,0],"arc":290,"tile":0.25,"open":"both"},
+      {"shape":"panel","texture":"cheese","size":[0.14,0.09],"at":[-0.04,0,-0.057],"turn":[0,-55,0],"tile":0.25,"double":true},
+      {"shape":"panel","texture":"cheese","size":[0.14,0.09],"at":[0.04,0,-0.057],"turn":[0,235,0],"tile":0.25,"double":true},
+      {"shape":"lathe","texture":"cheese","profile":[[0.14,0],[0.001,0.001]],"at":[0,0.09,0],"arc":290,"tile":0.25,"open":"both"}
+    ]
+  },
+  "roast": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"meat","profile":[[0,0],[0.05,0.011],[0.087,0.04],[0.1,0.08],[0.087,0.12],[0.05,0.149],[0,0.16]],"at":[0,0,0],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"alien_bone","profile":[[0.016,0],[0.016,0.12]],"at":[0.08,0.08,0],"turn":[0,0,-80],"sides":6,"tile":0.2}
+    ]
+  },
+  "cake": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"porcelain","profile":[[0.17,0],[0.17,0.015]],"at":[0,0,0]},
+      {"shape":"lathe","texture":"cake","profile":[[0.13,0],[0.13,0.11]],"at":[0,0.015,0],"repeat":[2,1],"fit":"face","cap":"duvet_white"},
+      {"shape":"lathe","texture":"strawberry","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0,0.12,0.09],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"strawberry","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.078,0.12,0.045],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"strawberry","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0.078,0.12,-0.045],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"strawberry","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[0,0.12,-0.09],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"strawberry","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.078,0.12,-0.045],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"strawberry","profile":[[0,0],[0.013,0.005],[0.018,0.018],[0.013,0.031],[0,0.036]],"at":[-0.078,0.12,0.045],"sides":6,"fit":"face"}
+    ]
+  },
+  "fruit_bowl": {
+    "group": "food",
+    "parts": [
+      {"shape":"lathe","texture":"ceramic_blue","profile":[[0.05,0],[0.12,0.04],[0.16,0.1]],"at":[0,0,0],"open":"top","double":true,"tile":0.3},
+      {"shape":"lathe","texture":"apple_red","profile":[[0,0],[0.022,0.006],[0.039,0.021],[0.045,0.041],[0.039,0.062],[0.022,0.077],[0,0.083]],"at":[0,0.04,0.05],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.005,0],[0.005,0.018]],"at":[0,0.121,0.05],"sides":4,"tile":0.1},
+      {"shape":"lathe","texture":"orange","profile":[[0,0],[0.023,0.006],[0.04,0.022],[0.046,0.044],[0.04,0.066],[0.023,0.082],[0,0.088]],"at":[0.07,0.05,-0.03],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.005,0],[0.005,0.018]],"at":[0.07,0.136,-0.03],"sides":4,"tile":0.1},
+      {"shape":"lathe","texture":"apple_green","profile":[[0,0],[0.022,0.006],[0.039,0.021],[0.045,0.041],[0.039,0.062],[0.022,0.077],[0,0.083]],"at":[-0.07,0.05,-0.03],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.005,0],[0.005,0.018]],"at":[-0.07,0.131,-0.03],"sides":4,"tile":0.1},
+      {"shape":"lathe","texture":"lemon","profile":[[0,0],[0.016,0.006],[0.028,0.021],[0.032,0.042],[0.028,0.062],[0.016,0.078],[0,0.083]],"at":[0,0.1,-0.01],"sides":10,"fit":"face"},
+      {"shape":"lathe","texture":"bark_oak","profile":[[0.003,0],[0.003,0.013]],"at":[0,0.181,-0.01],"sides":4,"tile":0.1},
+      {"shape":"lathe","texture":"banana","profile":[[0.016,0],[0.016,0.05]],"at":[-0.08,0.152,-0.07],"turn":[0,0,-118],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"lemon","profile":[[0.018,0],[0.018,0.05]],"at":[-0.04,0.128,-0.07],"turn":[0,0,-104],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"lemon","profile":[[0.02,0],[0.02,0.05]],"at":[0,0.12,-0.07],"turn":[0,0,-90],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"lemon","profile":[[0.018,0],[0.018,0.05]],"at":[0.04,0.128,-0.07],"turn":[0,0,-76],"sides":6,"fit":"face"},
+      {"shape":"lathe","texture":"banana","profile":[[0.016,0],[0.016,0.05]],"at":[0.08,0.152,-0.07],"turn":[0,0,-62],"sides":6,"fit":"face"}
+    ]
+  },
+  "gem_ruby": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0,0,0],"sides":8,"facet":true,"cap":"gem_ruby","fit":"face","repeat":[2,1]}
+    ]
+  },
+  "gem_sapphire": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gem_sapphire","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0,0,0],"sides":8,"facet":true,"cap":"gem_sapphire","fit":"face","repeat":[2,1]}
+    ]
+  },
+  "gem_emerald": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gem_emerald","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0,0,0],"sides":8,"facet":true,"cap":"gem_emerald","fit":"face","repeat":[2,1]}
+    ]
+  },
+  "gem_diamond": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gem_diamond","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0,0,0],"sides":8,"facet":true,"cap":"gem_diamond","fit":"face","repeat":[2,1]}
+    ]
+  },
+  "gem_topaz": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gem_topaz","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0,0,0],"sides":8,"facet":true,"cap":"gem_topaz","fit":"face","repeat":[2,1]}
+    ]
+  },
+  "gem_amethyst": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gem_amethyst","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0,0,0],"sides":8,"facet":true,"cap":"gem_amethyst","fit":"face","repeat":[2,1]}
+    ]
+  },
+  "coin_pile": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"coins_gold","profile":[[0.4,0],[0.3,0.1],[0.12,0.2],[0,0.23]],"at":[0,0,0],"tile":0.4,"sides":11},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0.2,0.14,0.12],"sides":8,"facet":true,"cap":"gem_ruby","fit":"face","repeat":[2,1],"turn":[30,0,20]},
+      {"shape":"lathe","texture":"gem_emerald","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[-0.12,0.19,0.1],"sides":8,"facet":true,"cap":"gem_emerald","fit":"face","repeat":[2,1],"turn":[30,50,20]},
+      {"shape":"lathe","texture":"gem_sapphire","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0.02,0.2,0.14],"sides":8,"facet":true,"cap":"gem_sapphire","fit":"face","repeat":[2,1],"turn":[30,100,20]}
+    ]
+  },
+  "goblet": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.05,0],[0.05,0.015]],"at":[0,0,0]},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.012,0],[0.012,0.08]],"at":[0,0.015,0],"sides":6},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.015,0],[0.05,0.03],[0.055,0.09]],"at":[0,0.09,0],"open":"top","double":true,"tile":0.3},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.009,0.009],[0,0.018]],"at":[0,0.13,0.054],"sides":4,"facet":true},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.009,0.009],[0,0.018]],"at":[0.051,0.13,0.017],"sides":4,"facet":true},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.009,0.009],[0,0.018]],"at":[0.032,0.13,-0.044],"sides":4,"facet":true},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.009,0.009],[0,0.018]],"at":[-0.032,0.13,-0.044],"sides":4,"facet":true},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.009,0.009],[0,0.018]],"at":[-0.051,0.13,0.017],"sides":4,"facet":true}
+    ]
+  },
+  "crown": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.1,0],[0.105,0.05]],"at":[0,0,0],"open":"both","double":true,"tile":0.3},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[0,0.05,0.105],"turn":[6,0,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_sapphire","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[0,0.015,0.105],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[0,0.108,0.111],"sides":6},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[0.074,0.05,0.074],"turn":[6,45,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[0.074,0.015,0.074],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[0.079,0.108,0.079],"sides":6},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[0.105,0.05,0],"turn":[6,90,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_sapphire","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[0.105,0.015,0],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[0.111,0.108,0],"sides":6},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[0.074,0.05,-0.074],"turn":[6,135,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[0.074,0.015,-0.074],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[0.079,0.108,-0.079],"sides":6},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[0,0.05,-0.105],"turn":[6,180,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_sapphire","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[0,0.015,-0.105],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[0,0.108,-0.111],"sides":6},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[-0.074,0.05,-0.074],"turn":[6,225,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[-0.074,0.015,-0.074],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[-0.079,0.108,-0.079],"sides":6},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[-0.105,0.05,0],"turn":[6,270,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_sapphire","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[-0.105,0.015,0],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[-0.111,0.108,0],"sides":6},
+      {"shape":"box","texture":"gold_hammered","size":[0.05,0.06,0.008],"at":[-0.074,0.05,0.074],"turn":[6,315,0],"taper":[0.1,1],"tile":0.3},
+      {"shape":"lathe","texture":"gem_ruby","profile":[[0,0],[0.01,0.006],[0.01,0.018],[0,0.024]],"at":[-0.074,0.015,0.074],"sides":5,"facet":true},
+      {"shape":"lathe","texture":"pearl","profile":[[0,0],[0.006,0.002],[0.008,0.008],[0.006,0.014],[0,0.016]],"at":[-0.079,0.108,0.079],"sides":6}
+    ]
+  },
+  "jewel_box": {
+    "group": "treasure",
+    "parts": [
+      {"shape":"box","texture":"mother_of_pearl","size":[0.3,0.14,0.2],"at":[0,0,0],"tile":0.3},
+      {"shape":"box","texture":"trim_gilded","size":[0.31,0.02,0.21],"at":[0,0,0],"along":"x"},
+      {"shape":"box","texture":"trim_gilded","size":[0.31,0.02,0.21],"at":[0,0.13,0],"along":"x"},
+      {"shape":"box","texture":"velvet_red","size":[0.28,0.01,0.18],"at":[0,0.145,0]},
+      {"shape":"box","texture":"mother_of_pearl","size":[0.3,0.2,0.02],"at":[0,0.14,-0.1],"turn":[-18,0,0],"faces":{"front":"velvet_red"}},
+      {"shape":"lathe","texture":"gem_diamond","profile":[[0.002,0],[0.06,0.07],[0.06,0.085],[0.036,0.11]],"at":[0,0.15,0],"sides":8,"facet":true,"cap":"gem_diamond","fit":"face","repeat":[2,1]}
+    ]
+  },
+  "car": {
+    "group": "city",
+    "parts": [
+      {"shape":"box","texture":"car_paint_red","size":[1.7,0.5,4],"at":[0,0.32,0],"fit":"strip","along":"z","faces":{"front":null,"back":null}},
+      {"shape":"box","texture":"car_paint_red","size":[1.7,0.5,4],"at":[0,0.32,0],"fit":"face","faces":{"left":null,"right":null,"top":null,"bottom":null}},
+      {"shape":"box","texture":"car_paint_red","size":[1.62,0.5,2.2],"at":[0,0.82,-0.25],"taper":[0.82,0.62],"fit":"face","faces":{"front":"glass_smoked","back":"glass_smoked","left":"glass_smoked","right":"glass_smoked"}},
+      {"shape":"box","texture":"car_paint_red","size":[1.3,0.03,1.36],"at":[0,1.31,-0.25],"fit":"face"},
+      {"shape":"box","texture":"leather","size":[1.3,0.3,1.5],"at":[0,0.82,-0.3]},
+      {"shape":"lathe","texture":"tyre_tread","profile":[[0.32,0],[0.32,0.22]],"at":[-0.69,0.32,-1.22],"turn":[0,0,90],"sides":14,"cap":"rubber"},
+      {"shape":"panel","texture":"wheel_alloy","size":[0.6,0.6],"at":[-0.925,0.02,-1.22],"turn":[0,-90,0]},
+      {"shape":"lathe","texture":"tyre_tread","profile":[[0.32,0],[0.32,0.22]],"at":[0.91,0.32,-1.22],"turn":[0,0,90],"sides":14,"cap":"rubber"},
+      {"shape":"panel","texture":"wheel_alloy","size":[0.6,0.6],"at":[0.925,0.02,-1.22],"turn":[0,90,0]},
+      {"shape":"lathe","texture":"tyre_tread","profile":[[0.32,0],[0.32,0.22]],"at":[-0.69,0.32,1.22],"turn":[0,0,90],"sides":14,"cap":"rubber"},
+      {"shape":"panel","texture":"wheel_alloy","size":[0.6,0.6],"at":[-0.925,0.02,1.22],"turn":[0,-90,0]},
+      {"shape":"lathe","texture":"tyre_tread","profile":[[0.32,0],[0.32,0.22]],"at":[0.91,0.32,1.22],"turn":[0,0,90],"sides":14,"cap":"rubber"},
+      {"shape":"panel","texture":"wheel_alloy","size":[0.6,0.6],"at":[0.925,0.02,1.22],"turn":[0,90,0]},
+      {"shape":"lathe","texture":"headlight","profile":[[0.12,0],[0.12,0.03]],"at":[-0.62,0.6,1.99],"turn":[90,0,0]},
+      {"shape":"box","texture":"taillight","size":[0.26,0.12,0.03],"at":[-0.62,0.58,-2.01]},
+      {"shape":"lathe","texture":"headlight","profile":[[0.12,0],[0.12,0.03]],"at":[0.62,0.6,1.99],"turn":[90,0,0]},
+      {"shape":"box","texture":"taillight","size":[0.26,0.12,0.03],"at":[0.62,0.58,-2.01]},
+      {"shape":"panel","texture":"grille_chrome","size":[0.86,0.2],"at":[0,0.5,2.005],"fit":"face"},
+      {"shape":"box","texture":"chrome","size":[1.74,0.13,0.12],"at":[0,0.32,2.03],"fit":"face"},
+      {"shape":"box","texture":"chrome","size":[1.74,0.13,0.12],"at":[0,0.32,-2.03],"fit":"face"}
+    ]
+  },
+  "bus_stop": {
+    "group": "city",
+    "parts": [
+      {"shape":"box","texture":"metal_brushed","size":[0.06,2.2,0.06],"at":[-1.1,0,-0.5]},
+      {"shape":"box","texture":"metal_brushed","size":[0.06,2.2,0.06],"at":[1.1,0,-0.5]},
+      {"shape":"panel","texture":"glass","size":[2.2,1.7],"at":[0,0.3,-0.5],"double":true},
+      {"shape":"box","texture":"metal_brushed","size":[2.4,0.06,1.2],"at":[0,2.2,0]},
+      {"shape":"panel","texture":"poster","size":[0.9,1.3],"at":[0.55,0.5,-0.48],"double":true},
+      {"shape":"box","texture":"mesh_perforated","size":[1.2,0.04,0.32],"at":[-0.4,0.44,-0.28]},
+      {"shape":"box","texture":"metal_brushed","size":[0.04,0.44,0.04],"at":[-0.9,0,-0.28]},
+      {"shape":"box","texture":"metal_brushed","size":[0.04,0.44,0.04],"at":[0.1,0,-0.28]}
+    ]
+  },
+  "hydrant": {
+    "group": "city",
+    "parts": [
+      {"shape":"lathe","texture":"plastic_red","profile":[[0.13,0],[0.13,0.04]],"at":[0,0,0]},
+      {"shape":"lathe","texture":"plastic_red","profile":[[0.09,0],[0.09,0.5]],"at":[0,0.04,0]},
+      {"shape":"lathe","texture":"plastic_red","profile":[[0,0],[0.05,0.011],[0.087,0.04],[0.1,0.08],[0.087,0.12],[0.05,0.149],[0,0.16]],"at":[0,0.46,0],"sides":10},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.045,0],[0.045,0.16]],"at":[0,0.36,0],"turn":[0,0,-90],"sides":8},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.045,0],[0.045,0.16]],"at":[0,0.36,0],"turn":[0,0,90],"sides":8},
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.05,0],[0.05,0.14]],"at":[0,0.36,0],"turn":[90,0,0],"sides":8}
+    ]
+  },
+  "bin": {
+    "group": "city",
+    "parts": [
+      {"shape":"lathe","texture":"metal_corrugated","profile":[[0.24,0],[0.27,0.62]],"at":[0,0,0],"tile":0.5},
+      {"shape":"lathe","texture":"metal_brushed","profile":[[0.29,0],[0.2,0.05]],"at":[0,0.62,0]},
+      {"shape":"box","texture":"iron_cast","size":[0.12,0.03,0.03],"at":[0,0.67,0]}
+    ]
+  },
+  "traffic_cone": {
+    "group": "city",
+    "parts": [
+      {"shape":"box","texture":"rubber","size":[0.36,0.03,0.36],"at":[0,0,0]},
+      {"shape":"lathe","texture":"plastic_red","profile":[[0.13,0],[0.09,0.2]],"at":[0,0.03,0],"open":"both"},
+      {"shape":"lathe","texture":"plastic_white","profile":[[0.09,0],[0.063,0.14]],"at":[0,0.23,0],"open":"both"},
+      {"shape":"lathe","texture":"plastic_red","profile":[[0.063,0],[0.03,0.16]],"at":[0,0.37,0]}
+    ]
+  },
+  "barrier": {
+    "group": "city",
+    "parts": [
+      {"shape":"box","texture":"iron_cast","size":[0.06,0.95,0.4],"at":[-0.8,0,0],"taper":[1,0.2]},
+      {"shape":"box","texture":"iron_cast","size":[0.06,0.95,0.4],"at":[0.8,0,0],"taper":[1,0.2]},
+      {"shape":"box","texture":"hazard_stripes","size":[1.9,0.18,0.04],"at":[0,0.42,0],"along":"x"},
+      {"shape":"box","texture":"hazard_stripes","size":[1.9,0.18,0.04],"at":[0,0.7,0],"along":"x"},
+      {"shape":"lathe","texture":"indicator","profile":[[0,0],[0.035,0.009],[0.061,0.035],[0.07,0.07],[0.061,0.105],[0.035,0.131],[0,0.14]],"at":[0.8,0.94,0],"sides":8,"fit":"face"}
+    ]
+  },
+  "container": {
+    "group": "city",
+    "parts": [
+      {"shape":"box","texture":"container_side","size":[2.4,2.5,6],"at":[0,0.05,0],"faces":{"top":"metal_corrugated"}},
+      {"shape":"box","texture":"girder_red","size":[0.14,2.6,0.14],"at":[-1.18,0,-2.98],"along":"y"},
+      {"shape":"box","texture":"girder_red","size":[0.14,2.6,0.14],"at":[1.18,0,-2.98],"along":"y"},
+      {"shape":"box","texture":"girder_red","size":[0.14,2.6,0.14],"at":[-1.18,0,2.98],"along":"y"},
+      {"shape":"box","texture":"girder_red","size":[0.14,2.6,0.14],"at":[1.18,0,2.98],"along":"y"},
+      {"shape":"lathe","texture":"metal_brushed","profile":[[0.025,0],[0.025,2.3]],"at":[-0.5,0.15,3.04],"sides":6},
+      {"shape":"lathe","texture":"metal_brushed","profile":[[0.025,0],[0.025,2.3]],"at":[0.5,0.15,3.04],"sides":6}
+    ]
+  },
+  "traffic_light": {
+    "group": "city",
+    "parts": [
+      {"shape":"lathe","texture":"iron_cast","profile":[[0.06,0],[0.06,2.4]],"at":[0,0,0],"sides":8},
+      {"shape":"box","texture":"plastic_black","size":[0.3,0.84,0.24],"at":[0,2.3,0]},
+      {"shape":"lathe","texture":"taillight","profile":[[0.1,0],[0.1,0.03]],"at":[0,2.98,0.12],"turn":[90,0,0]},
+      {"shape":"lathe","texture":"indicator","profile":[[0.1,0],[0.1,0.03]],"at":[0,2.72,0.12],"turn":[90,0,0]},
+      {"shape":"lathe","texture":"plastic_green","profile":[[0.1,0],[0.1,0.03]],"at":[0,2.46,0.12],"turn":[90,0,0]}
+    ]
+  },
+  "truss_tower": {
+    "group": "city",
+    "parts": [
+      {"shape":"panel","texture":"truss_steel","size":[1,5],"at":[0,0,0.5],"turn":[0,0,0],"along":"y","double":true},
+      {"shape":"panel","texture":"truss_steel","size":[1,5],"at":[0.5,0,0],"turn":[0,90,0],"along":"y","double":true},
+      {"shape":"panel","texture":"truss_steel","size":[1,5],"at":[0,0,-0.5],"turn":[0,180,0],"along":"y","double":true},
+      {"shape":"panel","texture":"truss_steel","size":[1,5],"at":[-0.5,0,0],"turn":[0,270,0],"along":"y","double":true},
+      {"shape":"box","texture":"catwalk","size":[1.3,0.04,1.3],"at":[0,5,0],"double":true}
+    ]
+  },
+  "girder": {
+    "group": "city",
+    "parts": [
+      {"shape":"box","texture":"girder_steel","size":[3,0.3,0.04],"at":[0,0,0],"along":"x"},
+      {"shape":"box","texture":"steel_riveted","size":[3,0.03,0.26],"at":[0,0,0]},
+      {"shape":"box","texture":"steel_riveted","size":[3,0.03,0.26],"at":[0,0.28,0]}
+    ]
+  },
+  "monitor": {
+    "group": "technical",
+    "parts": [
+      {"shape":"box","texture":"plastic_beige","size":[0.3,0.05,0.28],"at":[0,0,0]},
+      {"shape":"box","texture":"plastic_beige","size":[0.46,0.4,0.1],"at":[0,0.07,0.12]},
+      {"shape":"box","texture":"plastic_beige","size":[0.4,0.34,0.3],"at":[0,0.1,-0.07],"turn":[0,0,0]},
+      {"shape":"panel","texture":"screen_terminal","size":[0.38,0.31],"at":[0,0.12,0.172]}
+    ]
+  },
+  "computer": {
+    "group": "technical",
+    "parts": [
+      {"shape":"box","texture":"plastic_beige","size":[0.48,0.14,0.42],"at":[0,0,0]},
+      {"shape":"box","texture":"plastic_black","size":[0.16,0.02,0.005],"at":[0.12,0.08,0.212]},
+      {"shape":"panel","texture":"vent_grille","size":[0.14,0.08],"at":[-0.14,0.03,0.212]},
+      {"shape":"box","texture":"plastic_beige","size":[0.3,0.05,0.28],"at":[0,0.14,-0.02]},
+      {"shape":"box","texture":"plastic_beige","size":[0.46,0.4,0.1],"at":[0,0.21,0.1]},
+      {"shape":"box","texture":"plastic_beige","size":[0.4,0.34,0.3],"at":[0,0.24,-0.09],"turn":[0,0,0]},
+      {"shape":"panel","texture":"screen_terminal","size":[0.38,0.31],"at":[0,0.26,0.152]},
+      {"shape":"box","texture":"plastic_beige","size":[0.46,0.03,0.17],"at":[0,0,0.36],"faces":{"top":"keyboard"}}
+    ]
+  },
+  "console": {
+    "group": "technical",
+    "parts": [
+      {"shape":"box","texture":"metal_plate_dark","size":[1.5,0.72,0.6],"at":[0,0,-0.05]},
+      {"shape":"box","texture":"plastic_grey","size":[1.5,0.05,0.75],"at":[0,0.72,0]},
+      {"shape":"panel","texture":"control_panel","size":[1.44,0.5],"at":[0,0.78,0.32],"turn":[-68,0,0],"repeat":[2,1]},
+      {"shape":"box","texture":"metal_plate_dark","size":[1.5,0.62,0.16],"at":[0,0.9,-0.3],"turn":[-10,0,0]},
+      {"shape":"panel","texture":"screen_radar","size":[0.44,0.44],"at":[-0.48,1,-0.22],"turn":[-10,0,0]},
+      {"shape":"panel","texture":"screen_chart","size":[0.44,0.44],"at":[0,1,-0.22],"turn":[-10,0,0]},
+      {"shape":"panel","texture":"screen_terminal","size":[0.44,0.44],"at":[0.48,1,-0.22],"turn":[-10,0,0]}
+    ]
+  },
+  "server_rack": {
+    "group": "technical",
+    "parts": [
+      {"shape":"box","texture":"metal_plate_dark","size":[0.64,2,0.8],"at":[0,0,0],"faces":{"front":"server_rack","back":"fan_housing"}},
+      {"shape":"box","texture":"plastic_black","size":[0.68,0.04,0.84],"at":[0,2,0]}
+    ]
+  },
+  "generator": {
+    "group": "technical",
+    "parts": [
+      {"shape":"box","texture":"girder_green","size":[1.4,0.16,0.8],"at":[0,0,0],"along":"x"},
+      {"shape":"lathe","texture":"pipes_painted","profile":[[0.36,0],[0.36,1]],"at":[-0.5,0.52,0],"turn":[0,0,-90],"repeat":[2,2],"cap":"fan_housing","sides":14},
+      {"shape":"box","texture":"steel_riveted","size":[0.3,0.5,0.5],"at":[0.1,0.7,0],"tile":0.5},
+      {"shape":"box","texture":"metal_plate_dark","size":[0.12,0.5,0.4],"at":[0.64,0.16,0],"faces":{"right":"switch_panel"}},
+      {"shape":"box","texture":"label_voltage","size":[0.16,0.16,0.01],"at":[0.1,0.96,0.255]}
+    ]
+  },
+  "speaker": {
+    "group": "technical",
+    "parts": [
+      {"shape":"box","texture":"laminate_walnut","size":[0.4,0.75,0.34],"at":[0,0,0],"along":"y"},
+      {"shape":"panel","texture":"speaker_grille","size":[0.34,0.34],"at":[0,0.04,0.172]},
+      {"shape":"panel","texture":"speaker_grille","size":[0.2,0.2],"at":[0,0.46,0.172]}
+    ]
+  },
+  "solar_array": {
+    "group": "technical",
+    "parts": [
+      {"shape":"box","texture":"metal_brushed","size":[0.1,0.8,0.1],"at":[0,0,0]},
+      {"shape":"box","texture":"solar_panel","size":[1.8,0.05,1.1],"at":[0,0.8,0],"turn":[30,0,0],"tile":1.1,"faces":{"bottom":"metal_brushed"}}
+    ]
+  },
+  "robot_arm": {
+    "group": "technical",
+    "parts": [
+      {"shape":"lathe","texture":"steel_riveted","profile":[[0.3,0],[0.3,0.2]],"at":[0,0,0],"tile":0.6},
+      {"shape":"lathe","texture":"plastic_yellow","profile":[[0.2,0],[0.2,0.22]],"at":[0,0.2,0]},
+      {"shape":"box","texture":"plastic_yellow","size":[0.18,0.8,0.2],"at":[0,0.4,0],"turn":[-18,0,0]},
+      {"shape":"lathe","texture":"metal_plate_dark","profile":[[0.14,0],[0.14,0.26]],"at":[0.13,1.16,-0.25],"turn":[0,0,90]},
+      {"shape":"box","texture":"plastic_yellow","size":[0.14,0.75,0.15],"at":[0,1.16,-0.25],"turn":[70,0,0]},
+      {"shape":"lathe","texture":"rubber","profile":[[0.06,0],[0.06,0.14]],"at":[0,1.41,0.44],"turn":[110,0,0]},
+      {"shape":"box","texture":"chrome","size":[0.02,0.18,0.05],"at":[-0.05,1.37,0.55],"turn":[130,0,0],"fit":"face"},
+      {"shape":"box","texture":"chrome","size":[0.02,0.18,0.05],"at":[0.05,1.37,0.55],"turn":[130,0,0],"fit":"face"}
+    ]
+  },
+  "column": {
+    "group": "monument",
+    "parts": [
+      {"shape":"box","texture":"marble","size":[0.8,0.16,0.8],"at":[0,0,0]},
+      {"shape":"lathe","texture":"column_base","profile":[[0.38,0],[0.31,0.28]],"at":[0,0.16,0]},
+      {"shape":"lathe","texture":"column_fluted","profile":[[0.29,0],[0.25,2.6]],"at":[0,0.44,0],"repeat":[2,2],"sides":16,"open":"both"},
+      {"shape":"lathe","texture":"column_capital","profile":[[0.26,0],[0.4,0.46]],"at":[0,3.04,0],"repeat":[3,1],"sides":16},
+      {"shape":"box","texture":"marble","size":[0.84,0.12,0.84],"at":[0,3.5,0]}
+    ]
+  },
+  "altar_table": {
+    "group": "monument",
+    "parts": [
+      {"shape":"box","texture":"marble","size":[1.8,0.1,0.8],"at":[0,0,0]},
+      {"shape":"box","texture":"gilded_panel","size":[1.5,0.8,0.6],"at":[0,0.1,0],"repeat":[2,1],"faces":{"top":"marble"}},
+      {"shape":"box","texture":"marble","size":[1.8,0.08,0.8],"at":[0,0.9,0]},
+      {"shape":"box","texture":"lace","size":[1,0.5,0.01],"at":[0,0.5,0.4],"double":true},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.05,0],[0.05,0.04]],"at":[-0.6,0.98,0]},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.015,0],[0.015,0.2]],"at":[-0.6,1,0],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.18]],"at":[-0.6,1.2,0],"sides":6},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.05,0],[0.05,0.04]],"at":[0.6,0.98,0]},
+      {"shape":"lathe","texture":"gold_hammered","profile":[[0.015,0],[0.015,0.2]],"at":[0.6,1,0],"sides":6},
+      {"shape":"lathe","texture":"wax","profile":[[0.02,0],[0.02,0.18]],"at":[0.6,1.2,0],"sides":6}
+    ]
+  },
+  "organ": {
+    "group": "monument",
+    "parts": [
+      {"shape":"box","texture":"wood_walnut","size":[2.4,1,0.8],"at":[0,0,0],"along":"x","faces":{"front":"panel_walnut"}},
+      {"shape":"panel","texture":"organ_pipes","size":[2.2,2.2],"at":[0,1,0.16],"repeat":[2,1]},
+      {"shape":"box","texture":"wood_walnut","size":[2.3,2.2,0.3],"at":[0,1,0],"along":"x"},
+      {"shape":"box","texture":"trim_gilded","size":[0.14,3.4,0.5],"at":[-1.2,0,0.1],"along":"y"},
+      {"shape":"box","texture":"trim_gilded","size":[0.14,3.4,0.5],"at":[1.2,0,0.1],"along":"y"},
+      {"shape":"box","texture":"trim_gilded","size":[2.6,0.22,0.6],"at":[0,3.2,0.05],"along":"x"},
+      {"shape":"box","texture":"wood_ebony","size":[1.2,0.04,0.2],"at":[0,0.78,0.5],"along":"x"},
+      {"shape":"box","texture":"heatsink","size":[1.1,0.02,0.16],"at":[0,0.82,0.52],"fit":"face"}
+    ]
+  },
+  "torii": {
+    "group": "monument",
+    "parts": [
+      {"shape":"lathe","texture":"torii_paint","profile":[[0.17,0],[0.14,3]],"at":[-1.3,0,0],"fit":"face","repeat":[1,1]},
+      {"shape":"lathe","texture":"granite","profile":[[0.24,0],[0.24,0.18]],"at":[-1.3,0,0]},
+      {"shape":"lathe","texture":"torii_paint","profile":[[0.17,0],[0.14,3]],"at":[1.3,0,0],"fit":"face","repeat":[1,1]},
+      {"shape":"lathe","texture":"granite","profile":[[0.24,0],[0.24,0.18]],"at":[1.3,0,0]},
+      {"shape":"box","texture":"beam_vermilion","size":[3,0.2,0.14],"at":[0,2.2,0],"along":"x"},
+      {"shape":"box","texture":"beam_vermilion","size":[3.7,0.2,0.26],"at":[0,2.9,0],"along":"x"},
+      {"shape":"box","texture":"wood_lacquer_black","size":[4,0.12,0.36],"at":[0,3.1,0],"along":"x","taper":[1.03,1]},
+      {"shape":"box","texture":"wood_lacquer_black","size":[0.34,0.5,0.08],"at":[0,2.4,0.06],"along":"y"},
+      {"shape":"box","texture":"gold_leaf","size":[0.22,0.38,0.02],"at":[0,2.46,0.11],"tile":0.5}
+    ]
+  },
+  "bell_temple": {
+    "group": "monument",
+    "parts": [
+      {"shape":"lathe","texture":"bronze_bell","profile":[[0.3,0],[0.29,0.5],[0.24,0.72],[0.08,0.82]],"at":[0,0.5,0],"fit":"face","repeat":[3,1],"open":"bottom","double":true},
+      {"shape":"box","texture":"wood_vermilion","size":[0.1,1.7,0.1],"at":[-0.6,0,-0.5],"along":"y"},
+      {"shape":"box","texture":"wood_vermilion","size":[0.1,1.7,0.1],"at":[0.6,0,-0.5],"along":"y"},
+      {"shape":"box","texture":"wood_vermilion","size":[0.1,1.7,0.1],"at":[-0.6,0,0.5],"along":"y"},
+      {"shape":"box","texture":"wood_vermilion","size":[0.1,1.7,0.1],"at":[0.6,0,0.5],"along":"y"},
+      {"shape":"box","texture":"wood_vermilion","size":[1.5,0.12,0.12],"at":[0,1.6,0],"along":"x"},
+      {"shape":"box","texture":"wood_vermilion","size":[1.5,0.1,0.1],"at":[0,1.62,-0.5],"along":"x"},
+      {"shape":"box","texture":"wood_vermilion","size":[1.5,0.1,0.1],"at":[0,1.62,0.5],"along":"x"},
+      {"shape":"box","texture":"roof_kawara","size":[1.9,0.5,1.7],"at":[0,1.72,0],"taper":[0.8,0.05],"faces":{"bottom":"wood_hinoki","left":"wall_shikkui","right":"wall_shikkui"}}
+    ]
+  },
+  "obelisk": {
+    "group": "monument",
+    "parts": [
+      {"shape":"box","texture":"relief_rosette","size":[0.7,0.3,0.7],"at":[0,0,0],"tile":0.6},
+      {"shape":"box","texture":"relief_procession","size":[0.5,2,0.5],"at":[0,0.3,0],"taper":[0.8,0.8],"tile":0.66},
+      {"shape":"box","texture":"cuneiform","size":[0.5,0.5,0.5],"at":[0,2.3,0],"taper":[0.5,0.5],"tile":0.6}
+    ]
+  },
+  "tablet": {
+    "group": "monument",
+    "parts": [
+      {"shape":"box","texture":"cuneiform_clay","size":[0.2,0.28,0.05],"at":[0,0,0],"turn":[-12,0,0],"tile":0.3}
+    ]
+  },
+  "guardian": {
+    "group": "monument",
+    "parts": [
+      {"shape":"box","texture":"paving_processional","size":[1.1,0.2,2.6],"at":[0,0,0]},
+      {"shape":"box","texture":"relief_curls","size":[0.8,1,2],"at":[0,1,-0.1],"tile":0.7},
+      {"shape":"box","texture":"sandstone","size":[0.24,0.9,0.28],"at":[-0.28,0.2,-0.82]},
+      {"shape":"box","texture":"sandstone","size":[0.24,0.9,0.28],"at":[0.28,0.2,-0.82]},
+      {"shape":"box","texture":"sandstone","size":[0.24,0.9,0.28],"at":[-0.28,0.2,0.82]},
+      {"shape":"box","texture":"sandstone","size":[0.24,0.9,0.28],"at":[0.28,0.2,0.82]},
+      {"shape":"box","texture":"relief_curls","size":[0.72,0.8,0.5],"at":[0,1.8,0.75],"tile":0.7},
+      {"shape":"box","texture":"relief_feathers","size":[0.1,1.1,1.8],"at":[-0.44,1.5,-0.4],"turn":[-14,0,0],"tile":0.6},
+      {"shape":"box","texture":"relief_feathers","size":[0.1,1.1,1.8],"at":[0.44,1.5,-0.4],"turn":[-14,0,0],"tile":0.6},
+      {"shape":"box","texture":"sandstone","size":[0.5,0.56,0.5],"at":[0,2.4,0.85]},
+      {"shape":"box","texture":"relief_curls","size":[0.46,0.6,0.2],"at":[0,1.95,1.08],"tile":0.4},
+      {"shape":"box","texture":"lapis","size":[0.1,0.05,0.02],"at":[-0.11,2.72,1.1]},
+      {"shape":"box","texture":"lapis","size":[0.1,0.05,0.02],"at":[0.11,2.72,1.1]},
+      {"shape":"box","texture":"sandstone","size":[0.07,0.16,0.08],"at":[0,2.56,1.12]},
+      {"shape":"box","texture":"trim_rosette","size":[0.56,0.36,0.56],"at":[0,2.94,0.85],"along":"x","taper":[0.9,0.9]},
+      {"shape":"box","texture":"relief_feathers","size":[0.5,0.1,0.5],"at":[0,3.3,0.85],"tile":0.4}
+    ]
+  },
+  "alien_pod": {
+    "group": "alien",
+    "parts": [
+      {"shape":"lathe","texture":"alien_flesh","profile":[[0.2,0],[0.42,0.2],[0.46,0.5],[0.3,0.9],[0.12,1.1]],"at":[0,0,0],"open":"top","double":true},
+      {"shape":"lathe","texture":"alien_eggs","profile":[[0,0],[0.14,0.045],[0.242,0.168],[0.28,0.336],[0.242,0.504],[0.14,0.627],[0,0.672]],"at":[0,0.5,0],"sides":10,"tile":0.8},
+      {"shape":"box","texture":"alien_chitin","size":[0.14,0.5,0.04],"at":[0,1,0.16],"turn":[24,0,0],"taper":[0.1,1],"tile":0.5},
+      {"shape":"box","texture":"alien_chitin","size":[0.14,0.5,0.04],"at":[0.152,1,0.049],"turn":[24,72,0],"taper":[0.1,1],"tile":0.5},
+      {"shape":"box","texture":"alien_chitin","size":[0.14,0.5,0.04],"at":[0.094,1,-0.129],"turn":[24,144,0],"taper":[0.1,1],"tile":0.5},
+      {"shape":"box","texture":"alien_chitin","size":[0.14,0.5,0.04],"at":[-0.094,1,-0.129],"turn":[24,216,0],"taper":[0.1,1],"tile":0.5},
+      {"shape":"box","texture":"alien_chitin","size":[0.14,0.5,0.04],"at":[-0.152,1,0.049],"turn":[24,288,0],"taper":[0.1,1],"tile":0.5}
+    ]
+  },
+  "alien_obelisk": {
+    "group": "alien",
+    "parts": [
+      {"shape":"box","texture":"alien_tiles","size":[1.1,0.2,1.1],"at":[0,0,0]},
+      {"shape":"box","texture":"alien_obelisk","size":[0.7,3.2,0.36],"at":[0,0.2,0],"taper":[0.86,0.8]}
+    ]
+  },
+  "alien_console": {
+    "group": "alien",
+    "parts": [
+      {"shape":"lathe","texture":"alien_ribs","profile":[[0.3,0],[0.18,0.8]],"at":[0,0,0]},
+      {"shape":"lathe","texture":"alien_hull","profile":[[0.3,0],[0.5,0.16]],"at":[0,0.8,0],"cap":"alien_console"}
+    ]
+  },
+  "alien_arch": {
+    "group": "alien",
+    "parts": [
+      {"shape":"box","texture":"alien_bone","size":[0.34,0.62,0.4],"at":[-1.5,-0.1,0],"turn":[0,0,-3]},
+      {"shape":"box","texture":"alien_bone","size":[0.32,0.62,0.37],"at":[-1.453,0.594,0],"turn":[0,0,-16]},
+      {"shape":"box","texture":"alien_bone","size":[0.3,0.62,0.34],"at":[-1.316,1.151,0],"turn":[0,0,-29]},
+      {"shape":"box","texture":"alien_bone","size":[0.28,0.62,0.31],"at":[-1.098,1.636,0],"turn":[0,0,-42]},
+      {"shape":"box","texture":"alien_bone","size":[0.26,0.62,0.28],"at":[-0.81,2.02,0],"turn":[0,0,-55]},
+      {"shape":"box","texture":"alien_bone","size":[0.24,0.62,0.25],"at":[-0.473,2.278,0],"turn":[0,0,-68]},
+      {"shape":"box","texture":"alien_bone","size":[0.34,0.62,0.4],"at":[1.5,-0.1,0],"turn":[0,0,3]},
+      {"shape":"box","texture":"alien_bone","size":[0.32,0.62,0.37],"at":[1.453,0.594,0],"turn":[0,0,16]},
+      {"shape":"box","texture":"alien_bone","size":[0.3,0.62,0.34],"at":[1.316,1.151,0],"turn":[0,0,29]},
+      {"shape":"box","texture":"alien_bone","size":[0.28,0.62,0.31],"at":[1.098,1.636,0],"turn":[0,0,42]},
+      {"shape":"box","texture":"alien_bone","size":[0.26,0.62,0.28],"at":[0.81,2.02,0],"turn":[0,0,55]},
+      {"shape":"box","texture":"alien_bone","size":[0.24,0.62,0.25],"at":[0.473,2.278,0],"turn":[0,0,68]},
+      {"shape":"box","texture":"alien_glyphs","size":[0.6,0.5,0.42],"at":[0,2.35,0],"turn":[0,0,45],"tile":0.6}
+    ]
+  },
+  "alien_pylon": {
+    "group": "alien",
+    "parts": [
+      {"shape":"lathe","texture":"alien_hull_lit","profile":[[0.4,0],[0.22,0.5],[0.16,1.6],[0.3,2.2]],"at":[0,0,0],"sides":6,"facet":true},
+      {"shape":"lathe","texture":"crystal_clear_violet","profile":[[0,0],[0.22,0.4],[0,1]],"at":[0,2.1,0],"sides":6,"facet":true,"tile":0.6},
+      {"shape":"box","texture":"alien_ribs","size":[0.1,2.4,0.16],"at":[0,0,0.4],"turn":[-8,0,0]},
+      {"shape":"box","texture":"alien_ribs","size":[0.1,2.4,0.16],"at":[0.346,0,-0.2],"turn":[-8,120,0]},
+      {"shape":"box","texture":"alien_ribs","size":[0.1,2.4,0.16],"at":[-0.346,0,-0.2],"turn":[-8,240,0]}
+    ]
+  },
+  "alien_fungus": {
+    "group": "alien",
+    "parts": [
+      {"shape":"lathe","texture":"alien_bone","profile":[[0.07,0],[0.05,0.7]],"at":[0,0,0],"sides":8},
+      {"shape":"lathe","texture":"alien_fungus","profile":[[0.06,0],[0.4,0.02],[0.3,0.18],[0,0.28]],"at":[0,0.66,0],"tile":0.7},
+      {"shape":"lathe","texture":"alien_bone","profile":[[0.04,0],[0.04,0.34]],"at":[0.28,0,0.12],"sides":6},
+      {"shape":"lathe","texture":"alien_fungus","profile":[[0.03,0],[0.2,0.01],[0.14,0.1],[0,0.14]],"at":[0.28,0.32,0.12],"tile":0.5}
+    ]
+  }
+}
