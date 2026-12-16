@@ -38,6 +38,7 @@ frame, but should not touch the canvas edge.
 - Every coordinate is an integer. Every shape is a union of whole pixels.
 - The root element carries `shape-rendering="crispEdges"`.
 - Outlines are exactly one pixel wide and use `ink` (#1e2430), never pure black.
+  Drawn icons use coloured outlines, see below.
 - Curves are stepped by hand. Circles use symmetric row spans. Diagonals step
   one pixel per row or per column, never fractional.
 - Hollow shapes such as rings carry `fill-rule="evenodd"` with the hole as a second subpath.
@@ -53,7 +54,7 @@ frame, but should not touch the canvas edge.
 ## Light and shading
 
 Light comes from the top left. Every filled surface carries a bevel just inside
-its outline, which is what gives the set its depth:
+its outline, which is what gives the set its depth. Drawn icons are the exception:
 
 1. Base fill for the surface.
 2. Highlight along the top and left edges, one step lighter on the same ramp.
@@ -73,6 +74,17 @@ outline, bevel or halo, because the host draws them onto its own control
 faces. That is the full shading vocabulary.
 No bevels wider than this, no inner glows, no specular dots except a single
 white pixel on glass or eyes.
+
+## Drawn icons
+
+Icons in `tools/drawn.txt` are placed pixel by pixel and follow a lighter version
+of these rules. New icons and redraws should prefer it.
+
+- The outline is the darkest useful step of the surface's own ramp, for example
+  dark green around green. `ink` is kept for black objects and stencils.
+- There is no automatic bevel. Shading follows the form: a ball gets a crescent,
+  a page stays flat.
+- The 16 variant is drawn first and shows one idea.
 
 ## Palette
 
@@ -114,11 +126,11 @@ domains:
 | agents | Agent head and task clipboard |
 | network | Globe, link, connected and disconnected |
 | storage | Drive, database, network mount, symlink, read only, usb |
-| status | State glyphs: ok, warning, error, info, unknown, speech bubbles, light bulbs |
+| status | State glyphs: ok, warning, error, info, unknown, loading, page error, speech bubbles, light bulbs |
 | devices | Hardware: cpu, display, disk, ports, cards, mouse, power, optical, laptops and desktops with OS badges, a range of computers, consoles and headsets |
 | control | Control panel applets: globe, security, graphics, agent, playback and find, plus system settings such as language, regional, sound, themes, fonts, displays, associations, performance, profiler and memory |
-| actions | Commands: save, delete, properties, cut, copy, paste, undo, redo, next, previous |
-| components | Building blocks: db, tensors, package, container, service, library, font, index, plugin, boxes, and 3d primitives, texture, material, wireframe, camera, light |
+| actions | Commands: save, delete, properties, cut, copy, paste, undo, redo, next, previous, refresh, stop, go |
+| components | Building blocks for storage, services, 3D, scripting, display, security, input and legacy compatibility |
 | mail | Envelopes: closed, open, send, reply, delete, attachment, urgent |
 | apps | Bundled applications: monitors, editors, viewers, colour picker, theme, debugger, compiler, web, Nucleus tile, the Bloom suite |
 | labels | Numbered and lettered boxes for ordering and keyed lists |
@@ -167,6 +179,6 @@ checker backgrounds.
 - Silhouette reads at 1x without the label.
 - Outline is continuous and one pixel wide.
 - No colours outside the palette, no stray single pixels.
-- Every surface has its one pixel bevel, light top left and dark bottom right.
+- Light falls from the top left, as a one pixel bevel or as drawn shading.
 - 16 and 32 variants read as the same object.
 - `npm run check` passes.
