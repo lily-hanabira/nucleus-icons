@@ -1,9 +1,12 @@
 // Helpers for writing props and places as lists of simple shapes. Metres, y up, front toward +z
 import { readFileSync, writeFileSync } from 'node:fs'
 import { range } from './pixels.mjs'
+import { OUTLINES } from '../scripts/lib/hull.js'
 
 const surfaces = JSON.parse(readFileSync(new URL('../src/textures/surfaces.json', import.meta.url), 'utf8'))
-const tidy = v => JSON.parse(JSON.stringify(v, (_, n) => (typeof n === 'number' ? Math.round(n * 1000) / 1000 : n)))
+const rounded = (v, k) => (typeof v === 'number' ? Math.round(v * k) / k + 0 : Array.isArray(v) ? v.map(n => rounded(n, k)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, n]) => n !== undefined).map(([key, n]) => [key, rounded(n, k)])) : v)
+// To the millimetre, and finer for what is alive
+const tidy = recipes => Object.fromEntries(Object.entries(recipes).map(([name, recipe]) => [name, rounded(recipe, recipe.rig ? 10000 : 1000)]))
 // Grain and strips follow the long side of a thing
 const grained = name => /^(wood_|laminate_|plywood$)/.test(name) || (surfaces[name]?.fit === 'strip' && !name.startsWith('curtain_'))
 const follow = (texture, size) => (grained(texture) ? { along: 'xyz'[size.indexOf(Math.max(...size))] } : {})
@@ -19,6 +22,27 @@ export const ball = (texture, r, at = origin, { squash = 1, rings = 6, from = 0,
     const a = Math.PI * (from + ((to - from) * i) / rings)
     return [Math.abs(Math.sin(a)) < 1e-6 ? 0 : Math.sin(a) * r, r * squash * (1 - Math.cos(a))]
   }), at, { sides: 10, ...extra })
+// A hull, and wings and fins made as one. See hull.js for the ribs and outlines
+export const hull = (texture, ribs, { at = origin, ...extra } = {}) => ({ shape: 'hull', texture, ribs, at, ...extra })
+// What is on the right, on the left
+const back = list => [...list].reverse().map(([x, y]) => [-x, y])
+export const mirrored = parts => [parts].flat(9).filter(Boolean).map(p => {
+  const [x, y, z] = p.at, out = { ...p, at: [-x, y, z], ...(p.turn && { turn: [p.turn[0], -p.turn[1], -p.turn[2]] }) }
+  if (p.faces) out.faces = { ...p.faces, left: p.faces.right, right: p.faces.left }
+  if (p.bone?.endsWith('_r')) out.bone = `${p.bone.slice(0, -1)}l`
+  if (p.shape !== 'hull') return out
+  const shape = Array.isArray(p.outline) ? p.outline : OUTLINES[p.outline ?? 'block'](p.cut ?? 0.3), n = shape.length
+  return { ...out, outline: back(shape), ribs: p.ribs.map(([a, w, h, u = 0, v = 0]) => [a, w, h, -u, v]), ...(p.bands && { bands: p.bands.map(b => ({ ...b, sides: b.sides.map(k => (n * 2 - 2 - k) % n) })) }) }
+})
+export const both = parts => {
+  const list = [parts].flat(9).filter(Boolean)
+  return [...list, ...mirrored(list)]
+}
+// ribs of a wing are [how far out, from front to back, thick, swept back, up], and of a fin [how high, from front to
+// back, thick, forward, to the right]. Sides 1 and 2 are the top of a wing, 3 and 4 the bottom
+const WING = [[1, -0.12], [1, 0.12], [-0.45, 1], [-1, 0], [-0.45, -1]]
+export const wings = (texture, at, ribs, extra) => both([hull(texture, ribs, { at, turn: [0, 90, 0], outline: WING, crease: 20, ...extra })])
+export const fin = (texture, at, ribs, extra) => hull(texture, ribs, { at, turn: [-90, 0, -90], outline: 'blade', crease: 20, ...extra })
 // The same parts at several places
 export const each = (spots, make) => spots.flatMap((spot, i) => make(spot, i))
 export const corners = (w, d) => [[-w, -d], [w, -d], [-w, d], [w, d]]
@@ -38,7 +62,7 @@ export const room = (w, h, d, { floor, wall, ceiling, sides = 'back left right',
 export const ground = (texture, w, d, at = origin, extra) => panel(texture, [w, d], [at[0], at[1], at[2] + d / 2], { turn: [-90, 0, 0], ...extra })
 
 const check = (name, parts) => {
-  for (const p of parts) for (const texture of [p.texture, p.cap, ...Object.values(p.faces ?? {})].filter(Boolean)) if (!surfaces[texture]) throw new Error(`${name}: no texture called ${texture}`)
+  for (const p of parts) for (const texture of [p.texture, p.cap, ...Object.values(p.faces ?? {}), ...(p.layers ?? []).map(l => l.texture ?? l), ...(p.lines ?? []).map(l => l.texture), ...(p.bands ?? []).map(b => b.texture), ...(p.patches ?? []).map(l => l.texture)].filter(Boolean).flatMap(name => name.split('@'))) if (!surfaces[texture]) throw new Error(`${name}: no texture called ${texture}`)
 }
 const lines = (list, pad) => `[\n${list.map(v => `${pad}  ${JSON.stringify(v)}`).join(',\n')}\n${pad}]`
 // One part on each line, so a change is easy to see

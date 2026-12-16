@@ -1,5 +1,6 @@
-// Brand marks: the Bastion Nucleus orb, a faceted gold sphere with two chrome orbital rings, at 16, 32 and 64
-import { ink, g3, g4, g5, white, a1, a2, a3, a4, n5, r, circle, S, F, H, write, rasterise } from './lib.mjs'
+// Brand marks at 16, 32 and 64: the Bastion Nucleus orb, a faceted gold sphere with two chrome orbital rings, and the
+// World Kit, a world with a chrome ring that is still being put together from blocks round a core of the same gold
+import { ink, g3, g4, g5, white, a1, a2, a3, a4, n5, b1, b2, b3, b4, b5, gr1, gr2, gr3, gr4, r, circle, S, F, H, write, rasterise } from './lib.mjs'
 
 // Mask helpers, masks are Uint8Array size*size
 const range = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, i) => a + i)
@@ -142,4 +143,81 @@ const small = () => {
   ]
 }
 
-write(process.argv[2] || 'out', { 'brand/nucleus': { 16: small(), 32: mid(), 64: big() } })
+// World Kit: pixels of one colour each, gathered into a path per colour
+const painted = (size, at) => {
+  const by = new Map()
+  for (const y of range(0, size)) for (const x of range(0, size)) {
+    const c = at(x, y)
+    if (c) by.set(c, (by.get(c) ?? '') + r(x, y, 1, 1))
+  }
+  return [...by].map(([c, d]) => F(c, d))
+}
+const sea = [b1, b2, b3, b4, b5], land = [gr1, gr2, gr3, gr4, gr4]
+// seeds are facets as [x, y, shade], lands are [x, y, rx, ry], and a cell of the grid is missing when gone says so.
+// Where it is, the core shows on the faces left behind: lit from above, dark on the side
+const world = (size, d, ox, oy, seeds, lands, cell, gone, depth) => {
+  const disc = rasterise(circle(d, ox, oy), size), cx = ox + d / 2, cy = oy + d / 2, missing = (x, y) => gone(Math.floor((x - ox) / cell), Math.floor((y - oy) / cell))
+  const body = disc.map((v, i) => (v && !missing(i % size, Math.floor(i / size)) ? 1 : 0)), has = at(body, size), whole = at(disc, size), rim = edge(erode(disc, size), size)
+  return painted(size, (x, y) => {
+    if (!has(x, y)) return null
+    if (!has(x - 1, y) || !has(x + 1, y) || !has(x, y - 1) || !has(x, y + 1)) return ink
+    const open = (dx, dy) => range(1, depth + 2).some(k => whole(x + dx * k, y + dy * k) && missing(x + dx * k, y + dy * k))
+    if (open(0, -1)) return a4
+    if (open(1, 0)) return a2
+    const px = x + 0.5, py = y + 0.5, [, , shade] = seeds.reduce((best, q) => (Math.hypot(px - q[0], py - q[1]) < Math.hypot(px - best[0], py - best[1]) ? q : best))
+    const tone = Math.max(0, Math.min(4, shade + (rim[y * size + x] ? (px - cx + py - cy < 0 ? 1 : -1) : 0)))
+    return (lands.some(([lx, ly, rx, ry]) => ((px - lx) / rx) ** 2 + ((py - ly) / ry) ** 2 < 1) ? land : sea)[tone]
+  })
+}
+// A loose block seen from a corner, w pixels to each side of the middle, with an ink outline
+const block = (size, ox, oy, w, [top, left, right], tall = w) => {
+  const face = (x, y) => {
+    const i = x - ox, d = i < w ? i : 2 * w - 1 - i, t = (w - 1 - d) >> 1, b = w - 1 - t, j = y - oy
+    if (i < 0 || i >= 2 * w || j < t || j >= b + tall) return null
+    return j < b ? top : i < w ? left : right
+  }
+  return painted(size, (x, y) => face(x, y) ?? (face(x - 1, y) || face(x + 1, y) || face(x, y - 1) || face(x, y + 1) ? ink : null))
+}
+
+const kitBig = () => {
+  const size = 64, a = ring(size, 28, 36, 29, 10, 5, 24)
+  const seeds = [[15, 24, 4], [28, 22, 3], [40, 28, 2], [12, 36, 3], [25, 35, 3], [38, 40, 1], [17, 47, 2], [29, 50, 1], [42, 50, 0]]
+  return [
+    dots([[6, 12], [33, 5], [60, 34], [8, 59], [50, 58]]),
+    ...a.back,
+    ...world(size, 42, 7, 15, seeds, [[18, 24, 9, 5], [14, 30, 5, 6], [22, 31, 4, 3], [33, 44, 8, 5], [36, 50, 5, 5], [12, 47, 4, 3]], 7, (i, j) => i - j > 2, 3),
+    F(white, r(14, 21, 4, 2), r(15, 20, 2, 1), r(15, 23, 2, 1)),
+    ...a.front,
+    ...block(size, 35, 13, 6, [gr4, gr3, gr2]),
+    ...block(size, 49, 23, 6, [b5, b4, b2]),
+    ...block(size, 47, 3, 6, [a4, a3, a2]),
+    ...orb(9, 1, 17, g4),
+    ...orb(9, 47, 45, a3),
+  ]
+}
+const kitMid = () => {
+  const size = 32, a = ring(size, 14, 18, 14, 5, 1, 24)
+  const seeds = [[8, 12, 4], [14, 11, 3], [19, 15, 2], [7, 19, 3], [13, 18, 3], [19, 21, 1], [10, 24, 2], [17, 25, 1]]
+  return [
+    ...a.back,
+    ...world(size, 20, 4, 8, seeds, [[9, 12, 4.5, 2.5], [7.5, 16, 2.5, 3], [16, 22, 4, 2.8], [8, 24, 2, 1.5]], 5, (i, j) => i - j > 1, 2),
+    F(white, r(8, 11, 2, 1), r(8, 12, 1, 1)),
+    ...a.front,
+    ...block(size, 16, 5, 3, [gr4, gr3, gr2]),
+    ...block(size, 23, 10, 3, [b5, b4, b2]),
+    ...block(size, 22, 1, 3, [a4, a3, a2]),
+    ...orb(5, 23, 22, a3),
+  ]
+}
+const kitSmall = () => {
+  const size = 16, a = ring(size, 7, 9, 7, 2.5, 1, 24, g3)
+  return [
+    ...world(size, 11, 2, 4, [[5, 7, 3], [9, 9, 2], [6, 12, 2], [10, 13, 1]], [[5.5, 7.5, 2.6, 1.6], [9, 12, 2.2, 1.6]], 4, (i, j) => i > 1 && j < 1, 1),
+    F(white, r(4, 6, 1, 1)),
+    ...a.front,
+    F(ink, r(11, 0, 4, 1), r(10, 1, 1, 4), r(15, 1, 1, 4), r(11, 5, 4, 1)),
+    F(a4, r(11, 1, 4, 2)), F(a3, r(11, 3, 2, 2)), F(a2, r(13, 3, 2, 2)),
+  ]
+}
+
+write(process.argv[2] || 'out', { 'brand/nucleus': { 16: small(), 32: mid(), 64: big() }, 'brand/world-kit': { 16: kitSmall(), 32: kitMid(), 64: kitBig() } })

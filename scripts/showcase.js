@@ -8,8 +8,10 @@ import { Resvg } from '@resvg/resvg-js'
 import { atlas } from './lib/palette.js'
 import { encodeIndexedPng, encodeRgbPng } from './lib/png.js'
 import { shade } from './lib/material.js'
-import { assemble, build, worn } from './lib/mesh.js'
+import { build, needed, neededBy, scene, shown } from './lib/mesh.js'
 import { portrait, stage } from './lib/stage.js'
+import { head, person } from './lib/person.js'
+import { ACTIONS, MOVES } from './lib/humanoid.js'
 import { needs, view } from './lib/world.js'
 import { SIZE, compose as composeScene } from './lib/scene.js'
 import { listSprites, listTextures, loadArt, loadMaterial, loadScene, loadSprite, readIndexed } from './lib/sheet.js'
@@ -112,15 +114,14 @@ mosaic(shots, SIZE, 320, 4, 1, 'scenes.png')
 
 // Texture sampler: every texture repeated twice each way
 const TEXTURES = join(ROOT, 'src', 'textures')
-const textures = listTextures(TEXTURES)
-const swatches = textures.map(({ path }) => {
-  const { data } = readIndexed(path)
-  return (x, y) => data[(y % 64) * 64 + (x % 64)]
+const surfaces = JSON.parse(readFileSync(join(TEXTURES, 'surfaces.json'), 'utf8')), textures = listTextures(TEXTURES)
+const swatches = textures.filter(({ file }) => surfaces[file.slice(0, -4)].fit !== 'cube').map(({ path }) => {
+  const { data, width: w, height: h } = readIndexed(path), shrink = w > 64 ? 2 : 1, dy = w > 64 ? (128 - h / shrink) / 2 : 0
+  return (x, y) => (w > 64 ? data[(((y - dy) * shrink + h * 2) % h) * w + ((x * shrink) % w)] : data[(y % 64) * 64 + (x % 64)])
 })
 mosaic(swatches, 128, 128, 16, 1, 'textures.png')
 
 // Material sampler: colour, height, roughness and emissive, then the four of them lit. Two textures to a row
-const surfaces = JSON.parse(readFileSync(join(TEXTURES, 'surfaces.json'), 'utf8'))
 const picks = ['cobblestone_mossy', 'lava_crust', 'mud', 'crystal_amethyst', 'roof_shingles', 'metal_copper', 'leaves_jungle', 'ore_gold', 'metal_plate', 'dirt_farmland_wet']
 const panels = (name, maps) => {
   const art = loadMaterial(textures.find(t => t.file === `${name}.png`).path)
@@ -160,13 +161,68 @@ mosaic(visits, 320, 200, 4, 1, 'regions.png', true)
 const props = JSON.parse(readFileSync(join(ROOT, 'src', 'props.json'), 'utf8')), places = JSON.parse(readFileSync(join(ROOT, 'src', 'places.json'), 'utf8'))
 const fits = Object.fromEntries(Object.entries(surfaces).map(([name, { fit }]) => [name, fit]))
 const color = (picture, width) => (x, y) => picture.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)
-const models = Object.values(props).map(({ parts }) => {
-  const art = loadArt(join(ROOT, 'src'), { textures: worn(parts), sprites: [] })
-  return color(portrait(build(parts, fits), art, { sky: { zenith: '#7c8296', horizon: '#c3c8d4' } }), 128)
+const models = Object.values(props).map(prop => {
+  const art = loadArt(join(ROOT, 'src'), { textures: needed(prop.parts, prop.rig), sprites: [] })
+  return color(portrait(shown(prop, fits, { blink: false }), art, { sky: { zenith: '#7c8296', horizon: '#c3c8d4' } }), 128)
 })
 mosaic(models, 128, 128, 12, 1, 'props.png', true)
 const rooms = Object.values(places).map(place => {
-  const art = loadArt(join(ROOT, 'src'), { textures: [...new Set([...worn(place.parts), ...place.props.flatMap(({ prop }) => worn(props[prop].parts))])], sprites: [...new Set(place.sprites.map(s => s.sprite))] })
-  return color(stage(assemble(place, props, fits), art, { ...place, width: 480, height: 300, seconds: 1 }), 480)
+  const art = loadArt(join(ROOT, 'src'), { textures: neededBy(place, props), sprites: [...new Set(place.sprites.map(s => s.sprite))] })
+  return color(stage(scene(place, props, fits)(2.6), art, { ...place, width: 480, height: 300, seconds: 1 }), 480)
 })
 mosaic(rooms, 480, 300, 2, 1, 'places.png', true)
+
+// Sky samplers: space with stars over it, then weather, and after them worlds, ships and stations against the dark
+const gases = Object.keys(surfaces).filter(name => name.startsWith('sky_'))
+const sights = gases.map((gas, i) => {
+  const stars = /way|core/.test(gas) ? 'starfield_band' : ['starfield_sparse', 'starfield_dense'][i % 2], art = loadArt(join(ROOT, 'src'), { textures: [gas, stars], sprites: [] })
+  const seen = (cubes, turn, width, height) => stage([], art, { width, height, fov: 85, eye: [0, 0, 0], look: [1, 0, 1.2], sky: { zenith: '#1f242e', horizon: '#1f242e', cubes, turn } })
+  // Look where there is most to see
+  const [[, best]] = Array.from({ length: 18 }, (_, k) => [seen([[gas, 1]], k * 20, 48, 30).reduce((sum, v) => sum + v, 0), k * 20]).sort((a, b) => b[0] - a[0])
+  return color(seen([[gas, 1], [stars, 1]], best, 320, 200), 320)
+})
+mosaic(sights, 320, 200, 5, 1, 'skies.png', true)
+const weather = Object.keys(surfaces).filter(name => name.startsWith('skybox_')).map(name => {
+  const cubes = [[name, 1], ...(/night$|aurora|moonlit/.test(name) ? [['starfield_dense', 0.8]] : [])]
+  return color(stage([], loadArt(join(ROOT, 'src'), { textures: cubes.map(([cube]) => cube), sprites: [] }), { width: 320, height: 200, fov: 85, eye: [0, 0, 0], look: [1, 0.38, 0.7], sky: { zenith: '#1f242e', horizon: '#1f242e', cubes } }), 320)
+})
+mosaic(weather, 320, 200, 5, 1, 'skyboxes.png', true)
+const space = Object.values(props).filter(({ group }) => ['world', 'star', 'ship', 'drone', 'station'].includes(group)).map(prop => {
+  const art = loadArt(join(ROOT, 'src'), { textures: [...needed(prop.parts, prop.rig), 'starfield_faint'], sprites: [] })
+  const large = color(portrait(shown(prop, fits, { blink: false }), art, { width: 224, height: 224, sky: { zenith: '#1f242e', horizon: '#1f242e', cubes: [['starfield_faint', 1]] }, fill: 0.3, ambient: '#8aa0d0' }), 224)
+  return (x, y) => large(x + 32, y + 32)
+})
+mosaic(space, 160, 160, 12, 1, 'space.png', true)
+
+// People sampler: faces of different bones and features
+const me = { face: 'feminine', skin: 'brown', iris: 'hazel', hair: 'black', cut: 'widows_peak', marks: ['freckles'] }
+const looks = [
+  { face: 'feminine_sharp', skin: 'porcelain', iris: 'grey', hair: 'pink', cut: 'undercut', mouth: 'thin', ears: 'small' }, { face: 'masculine_heavy', skin: 'rose', iris: 'blue', hair: 'auburn', cut: 'receding', beard: 'handlebar', mouth: 'smile', marks: ['blush'], nose: 'broad' },
+  { face: 'youth', skin: 'freckled', iris: 'green', eyes: 'lashes', hair: 'auburn', cut: 'pigtails', mouth: 'smile', nose: 'button' }, { face: 'masculine_sharp', skin: 'golden', iris: 'dark', eyes: 'narrow', hair: 'black', cut: 'topknot', brows: 'straight' },
+  { face: 'elder_masculine', skin: 'olive', iris: 'brown', eyes: 'tired', hair: 'grey', cut: 'balding', beard: 'short', mouth: 'frown', marks: ['wrinkles_brow', 'wrinkles_eyes', 'wrinkles_mouth'] }, { face: 'feminine_soft', skin: 'tan', iris: 'blue', hair: 'blonde', cut: 'bob', worn: 'glasses_round', mouth: 'smile' },
+  { face: 'feminine', skin: 'deep', iris: 'brown', eyes: 'lashes', hair: 'curly_black', cut: 'afro', mouth: 'grin', marks: ['dimples'] }, { face: 'masculine', skin: 'umber', iris: 'amber', hair: 'black', cut: 'cropped', beard: 'full', brows: 'thick' },
+  { face: 'feminine_sharp', skin: 'porcelain', iris: 'violet', eyes: 'upturned', hair: 'white', cut: 'long', ears: 'elf', mouth: 'smirk', nose: 'button' }, { face: 'masculine_heavy', skin: 'green', iris: 'red', eyes: 'narrow', brows: 'angry', hair: 'black', cut: 'mohawk', ears: 'pointed', mouth: 'fangs', nose: 'broad', marks: ['warpaint', 'scar_eye'] },
+  { face: 'gaunt', skin: 'undead', iris: 'blind', eyes: 'wide', hair: 'grey', cut: 'balding', mouth: 'teeth' }, { face: 'elder_feminine', skin: 'golden', iris: 'brown', hair: 'white', cut: 'bun', mouth: 'smile', marks: ['wrinkles_brow', 'wrinkles_eyes'] },
+]
+const faces = looks.map(look => {
+  const parts = head(look)
+  const large = color(portrait(build(parts, fits), loadArt(join(ROOT, 'src'), { textures: needed(parts), sprites: [] }), { width: 256, height: 256, yaw: 22, pitch: 6, sky: { zenith: '#7c8296', horizon: '#c3c8d4' } }), 256)
+  return (x, y) => large(x + 32, y + 32)
+})
+mosaic(faces, 192, 192, 6, 1, 'people.png', true)
+
+// The frame stays put, so that sizes can be told apart
+const still = ({ parts, rig }, play, { width = 160, height = 208, yaw = 28, mid = 0.95, tall = 2.3 } = {}) => {
+  const a = (yaw * Math.PI) / 180, art = loadArt(join(ROOT, 'src'), { textures: needed(parts, rig), sprites: [] })
+  return color(stage(shown({ parts, rig }, fits, { blink: false, ...play }), art, { width, height, fov: 24, eye: [Math.sin(a) * tall * 2.2, mid + tall * 0.3, Math.cos(a) * tall * 2.2], look: [0, mid, 0], sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [-0.5, 0.8, 0.6], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 }), width)
+}
+// Body sampler: every kind of people, then every build on both
+const plain = { top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }, shapes = ['thin', 'average', 'athletic', 'muscular', 'overweight', 'obese']
+const bodies = [...['human', 'elf', 'dwarf', 'gnome', 'goblin', 'alien', 'orc', 'troll'].map(species => ({ species, top: 'garment_tunic', sleeve: 'linen_natural', legs: 'suede', ...(species !== 'alien' && { cut: ['orc', 'troll'].includes(species) ? 'mohawk' : 'swept' }) })), ...['masculine', 'feminine'].flatMap(face => shapes.map(build => ({ ...plain, face, build, cut: face === 'feminine' ? 'ponytail' : 'cropped', skin: face === 'feminine' ? 'brown' : 'fair', hair: face === 'feminine' ? 'black' : 'auburn' }))), { species: 'ogre', build: 'overweight', skin: 'olive', top: 'burlap', sleeves: 'none', skirt: 'pelt_bear' }, { species: 'ogre', build: 'muscular', skin: 'green', top: 'leather_studded', sleeves: 'none', skirt: 'pelt_fox', cut: 'topknot' }]
+mosaic(bodies.map(look => still(person(look), { move: 'relax' }, look.species ? { mid: 1.2, tall: 2.15 } : { mid: 0.92, tall: 1.72 })), 160, 208, 10, 1, 'bodies.png', true)
+
+// Movement sampler: each move, then each action in the middle of it
+const hands = { hold: 'mug', carry: 'briefcase', staff: 'staff', guard: ['sword', 'shield'], guard_2h: 'greatsword', read: 'book', phone: 'phone', sweep: 'broom', chop: 'axe', dig: 'spade', hammer: 'hammer', drink: 'mug', eat: 'drumstick', swing_1h: ['sword', 'shield'], swing_back: 'sword', stab: 'dagger', swing_2h: 'greatsword', slam: 'warhammer', whirl: 'battleaxe', block: ['sword', 'shield'], shoot_bow: 'bow', hold_left: 'basket' }
+const actor = (i, gear = []) => person({ face: i % 2 ? 'feminine' : 'masculine', cut: i % 2 ? 'ponytail' : 'swept', hair: ['brown', 'auburn', 'black', 'blonde'][i % 4], skin: ['fair', 'brown', 'golden', 'deep', 'tan'][i % 5], top: 'garment_tunic', sleeve: ['cotton_blue', 'homespun_green', 'cotton_red'][i % 3], legs: 'suede', feet: 'leather_brown', gear })
+const acts = [...Object.entries(MOVES).map(([move, { seconds }], i) => [actor(i), { move, seconds: seconds * 0.3 }]), ...Object.entries(ACTIONS).map(([action, { seconds, hit = 0.45 }], i) => [actor(i, [hands[action] ?? []].flat()), { action, seconds: seconds * hit }])]
+mosaic(acts.map(([who, play]) => still(who, play, { width: 144, height: 144, tall: 2.25, mid: 0.98 })), 144, 144, 12, 1, 'moves.png', true)

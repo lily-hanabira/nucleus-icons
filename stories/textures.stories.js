@@ -5,7 +5,20 @@ import * as styles from './lib/styles.js'
 import { shade } from '../scripts/lib/material.js'
 import surfaces from '../src/textures/surfaces.json'
 
-const files = import.meta.glob('../src/textures/*/*.png', { query: '?url', import: 'default', eager: true })
+const files = import.meta.glob('../src/textures/*/*.png', { query: '?url', import: 'default' })
+
+// There are thousands of files, so each is fetched as it comes into view
+const waiting = new WeakMap(), watch = new IntersectionObserver(seen => {
+  for (const { target, isIntersecting } of seen) {
+    if (!isIntersecting) continue
+    watch.unobserve(target)
+    waiting.get(target)()
+  }
+}, { rootMargin: '300px' })
+const whenSeen = (node, act) => {
+  waiting.set(node, act)
+  watch.observe(node)
+}
 const MAPS = ['height', 'roughness', 'emissive', 'alpha', 'metalness']
 const groups = new Map()
 for (const [path, url] of Object.entries(files)) {
@@ -13,6 +26,15 @@ for (const [path, url] of Object.entries(files)) {
   if (MAPS.some(map => name.endsWith(`_${map}`))) continue
   if (!groups.has(group)) groups.set(group, [])
   groups.get(group).push({ name, url, maps: Object.fromEntries(MAPS.map(map => [map, files[path.replace('.png', `_${map}.png`)]]).filter(([, source]) => source)) })
+}
+
+const WIDE = 64, sizeOf = id => surfaces[id].size ?? [WIDE, WIDE]
+// As many pixels as there are, repeated only where it tiles
+const swatch = (id, load, scale, repeat) => {
+  const [w, h] = sizeOf(id), times = w === WIDE ? repeat : 1, zoom = Math.min(scale, 768 / w)
+  const tile = el('div', { width: `${w * zoom * times}px`, height: `${h * zoom * times}px`, backgroundSize: `${w * zoom}px`, imageRendering: 'pixelated' })
+  whenSeen(tile, async () => { tile.style.backgroundImage = `url(${await load()})` })
+  return tile
 }
 
 export default {
@@ -31,8 +53,8 @@ export const Tiles = ({ group, scale, repeat }) => {
     if (group !== 'all' && group !== name) continue
     const grid = el('div', styles.grid)
     for (const { name: id, url } of list) {
-      const card = el('div', styles.card), side = `${64 * scale * repeat}px`
-      card.append(el('div', { width: side, height: side, backgroundImage: `url(${url})`, backgroundSize: `${64 * scale}px`, imageRendering: 'pixelated' }), el('code', null, id))
+      const card = el('div', styles.card)
+      card.append(swatch(id, url, scale, repeat), el('code', null, id))
       grid.append(card)
     }
     wrap.append(el('h3', { fontFamily: styles.grid.fontFamily }, name), grid)
@@ -46,9 +68,9 @@ export const Maps = ({ group, scale, repeat }) => {
   for (const [name, list] of groups) {
     if (group !== 'all' && group !== name) continue
     for (const { name: id, url, maps } of list) {
-      const card = el('div', styles.card), row = el('div', styles.pair), side = `${64 * scale * repeat}px`
+      const card = el('div', styles.card), row = el('div', styles.pair)
       for (const [map, source] of Object.entries({ color: url, ...maps })) {
-        const tile = el('div', { width: side, height: side, backgroundImage: `url(${source})`, backgroundSize: `${64 * scale}px`, imageRendering: 'pixelated' })
+        const tile = swatch(id, source, scale, repeat)
         tile.title = map
         row.append(tile)
       }
@@ -68,13 +90,15 @@ export const Lit = ({ group, scale, pitch, light, sun, sky, orbit }) => {
   }
   for (const [name, list] of groups) {
     if (group !== 'all' && group !== name) continue
-    for (const { name: id, url, maps } of list) {
+    // Skies are light all round, with no slab to lay them on
+    for (const { name: id, url, maps } of list.filter(t => surfaces[t.name].fit !== 'cube')) {
       const card = el('div', styles.card), canvas = el('canvas', { ...styles.pixel, width: `${size * scale}px`, height: `${size * scale}px` })
       canvas.width = size
       canvas.height = size
       card.append(canvas, el('code', null, id))
       wrap.append(card)
-      Promise.all([['color', url], ...Object.entries(maps)].map(async ([map, source]) => [map, await readImage(source, map === 'color' || map === 'emissive' ? 3 : 1)])).then(read => {
+      whenSeen(canvas, async () => {
+        const read = await Promise.all([['color', url], ...Object.entries(maps)].map(async ([map, source]) => [map, await readImage(await source(), map === 'color' || map === 'emissive' ? 3 : 1)]))
         const slab = { ctx: canvas.getContext('2d'), maps: Object.fromEntries(read), surface: surfaces[id] }
         draw(slab, light)
         slabs.push(slab)

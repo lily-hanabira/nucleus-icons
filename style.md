@@ -148,6 +148,8 @@ snake case with `_2` and so on for a second take on the same material.
 
 - They repeat on both axes, apart from those with a `fit` in `surfaces.json`. A
   `strip` repeats sideways and a `face` is one whole side of a thing.
+- A `globe` is 256 x 128 and wraps once round a ball. Work it out from directions on the
+  ball rather than from x and y, so that it has no seam and nothing pinches at the poles.
 - Every pixel is opaque, and those that can be seen through have an `_alpha` map.
 - No outlines in `ink` unless the material has real gaps, such as mortar.
 - Keep features small and even. One bold mark becomes a grid when repeated.
@@ -164,6 +166,16 @@ and an entry in `src/textures/surfaces.json`.
 - A part made of metal and something else has a `_metalness` map. Iron, steel and
   gold stay rough enough to catch a lamp.
 
+## Skies
+
+- A sky is a cube map, 256 a side and 512 for stars. Never a picture on a ball.
+- Weather is lit from its sun or moon, which stands toward +x. Clouds are brighter on that
+  side and darker where they are thick, and everything fades into haze at the horizon.
+- Gas and stars are separate, so each can be as strong as the scene needs.
+- Most of a sky in space is dark. Gather the gas in places, cut it with dust, and let it change colour.
+- Dither the whole way from each colour to the next, as the renderer smooths it into shades.
+- A star is one pixel. Only a handful in a sky are larger.
+
 ## Props and places
 
 Props live in `src/props.json` and places in `src/places.json`, written by
@@ -174,6 +186,41 @@ Props live in `src/props.json` and places in `src/places.json`, written by
 - A prop stands on the ground at its origin and faces +z.
 - Grain follows the length of a timber, and folds hang down.
 - Places light themselves with lamps where one can see a lamp.
+- Ships and stations are hulls with greebles, lights and wear on them. Give them a clear
+  outline first, and windows small enough to show how large they are.
+- Worlds are layers: surface, ice, lights, clouds, air and rings. Never paint clouds on land.
+- Every place shows signs of life: someone busy, an animal, something half finished.
+
+## People and faces
+
+- Faces are layers in the `eyes`, `feature` and `haircut` groups, never one picture.
+  The middle is at x 32, the eyes at y 24, the end of the nose at y 40 and the mouth
+  at y 50. Beards and masks reach from ear to ear, with the mouth at y 46.
+- Bones belong to the shape. Noses, cheeks, jaws and brows are bumps, and the layers
+  only colour them.
+- A layer holds one feature and leaves the rest clear, so any two can be combined.
+- Skin has no features of its own. New tones go in `skin` and need no other change.
+- Beards, brows and haircuts give a shape only. Their colour comes from `hair`.
+- Hair is combed in locks that start at a parting, a hairline or a tie, and taper.
+- Clothes are sewn as one skin. A sleeve is never a tube pushed into a shirt.
+- Garments wrap the whole body with the front at x 32 and the side seams at 16 and 48.
+- Every move and action works for every species and build. Say where hands and feet
+  go in lengths of the limb, never in metres.
+- Movement eases in and out. Nothing may jump from one frame to the next.
+- Offer a range of faces, builds, skin tones, ages and hair textures wherever people appear.
+- Meat, bone and skulls are fine. Keep them storybook, without wounds or cruelty.
+
+## Animals
+
+- An animal is one skin. Nothing that bends may be a separate piece pushed into the body.
+- Look at photographs, skeletons and Muybridge's plates before choosing proportions.
+- Elbows point back and knees forward. The wrist folds as a forefoot leaves the ground,
+  and the hock points back.
+- Forelegs stand under the shoulder, and the chest reaches only a little past them.
+- A walk puts the feet down one at a time, hind then fore on one side and then the
+  other. A trot moves opposite corners together.
+- Eyes sit in sockets, behind an upper and a lower lid. Never set an eye on the surface.
+- Coats and markings are separate, so one animal comes in many colours.
 
 ## Sprites
 
@@ -214,7 +261,7 @@ domains:
 | filemanager | Explorer view modes and sort orders |
 | profile | Avatar portraits to pick from: people, bots, pets, sun, moon, system, help |
 | ui | Black stencil glyphs for window chrome and controls |
-| brand | The Bastion Nucleus mark and other brand marks, with 64 variants |
+| brand | The Bastion Nucleus and World Kit marks, with 64 variants |
 
 Add a domain by creating the folder and a matching `stories/<domain>.stories.js`
 file so it appears in Storybook.
