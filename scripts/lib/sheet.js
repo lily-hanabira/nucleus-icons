@@ -58,8 +58,12 @@ export const loadSprite = info => ({ ...info, data: decodeRgbaPng(readFileSync(i
 // Textures and sprites by name, for world.js
 export function loadArt(src, { textures, sprites }) {
   const files = listTextures(join(src, 'textures')), surfaces = JSON.parse(readFileSync(join(src, 'textures', 'surfaces.json'), 'utf8')), known = new Map(listSprites(join(src, 'sprites')))
+  const load = name => {
+    const { path } = files.find(t => t.file === `${name}.png`), surface = surfaces[name]
+    return { maps: surface.fit === 'cube' ? { color: readChannels(path, 3).data } : loadMaterial(path), surface }
+  }
   return {
-    textures: Object.fromEntries(textures.map(name => [name, { maps: loadMaterial(files.find(t => t.file === `${name}.png`).path), surface: surfaces[name] }])),
+    textures: Object.fromEntries([...new Set(textures.flatMap(name => name.split('@')))].map(name => [name, load(name)])),
     sprites: Object.fromEntries(sprites.map(name => [name, loadSprite(known.get(name))])),
   }
 }

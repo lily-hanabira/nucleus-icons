@@ -19,13 +19,13 @@ const stretch = list => {
 // 16 steps like the sprites, dithered where the cover changes slowly
 const steps = (v, x, y) => dither(range(0, 16), clamp(v, 0, 1) * 15, x, y) / 15
 // Holes take the colour of their nearest edge, so filtering does not bring up a fringe
-const bleed = (px, alpha) => {
+const bleed = (px, alpha, w = N, h = N) => {
   let edge = [...alpha.keys()].filter(i => alpha[i])
   const done = Uint8Array.from(alpha, v => (v ? 1 : 0))
   while (edge.length) {
     const next = []
     for (const i of edge) for (const [dx, dy] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
-      const j = mod(Math.floor(i / N) + dy, N) * N + mod((i % N) + dx, N)
+      const j = mod(Math.floor(i / w) + dy, h) * w + mod((i % w) + dx, w)
       if (done[j]) continue
       done[j] = 1
       px[j] = px[i]
@@ -82,30 +82,46 @@ export const tex = (name, ramp, value, after, surface = {}) => {
 
 // Paint a part of something built: every pixel says what it is made of, and the light comes from its height.
 // at returns [ramp, tone, height, { rough, metal, glow, alpha }] with everything from 0 to 1 and glow as a colour.
-// fit tells how to lay it: tile both ways, strip along its length, or face for one whole side of a thing
-export const part = (name, [base, depth, { metal = 0, vary = 1, glow: strength = 0, alpha: mode, fit, lift = 0.5 } = {}], at) => {
-  const cells = range(0, N * N).map(i => {
-    const [ramp, tone, high = 0.5, extra = {}] = at(i % N, Math.floor(i / N))
+// soft is how far light travels inside, as in skin, and strand how much it shines like hair.
+// fit tells how to lay it: tile both ways, strip along its length, face for one whole side of a thing, or globe right
+// round a ball. size is [width, height] where 64 x 64 is too small. rim makes it see-through in the middle and thick where
+// the surface turns away, as air is round a planet, or with a minus the other way about. night lets it glow only in the dark.
+// unlit is for what is only light, as stars and fire are: no lamp falls on it
+export const part = (name, [base, depth, { metal = 0, vary = 1, glow: strength = 0, alpha: mode, fit, lift = 0.5, soft, strand, size = [N, N], rim, night, unlit } = {}], at) => {
+  const [w, h] = size, spots = range(0, w * h), cells = spots.map(i => {
+    const [ramp, tone, high = 0.5, extra = {}] = at(i % w, Math.floor(i / w))
     return { ramp, tone, high, ...extra }
   })
-  const near = (x, y) => (fit === 'face' ? cells[clamp(y, 0, N - 1) * N + clamp(x, 0, N - 1)] : cells[mod(y, N) * N + mod(x, N)]).high
+  const near = (x, y) => cells[(fit === 'face' || fit === 'globe' ? clamp(y, 0, h - 1) : mod(y, h)) * w + (fit === 'face' ? clamp(x, 0, w - 1) : mod(x, w))].high
   const height = stretch(Float32Array.from(cells, c => c.high))
   const light = cells.map((c, i) => {
-    const x = i % N, y = Math.floor(i / N)
+    const x = i % w, y = Math.floor(i / w)
     return clamp(c.tone + clamp(near(x + 1, y + 1) - near(x - 1, y - 1), -0.7, 0.7) * lift, 0, 1)
   })
-  const px = cells.map((c, i) => dither(c.ramp, light[i] * (c.ramp.length - 1), i % N, Math.floor(i / N)))
+  const px = cells.map((c, i) => dither(c.ramp, light[i] * (c.ramp.length - 1), i % w, Math.floor(i / w)))
   const rough = Float32Array.from(cells, (c, i) => clamp((c.rough ?? base) + vary * ((0.5 - height[i]) * 0.1 + (0.5 - light[i]) * 0.06), 0.03, 1))
   const info = { depth, metalness: metal, glow: strength }
   const metalness = cells.some(c => c.metal !== undefined) ? Float32Array.from(cells, c => c.metal ?? metal) : null
-  const alpha = mode ? Float32Array.from(cells, (c, i) => steps(c.alpha ?? 1, i % N, Math.floor(i / N))) : null
+  const alpha = mode ? Float32Array.from(cells, (c, i) => (mode === 'cutout' ? ((c.alpha ?? 1) > 0.5 ? 1 : 0) : steps(c.alpha ?? 1, i % w, Math.floor(i / w)))) : null
   if (mode) {
     info.alpha = mode
-    bleed(px, alpha)
+    if (alpha.some(v => v)) bleed(px, alpha, w, h)
   }
-  if (fit) info.fit = fit
+  for (const [key, value] of Object.entries({ fit, soft, strand, rim, night, unlit })) if (value) info[key] = value
+  if (w !== N || h !== N) info.size = size
   if (group[name]) throw new Error(`${name} is painted twice`)
   group[name] = { px, height, rough, metalness, emissive: cells.map((c, i) => (alpha && !alpha[i] ? null : c.glow ?? null)), alpha, info }
+}
+
+// A sky all round, as the six sides of a cube: right, left and up, and below them down, front and back, seen from within.
+// at gets a direction and returns a colour, or nothing for the dark. glow is how bright it is, and crisp keeps points sharp
+export const sky = (name, side, { glow = 1, crisp }, at) => {
+  const w = side * 3, h = side * 2, emissive = new Array(w * h)
+  for (const i of range(0, w * h)) {
+    const x = i % w, y = Math.floor(i / w), u = (((x % side) + 0.5) / side) * 2 - 1, v = (((y % side) + 0.5) / side) * 2 - 1, k = Math.floor(x / side) + Math.floor(y / side) * 3, far = Math.hypot(u, v, 1)
+    emissive[i] = at([[1, -v, -u], [-1, -v, u], [u, 1, v], [u, -1, -v], [u, -v, 1], [-u, -v, -1]][k].map(c => c / far), x, y) ?? null
+  }
+  group[name] = { emissive, only: true, info: { fit: 'cube', size: [w, h], glow, ...(crisp && { crisp }) } }
 }
 
 // Carry a height along with a light function
@@ -247,18 +263,23 @@ export function writeTextures() {
   for (const [name, textures] of Object.entries(groups)) {
     const dir = new URL(`${name}/`, out)
     mkdirSync(dir, { recursive: true })
-    for (const [id, { px, height, rough, emissive, alpha, metalness, info }] of Object.entries(textures)) {
+    for (const [id, { px, height, rough, emissive, alpha, metalness, info, only }] of Object.entries(textures)) {
+      const size = info.size ?? [N, N], lights = () => encodeIndexedPng(Uint8Array.from(emissive, c => indexOf.get(c) ?? 0), ...size, atlas, { opaque: true })
       surfaces[id] = info
+      if (only) {
+        writeFileSync(new URL(`${id}.png`, dir), lights())
+        continue
+      }
       const data = Uint8Array.from(px, c => indexOf.get(c))
       if (data.includes(0)) throw new Error(`${id} uses a colour outside the palette`)
       const grey = list => Uint8Array.from(list, v => Math.round(v * 255))
-      writeFileSync(new URL(`${id}.png`, dir), encodeIndexedPng(data, N, N, atlas))
-      writeFileSync(new URL(`${id}_height.png`, dir), encodeGreyPng(grey(height), N, N))
-      writeFileSync(new URL(`${id}_roughness.png`, dir), encodeGreyPng(grey(rough), N, N))
-      if (metalness) writeFileSync(new URL(`${id}_metalness.png`, dir), encodeGreyPng(grey(metalness), N, N))
-      if (alpha) writeFileSync(new URL(`${id}_alpha.png`, dir), encodeGreyPng(grey(alpha), N, N))
+      writeFileSync(new URL(`${id}.png`, dir), encodeIndexedPng(data, ...size, atlas))
+      writeFileSync(new URL(`${id}_height.png`, dir), encodeGreyPng(grey(height), ...size))
+      writeFileSync(new URL(`${id}_roughness.png`, dir), encodeGreyPng(grey(rough), ...size))
+      if (metalness) writeFileSync(new URL(`${id}_metalness.png`, dir), encodeGreyPng(grey(metalness), ...size))
+      if (alpha) writeFileSync(new URL(`${id}_alpha.png`, dir), encodeGreyPng(grey(alpha), ...size))
       // Index 0 is written as opaque black here, meaning no light
-      writeFileSync(new URL(`${id}_emissive.png`, dir), encodeIndexedPng(Uint8Array.from(emissive, c => indexOf.get(c) ?? 0), N, N, atlas, { opaque: true }))
+      writeFileSync(new URL(`${id}_emissive.png`, dir), lights())
     }
     console.log(`${name}: ${Object.keys(textures).length} textures`)
   }

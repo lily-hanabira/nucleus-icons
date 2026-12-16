@@ -1,11 +1,18 @@
 // Furniture, tools, food and fittings built from simple shapes wearing the kit textures. Writes src/props.json
 import { range } from './pixels.mjs'
 import { box, panel, lathe, tube, ball, each, corners, ring, shift, writeRecipes } from './prop-lib.mjs'
+import { beasts } from './kit/beasts.mjs'
+import { worlds } from './kit/worlds.mjs'
+import { stations } from './kit/stations.mjs'
+import { ships } from './kit/ships.mjs'
+import { living } from './kit/living.mjs'
 
 const props = {}
 let group = ''
 const kind = name => { group = name }
 const prop = (name, ...parts) => { props[name] = { group, parts: parts.flat(9) } }
+// Something with bones. rig says how it is built and how it stands, for rig.js
+const rigged = (name, rig, parts) => { props[name] = { group, rig, parts } }
 const legs = (texture, w, d, h, thick = 0.05) => each(corners(w / 2 - thick / 2, d / 2 - thick / 2), ([x, z]) => box(texture, [thick, h, thick], [x, 0, z]))
 
 kind('seating')
@@ -135,7 +142,7 @@ prop('grapes', range(0, 16).map(i => ball('grapes', 0.018, [Math.sin(i * 2.4) * 
 prop('bread', lathe('bread_crust', [[0, 0], [0.05, 0.03], [0.065, 0.12], [0.05, 0.21], [0, 0.24]], [-0.12, 0.05, 0], { turn: [0, 0, -90], fit: 'face', repeat: [1, 1], sides: 10 }))
 prop('cheese', lathe('cheese', [[0.14, 0], [0.14, 0.09]], [0, 0, 0], { arc: 290, tile: 0.25, open: 'both' }), each([-145, 145], a => panel('cheese', [0.14, 0.09], [Math.sin(a / 57.3) * 0.07, 0, Math.cos(a / 57.3) * 0.07], { turn: [0, a + 90, 0], tile: 0.25, double: true })),
   lathe('cheese', [[0.14, 0], [0.0005, 0.0005]], [0, 0.09, 0], { arc: 290, tile: 0.25, open: 'both' }))
-prop('roast', ball('meat', 0.1, [0, 0, 0], { squash: 0.8, fit: 'face' }), tube('alien_bone', 0.016, 0.12, [0.08, 0.08, 0], { turn: [0, 0, -80], sides: 6, tile: 0.2 }))
+prop('roast', ball('meat', 0.1, [0, 0, 0], { squash: 0.8, fit: 'face' }), tube('bone', 0.016, 0.12, [0.08, 0.08, 0], { turn: [0, 0, -80], sides: 6, tile: 0.2 }))
 prop('cake', tube('porcelain', 0.17, 0.015), tube('cake', 0.13, 0.11, [0, 0.015, 0], { repeat: [2, 1], fit: 'face', cap: 'duvet_white' }), ring(6, 0.09, ([x, z]) => ball('strawberry', 0.018, [x, 0.12, z], { sides: 6, rings: 4, fit: 'face' })))
 prop('fruit_bowl', props.bowl.parts, shift([0, 0.04, 0.05], props.apple_red.parts), shift([0.07, 0.05, -0.03], props.orange.parts), shift([-0.07, 0.05, -0.03], props.apple_green.parts), shift([0, 0.1, -0.01], props.lemon.parts), shift([0, 0.12, -0.07], props.banana.parts))
 
@@ -200,5 +207,11 @@ prop('alien_arch', each([-1, 1], s => range(0, 6).map(i => {
 })), box('alien_glyphs', [0.6, 0.5, 0.42], [0, 2.35, 0], { turn: [0, 0, 45], tile: 0.6 }))
 prop('alien_pylon', lathe('alien_hull_lit', [[0.4, 0], [0.22, 0.5], [0.16, 1.6], [0.3, 2.2]], [0, 0, 0], { sides: 6, facet: true }), lathe('crystal_clear_violet', [[0, 0], [0.22, 0.4], [0, 1]], [0, 2.1, 0], { sides: 6, facet: true, tile: 0.6 }), ring(3, 0.4, ([x, z], a) => box('alien_ribs', [0.1, 2.4, 0.16], [x, 0, z], { turn: [-8, a, 0] })))
 prop('alien_fungus', tube('alien_bone', 0.07, 0.7, [0, 0, 0], { top: 0.05, sides: 8 }), lathe('alien_fungus', [[0.06, 0], [0.4, 0.02], [0.3, 0.18], [0, 0.28]], [0, 0.66, 0], { tile: 0.7 }), tube('alien_bone', 0.04, 0.34, [0.28, 0, 0.12], { sides: 6 }), lathe('alien_fungus', [[0.03, 0], [0.2, 0.01], [0.14, 0.1], [0, 0.14]], [0.28, 0.32, 0.12], { tile: 0.5 }))
+
+beasts({ kind, prop, rigged })
+living({ kind, prop, rigged, props })
+worlds({ kind, prop, rigged })
+ships({ kind, prop, rigged })
+stations({ kind, prop, rigged })
 
 writeRecipes('props', props)

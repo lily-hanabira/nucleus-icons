@@ -1,8 +1,7 @@
 // Small software renderer for judging a texture with its maps. It looks down on a slab at an angle, finds the raised
 // surface by walking through the height map, and lights it with one lamp and a plain sky. Used by Storybook and the
 // showcase. Maps are sampled with nearest neighbour, as the textures are meant to be.
-const CELL = 64
-const wrap = v => ((Math.floor(v) % CELL) + CELL) % CELL
+const wrap = (v, n) => ((Math.floor(v) % n) + n) % n
 const linear = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2)
 const unit = ([x, y, z]) => {
   const d = Math.hypot(x, y, z)
@@ -13,7 +12,7 @@ const dot = (a, b) => a[0] * b[0] + a[1] * b[1] + a[2] * b[2]
 // Roll bright values off so pale materials keep their detail
 const expose = v => (v < 0.6 ? v : 1 - 0.4 * Math.exp((0.6 - v) / 0.4)) ** (1 / 2.2) * 255
 
-// maps: { color, emissive } as RGB bytes and { height, roughness } as single bytes, all 64 x 64
+// maps: { color, emissive } as RGB bytes and { height, roughness } as single bytes, of the size in the surface or 64 x 64
 // alpha is optional: what shows through is a checked board, bent by the slope of the surface.
 // metalness is optional too, and takes over from the one number in the surface.
 // surface: an entry of surfaces.json. Returns width x height RGBA bytes
@@ -24,8 +23,8 @@ export function shade(maps, surface, { width = 128, height = 128, zoom = 1, pitc
   const view = [0, Math.sin(lean), Math.cos(lean)]
   const lamp = unit([Math.cos(turn), -Math.sin(turn), 0.95])
   const half = unit([lamp[0] + view[0], lamp[1] + view[1], lamp[2] + view[2]])
-  const { depth, glow } = surface
-  const top = (x, y) => (maps.height[wrap(y) * CELL + wrap(x)] / 255) * depth
+  const { depth, glow, size: [w, h] = [64, 64] } = surface
+  const top = (x, y) => (maps.height[wrap(y, h) * w + wrap(x, w)] / 255) * depth
   const steps = Math.max(1, Math.ceil(depth * 3)), drop = depth / steps
 
   for (const row of Array(height).keys()) for (const col of Array(width).keys()) {
@@ -37,7 +36,7 @@ export function shade(maps, surface, { width = 128, height = 128, zoom = 1, pitc
       n++
     }
     z = top(x, y)
-    const i = wrap(y) * CELL + wrap(x)
+    const i = wrap(y, h) * w + wrap(x, w)
     const normal = unit([(top(x - 1, y) - top(x + 1, y)) / 2, (top(x, y - 1) - top(x, y + 1)) / 2, 1])
 
     // Walk toward the lamp to see whether something taller is in the way

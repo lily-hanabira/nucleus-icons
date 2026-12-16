@@ -24,8 +24,9 @@ Running the build compiles every icon into a release in `dist/`:
 | `nucleus-wallpapers.json` | File name and size of each wallpaper tile |
 | `nucleus-scene-<scene>-<layer>.png` | Layer sheets for the 512 x 512 scenes |
 | `nucleus-scenes.json` | Clock, layer order, animation and fade curves of each scene |
-| `nucleus-texture-<name>.png` | Seamless 64 x 64 world textures |
-| `nucleus-textures-64.png` | Every texture on one page, 16 to a row |
+| `nucleus-texture-<name>.png` | World textures, 64 x 64 and seamless unless the manifest says otherwise |
+| `nucleus-texture-sky_<name>_<side>.png` | The six sides of each sky as px, nx, py, ny, pz and nz, and the same for each `skybox_<name>` and `starfield_<name>` |
+| `nucleus-textures-64.png` | Every 64 x 64 texture on one page, 16 to a row |
 | `nucleus-texture-<name>_<map>.png` | The `height`, `roughness` and `emissive` map of each texture, with `alpha` for see-through ones and `metalness` for mixed ones |
 | `nucleus-textures-64_<map>.png` | The same maps in the same page layout |
 | `nucleus-textures.json` | Group, files, page position and surface values of each texture |
@@ -33,7 +34,7 @@ Running the build compiles every icon into a release in `dist/`:
 | `nucleus-sprites.json` | Frame size, count, speed, blend mode and anchor of each sprite |
 | `nucleus-atmospheres.json` | Light, air, weather and matching art for each region |
 | `nucleus-prop-<name>.obj` | A model of each world kit prop, with its textures in `nucleus-kit.mtl` |
-| `nucleus-props.json` | Recipe, size and textures of each prop |
+| `nucleus-props.json` | Recipe, size, bones and textures of each prop, and every move and action |
 | `nucleus-places.json` | Whole interiors and streets made of props, with lights and a first view |
 | `LICENSE` | The licence for the artwork and tooling |
 
@@ -74,7 +75,7 @@ bevel described in [style.md](style.md). Brand marks and the Nucleus Browser lau
 add a 64 pixel variant on their own atlas page.
 
 <!-- contents:start -->
-573 icons across 21 domains, each at 16 and 32 pixels.
+574 icons across 21 domains, each at 16 and 32 pixels.
 
 | Domain | Icons | Covers |
 | ------ | ----- | ------ |
@@ -82,7 +83,7 @@ add a 64 pixel variant on their own atlas page.
 | agents | 2 | Agent head and task clipboard |
 | apps | 17 | Bundled applications: monitors, editors, viewers, colour picker, theme, debugger, compiler, web, Nucleus tile, the Bloom suite |
 | audio | 11 | Speakers and volume states, mixer, headphones, subwoofer, surround, config, asio |
-| brand | 1 | The Bastion Nucleus mark and other brand marks, with 64 variants |
+| brand | 2 | The Bastion Nucleus and World Kit marks, with 64 variants |
 | components | 39 | Building blocks for storage, services, 3D, scripting, display, security, input and legacy compatibility |
 | control | 19 | Control panel applets: globe, security, graphics, agent, playback and find, plus system settings such as language, regional, sound, themes, fonts, displays, associations, performance, profiler and memory |
 | devices | 34 | Hardware: cpu, display, disk, ports, cards, mouse, power, optical, laptops and desktops with OS badges, a range of computers, consoles and headsets |
@@ -203,35 +204,60 @@ repeats a texture, and the page where you copy cells yourself.
 | Group | Textures |
 | ----- | -------- |
 | alien | alien_bone, alien_chitin, alien_conduit, alien_console, alien_coral, alien_crystal_rock, alien_door, alien_eggs, alien_eye, alien_flesh, alien_fungus, alien_glyphs, alien_hive, alien_hull, alien_hull_lit, alien_iridescent, alien_membrane, alien_moss, alien_obelisk, alien_ribs, alien_sand_glass, alien_scales, alien_seal, alien_tapestry, alien_tiles, alien_veins, trim_alien |
+| armour | armour_breastplate, armour_lamellar, armour_scale, armour_scale_bronze, armour_visor, brigandine, chainmail, gambeson, hilt_wrap, plate_black, plate_gilt, plate_rusted, plate_steel, shield_chevron, shield_cross, shield_quartered, shield_round, sword_blade |
 | assyria | bronze_gate_band, cuneiform, cuneiform_clay, glazed_brick_blue, glazed_brick_gold, glazed_rosettes, mudbrick, paving_processional, relief_curls, relief_feathers, relief_procession, relief_rosette, relief_sacred_tree, relief_winged_disc, ruin_wall, trim_rosette |
 | bathroom | basin, drain, mirror, radiator, sink_steel |
+| bone | antler, bone, bone_aged, bone_cracked, bone_marrow, bone_spongy, bone_wall, fossil, horn, ivory, teeth, teeth_sharp |
 | building | asphalt, asphalt_cracked, brick_brown, brick_old, brick_red, brick_white, concrete, paving_stone, plaster, roof_shingles, roof_slate, roof_tiles_red, stone_blocks_sand, stone_bricks, stone_bricks_mossy, stucco, tile_bathroom, tile_floor, tile_terracotta |
 | cliff | cliff_edge_granite, cliff_edge_ice, cliff_edge_limestone, cliff_edge_mossy, cliff_edge_red, cliff_edge_sandstone, cliff_edge_sheer |
+| cosmos | cluster_globular, cluster_open, galaxies_merging, galaxy_barred, galaxy_edge, galaxy_elliptical, galaxy_flocculent, galaxy_irregular, galaxy_pinwheel, galaxy_ring, galaxy_spiral, nebula_butterfly, nebula_dark, nebula_emission, nebula_pillars, nebula_planetary, nebula_reflection, nebula_remnant, stars_cluster, stars_dense, stars_sparse |
 | cutout | fence_iron, fence_wood, lace, lattice_wood, leaves_open, leaves_open_autumn, leaves_open_blossom, leaves_open_pine, mesh_chainlink, mesh_grate, mesh_perforated, net_rope, vines |
 | decor | banner, clock_face, painting_landscape, painting_portrait, poster, scroll_hanging |
 | dirt | clay, dirt, dirt_2, dirt_farmland, dirt_farmland_crops, dirt_farmland_wet, dirt_grassy, dirt_path, mud, mud_cracked, peat |
 | door | door_bulkhead, door_fusuma, door_glazed, door_green, door_iron_bound, door_lift, door_oak, door_plank, door_red, door_roller, door_white, shutter_louvre |
+| drive | beam_blue, beam_green, beam_orange, beam_red, beam_violet, blast_fire, blast_plasma, engine_bell, engine_blue, engine_green, engine_grille, engine_orange, engine_red, engine_violet, flare, jump_portal, missile_body, plasma, plume_blue, plume_green, plume_orange, plume_red, plume_violet, shield_blue, shield_green, shield_orange, shield_red, shield_violet, warp_tunnel |
+| eyes | eyes_almond, eyes_downturned, eyes_hooded, eyes_lashes, eyes_monolid, eyes_narrow, eyes_round, eyes_tired, eyes_upturned, eyes_wide, iris_amber, iris_arcane, iris_blind, iris_blue, iris_brown, iris_cat, iris_dark, iris_green, iris_grey, iris_hazel, iris_red, iris_violet, lids_almond, lids_closed, lids_closed_happy, lids_downturned, lids_hooded, lids_lashes, lids_monolid, lids_narrow, lids_round, lids_squeezed, lids_tired, lids_upturned, lids_wide |
 | fabric | brocade_gold, burlap, canvas, carpet_red, curtain_cream, curtain_green, curtain_red, cushion_green, cushion_leather, cushion_red, cushion_velvet_blue, denim, duvet_blue, duvet_white, felt_green, fur, gingham_red, knit, leather, mattress_ticking, noren_indigo, pillow_linen, quilt_patchwork, rope_coil, scales, seigaiha, silk, tartan, towel, velcro_hook, velcro_loop, velvet_blue, velvet_green, velvet_red, wool |
+| face | eye_amber, eye_bird, eye_blind, eye_blue, eye_brown, eye_cat, eye_cat_blue, eye_cat_gold, eye_cat_green, eye_dark, eye_demon, eye_fish, eye_goat, eye_gold, eye_green, eye_insect, eye_owl, eye_pale, eye_snake, face_cat_black, face_cat_ginger, face_cat_tabby, face_cow, face_cow_brown, face_dog, face_dog_black, face_fox, face_husky, face_pig, face_sheep, face_skull |
+| feature | brows_angry, brows_arched, brows_raised, brows_soft, brows_straight, brows_thick, brows_thin, brows_worried, mark_blush, mark_bruise, mark_burn, mark_complexion, mark_contour, mark_dimples, mark_dirt, mark_eyeshadow, mark_freckles, mark_gills, mark_kohl, mark_mole, mark_scales, mark_scar_cheek, mark_scar_eye, mark_spots, mark_tattoo, mark_vitiligo, mark_warpaint, mark_wrinkles_brow, mark_wrinkles_eyes, mark_wrinkles_mouth, mouth_berry, mouth_fangs, mouth_frown, mouth_full, mouth_grin, mouth_laugh, mouth_pink, mouth_red, mouth_rest, mouth_say_ah, mouth_say_ee, mouth_say_m, mouth_say_oh, mouth_smile, mouth_smirk, mouth_teeth, mouth_thin, wear_eyepatch, wear_mask |
+| flesh | cut_ham, cut_raw, cut_roasted, flesh_bacon, flesh_brain, flesh_fat, flesh_fish, flesh_grilled, flesh_guts, flesh_marbled, flesh_muscle, flesh_organ, flesh_poultry, flesh_raw, flesh_roasted, flesh_rotten, flesh_sausage, flesh_tongue |
 | floor | carpet_office, carpet_ornate, lino_check, lino_speckled, marble_checker, marble_inlay, mosaic_roman, parquet_herringbone, rubber_studs, tatami, tatami_edge, terrazzo, tile_encaustic, tile_hexagon, vinyl_plank, vinyl_tile |
 | foliage | forest_floor, hedge, ivy, leaves, leaves_autumn, leaves_blossom, leaves_dark, leaves_jungle, leaves_pine |
 | food | apple_green, apple_red, banana, bread_crumb, bread_crust, cabbage, cake, cheese, corn, grapes, lemon, meat, melon, orange, pumpkin, strawberry, watermelon, watermelon_flesh |
+| garment | backpack, belt_leather, book_holy, book_pages, book_spells, boot_leather, denim_seam, garment_apron, garment_bodice, garment_cassock, garment_dress, garment_exosuit, garment_flightsuit, garment_habit, garment_hoodie, garment_kesa, garment_kimono, garment_labcoat, garment_patched, garment_robe_crimson, garment_robe_mage, garment_robe_necromancer, garment_shirt_flannel, garment_shirt_laced, garment_spacesuit, garment_suit, garment_surcoat, garment_surcoat_blue, garment_tshirt, garment_tunic, garment_uniform, garment_vest_hi_vis, garment_vestment, phone_screen, shoe_canvas, trim_embroidered, trim_runes, trim_vestment |
 | grass | grass, grass_2, grass_clover, grass_dry, grass_flowers, grass_frost, grass_savanna, grass_short, grass_tall, moss |
+| hair | hair_auburn, hair_black, hair_blonde, hair_blue, hair_braided, hair_brown, hair_curly_black, hair_curly_brown, hair_grey, hair_pink, hair_strands, hair_white |
+| haircut | beard_full, beard_goatee, beard_handlebar, beard_moustache, beard_short, beard_sideburns, beard_stubble, haircut_balding, haircut_bob, haircut_cropped, haircut_fringe, haircut_long, haircut_parted, haircut_receding, haircut_tonsure, haircut_undercut, haircut_widows_peak |
 | hearth | anvil_iron, broom_bristles, brush_bristles, firebrick, forge_coals, iron_cast, iron_wrought, metal_hot, pot_clay, pot_copper, pot_iron, soot |
+| hull | decal_breach, decal_chevrons, decal_scorch, hull_ancient, hull_armour, hull_armour_reactive, hull_bio, hull_blue, hull_dark, hull_decks, hull_decks_dark, hull_decks_gold, hull_gold, hull_greeble, hull_greeble_dark, hull_green, hull_grey, hull_hex, hull_hex_lit, hull_jade, hull_liquid, hull_red, hull_ribbed, hull_rust, hull_scorched, hull_slate, hull_stealth, hull_tiles_black, hull_tiles_white, hull_trench, hull_vents, hull_violet, hull_white, hull_windows, hull_windows_blue, hull_yellow, insignia_fang, insignia_orbit, insignia_star, insignia_wing, panel_lines, trim_conduit_blue, trim_conduit_green, trim_conduit_orange, trim_conduit_red, trim_conduit_violet, trim_docking_lights, trim_hull, trim_lights, trim_pipes |
 | jewel | coins_gold, filigree_gold, gem_amethyst, gem_diamond, gem_emerald, gem_ruby, gem_sapphire, gem_topaz, gold_hammered, jade, lapis, malachite, mother_of_pearl, opal, pearl, silver_engraved, turquoise |
 | kyoto | bark_roof_hiwada, beam_vermilion, bracket_kumimono, bronze_bell, byobu_gold, fence_bamboo, gravel_raked, gravel_raked_ring, lantern_stone, roof_kawara, roof_kawara_end, shimenawa, torii_paint, wall_shikkui |
 | lighting | chandelier_crystal, lamp_paper, lamp_paper_red, lamp_shade, lamp_shade_green, lantern_glass, light_bulb, light_panel, light_tube, neon_blue, neon_green, neon_pink |
 | liquid | lava, lava_crust, slime, water, water_deep, water_river, water_shallow, water_swamp |
 | metal | metal_brushed, metal_copper, metal_corrugated, metal_gold, metal_grate, metal_plate, metal_plate_dark, metal_rust, metal_tread |
 | mineral | crystal_amethyst, crystal_ice, ore_coal, ore_copper, ore_emerald, ore_gold, ore_iron, ore_ruby, ore_sapphire, salt |
+| moon | moon_cratered, moon_frost, moon_grey, moon_haze, moon_ice, moon_red, moon_sulphur, moon_two_faced |
+| orbit | air_blue, air_green, air_orange, air_red, air_teal, air_violet, air_white, aurora_polar, caps_ice, clouds_ash, clouds_cyclones, clouds_dust, clouds_heavy, clouds_scattered, clouds_toxic, clouds_violet, clouds_wisps, cracks_lava, craters, lights_colonies, lights_earth, rings_dust, rings_faint, rings_fire, rings_ice, rings_rock, rings_violet |
 | palace | column_base, column_capital, column_fluted, fresco_figures, fresco_sky, gilded_panel, gold_leaf, marble_gold, marble_green, marble_red, marble_rose, mosaic_gold, organ_pipes, tracery_gothic, trim_acanthus, trim_dentil, trim_egg_dart, trim_gilded, trim_greek_key, vault_stars |
+| pelt | claw_scutes, comb_red, down, feathers_barred, feathers_black, feathers_brown, feathers_flamingo, feathers_green, feathers_hen, feathers_owl, feathers_peacock, feathers_pigeon, feathers_rooster, feathers_white, patch_cloth, patch_high, patch_low, patch_round, patch_stripe, pelt_bear, pelt_black, pelt_brindle, pelt_brown, pelt_calico, pelt_cow, pelt_cow_brown, pelt_dalmatian, pelt_deer, pelt_fox, pelt_ginger, pelt_golden, pelt_grey, pelt_highland, pelt_horse_bay, pelt_horse_black, pelt_horse_buckskin, pelt_horse_chestnut, pelt_horse_dapple, pelt_horse_palomino, pelt_horse_pinto, pelt_horse_white, pelt_husky, pelt_leopard, pelt_rabbit, pelt_sheep, pelt_siamese, pelt_tabby, pelt_tabby_grey, pelt_tiger, pelt_tortoiseshell, pelt_white, pelt_wolf, pelt_yak, pelt_zebra, scales_fish |
+| planet | giant_crimson, giant_green, giant_hot, giant_jupiter, giant_neptune, giant_saturn, giant_uranus, giant_violet, planet_alien, planet_city, planet_crystal, planet_desert, planet_earth, planet_ice, planet_jungle, planet_lava, planet_mars, planet_mercury, planet_ocean, planet_pluto, planet_savanna, planet_shattered, planet_toxic, planet_tundra, planet_venus |
+| reef | anemone, barnacles, bubbles, caustics, coral_bleached, coral_brain, coral_brain_green, coral_fan, coral_orange, coral_pink, coral_red, coral_star, coral_tube, coral_violet, foam_dense, foam_shore, kelp, reef_garden, reef_rock, sea_sponge, seabed, seaweed, wave_foam |
+| regolith | asteroid_carbon, asteroid_ice, asteroid_ore_copper, asteroid_ore_crystal, asteroid_ore_gold, asteroid_ore_uranium, asteroid_rock, meteorite_iron, nitrogen_ice, regolith, regolith_dark, regolith_pale, regolith_red, sulphur_crust |
 | sand | sand_beach, sand_black, sand_desert, sand_red, sand_wet, shells_beach, stones_beach |
+| sealife | crab_shell, fin, fish_angel, fish_clown, fish_gold, fish_koi, fish_mackerel, fish_parrot, fish_piranha, fish_puffer, fish_rainbow, fish_salmon, fish_shark, fish_tang, fish_trout, fish_tuna, jellyfish, lobster_shell, octopus_skin, octopus_suckers, shark_skin, shell_scallop, shell_spiral, starfish, turtle_shell, urchin, whale_skin, whale_throat |
+| skin | hide_crocodile, hide_elephant, hide_pig, hide_snake, hide_toad, skin_blue, skin_brown, skin_deep, skin_fair, skin_freckled, skin_golden, skin_green, skin_grey, skin_olive, skin_porcelain, skin_red, skin_rose, skin_stitched, skin_tan, skin_tattooed, skin_umber, skin_undead, skin_veined, skin_violet, skin_wrinkled |
+| sky | sky_azure, sky_crimson, sky_ember, sky_emerald, sky_galactic_core, sky_gold, sky_lagoon, sky_milky_way, sky_pale, sky_rose, sky_storm, sky_teal, sky_twilight, sky_violet, sky_void, starfield_band, starfield_clusters, starfield_dense, starfield_faint, starfield_sparse |
+| skybox | skybox_alien, skybox_ash, skybox_aurora, skybox_city_night, skybox_cloudy, skybox_dawn, skybox_desert, skybox_dusk, skybox_fair, skybox_moonlit, skybox_night, skybox_night_cloudy, skybox_overcast, skybox_summer, skybox_sunset, skybox_thunder, skybox_toxic, skybox_tropical, skybox_winter |
 | snow | ice, ice_cracked, permafrost, snow, snow_drift, snow_rocky, snow_trodden |
+| star | corona_blue, corona_orange, corona_red, corona_violet, corona_white, corona_yellow, pulsar_beam, star_blue, star_brown_dwarf, star_carbon, star_neutron, star_orange, star_red_dwarf, star_red_giant, star_white, star_white_dwarf, star_yellow, void_black |
+| station | airlock_green, airlock_red, blast_door, bunks, canopy_dark, canopy_glass, canopy_gold, cargo_grey, cargo_orange, cargo_teal, ceiling_ship, console_ship, coolant_tank, corridor_amber, corridor_dark, corridor_white, deck_grating, deck_hex, deck_lit, deck_plate, dish_mesh, docking_port, hangar_door, hydroponics, module_hull, module_quilted, radiator_hot, radiator_panel, reactor_core, screen_scanner, screen_ship_status, screen_starmap, screen_targeting, solar_array_blue, solar_array_gold, solar_array_violet, wall_machinery, wall_padded |
 | stone | basalt, cobblestone, cobblestone_mossy, granite, gravel, marble, marble_dark, mossy_stone, natural_stone, natural_stone_2, obsidian, rubble, sandstone, slate |
 | storage | barrel_lid, barrel_oil, barrel_side, basket_wicker, bucket_side, chest_side, crate_metal, crate_wood, cupboard, drawers, locker, sack, shelf_books, shelf_empty, shelf_jars |
 | street | awning, graffiti, gutter_grate, hazard_stripes, kerb, manhole, road_arrow, road_crossing, road_edge, road_line, road_line_double, road_patched, sign_shop |
 | structure | breeze_block, cable_bundle, catwalk, girder_green, girder_red, girder_steel, insulation_foil, pipes_copper, pipes_painted, pipes_steel, rebar_concrete, stair_tread, steel_riveted, truss_steel, truss_steel_red, truss_wood |
 | synthetic | bakelite, bubble_wrap, carbon_fibre, cardboard, ceramic_blue, ceramic_celadon, enamel_chipped, enamel_white, foam_sponge, paper, plastic_beige, plastic_black, plastic_blue, plastic_clear, plastic_green, plastic_grey, plastic_red, plastic_ribbed, plastic_white, plastic_yellow, polystyrene, porcelain, rubber, sticky_notes, tarpaulin, wax |
 | tech | circuit_board, control_panel, copper_coil, fan_housing, floor_raised, heatsink, keyboard, keypad, label_hazard, label_voltage, led_matrix, screen_chart, screen_error, screen_radar, screen_static, screen_terminal, server_rack, socket_plate, solar_panel, speaker_grille, switch_panel, vent_grille, wall_outlet_data |
+| textile | aran_cable, camouflage, camouflage_desert, chiffon, corduroy, cotton_black, cotton_blue, cotton_green, cotton_red, cotton_teal, cotton_white, cotton_yellow, fishnet, flannel_plaid, fleece, floral_print, herringbone, hi_vis, homespun_brown, homespun_green, homespun_rust, houndstooth, jersey_rib, leather_black, leather_brown, leather_studded, leather_tan, linen_natural, pinstripe, polka_dot, puffer_nylon, ripstop, satin_gold, satin_violet, sequins, straw_woven, suede, tweed, webbing, wool_grey, wool_navy |
 | timber | chipboard, cork, laminate_oak, laminate_walnut, plywood, plywood_edge, wood_bamboo_panel, wood_beam, wood_beam_banded, wood_beam_dark, wood_cherry, wood_driftwood, wood_ebony, wood_hinoki, wood_lacquer_black, wood_lacquer_red, wood_maple, wood_oak, wood_pine, wood_vermilion, wood_walnut |
 | translucent | bubble_film, crystal_clear, crystal_clear_citrine, crystal_clear_emerald, crystal_clear_rose, crystal_clear_ruby, crystal_clear_violet, force_field, glass, glass_amber, glass_blocks, glass_blue, glass_cracked, glass_dirty, glass_frosted, glass_green, glass_red, glass_smoked, glass_stained, glass_wired, hologram, ice_clear, ice_clear_cracked, ice_frosted, resin_amber, slime_clear, slime_clear_blue, slime_clear_pink, slime_clear_toxic, water_clear, window_leaded, window_pane |
 | vehicle | aircraft_skin, bus_side, car_door, car_paint_black, car_paint_blue, car_paint_green, car_paint_red, car_paint_silver, car_paint_yellow, chrome, container_side, dashboard, grille_chrome, headlight, indicator, taillight, tyre_tread, wheel_alloy |
@@ -265,7 +291,9 @@ roughness, emissive, then all four lit.
   as a door with iron straps.
 - `fit` says how to lay the texture. `tile` repeats both ways, `strip` repeats
   along its length and fits once across, for trims, beams and kerbs, and `face`
-  fits once over a whole side, such as a door, a screen or a barrel lid.
+  fits once over a whole side, such as a door, a screen or a barrel lid. `globe`
+  wraps once round a ball, with more room given to the poles, and `cube` is a sky.
+- `size` is there for the larger ones. Worlds are 256 x 128, and so stay sharp close up.
 - `glow` scales the emissive map. Where it is 0 the map is all black and need not
   be loaded. Lava, crystals, force fields and holograms are the main ones lit.
 - `alpha` is null for solid textures, `blend` for glass and the like, or `cutout`
@@ -274,6 +302,39 @@ roughness, emissive, then all four lit.
 Load height and roughness as linear data, not sRGB. The colour textures have soft
 light from the top left painted in, so a main light from that side suits them
 best. The Lit story in Storybook shows any of them under a moving lamp.
+
+Two values in the manifest ask for a little more from a renderer. `soft` is how far light
+spreads under a surface, so that skin does not look like plastic, and `strand` is a
+shine that runs across the hair instead of round it. `rim` makes a shell of air clearer
+in the middle, or a halo clearer at its edge when it is below zero, and `night` lights a
+city only where the sun is not. `unlit` is for what is only light, such as stars, skies
+and flames, so no lamp may fall on it. All of these can be left out.
+
+### Skies
+
+![Each kind of weather and hour](docs/skyboxes.png)
+
+![Each sky of space with stars laid over it](docs/skies.png)
+
+Skies are cube maps, so they have no seam or pole and never look like a ball round the
+scene. Those seen from the ground are 256 a side and come as `skybox_<name>`, from summer
+and overcast to sunset, aurora and alien worlds. Gas for space is also 256 a side and comes as `sky_<name>`, stars are 512 a side and
+come as `starfield_<name>`. A sheet holds right, left and up, and below them down, front
+and back, and the release has every side as a file of its own too.
+
+Add a sky and a starfield together, each with a strength of its own, so that what is
+near stays brighter than what is far:
+
+```json
+"sky": { "cubes": [["sky_twilight", 0.5], ["starfield_dense", 1]], "turn": 165 }
+```
+
+- About 0.3 to 0.6 suits a busy scene, and 1 a view with little else in it.
+- Every sky has thick and dark parts. `turn` swings it round to put them where they help.
+- The sun or moon of a skybox stands toward +x, so `turn` can bring it round to the main
+  light. Lay a starfield over a clear night, and give fog the colour of the horizon.
+- Filter the gas and the weather, which turns its dither into soft shades, and leave the stars unfiltered.
+- The `stars` tiles in the cosmos group are for flat games and pages.
 
 ### See-through textures
 
@@ -350,11 +411,12 @@ Edit the regions in `tools/atmospheres.mjs` and run `npm run draw -- atmospheres
 
 ## World kit
 
-![Eight places built from the kit](docs/places.png)
+![Fourteen places built from the kit](docs/places.png)
 
 The Nucleus World Kit puts the textures to use. Props are lists of simple shapes
-wearing textures, and places are rooms and streets furnished with props. They are
-meant to be taken apart, copied and changed.
+wearing textures, and places are rooms, streets and landscapes furnished with
+props and the people and animals who live there. They are meant to be taken
+apart, copied and changed.
 
 ![Every prop](docs/props.png)
 
@@ -371,6 +433,22 @@ meant to be taken apart, copied and changed.
 | technical | monitor, computer, console, server_rack, generator, speaker, solar_array, robot_arm |
 | monument | column, altar_table, organ, torii, bell_temple, obelisk, tablet, guardian |
 | alien | alien_pod, alien_obelisk, alien_console, alien_arch, alien_pylon, alien_fungus |
+| animal | dog, dog_black, dog_dalmatian, dog_collie, husky, fox, cat_tabby, cat_ginger, cat_black, cat_calico, cat_siamese, cat_tabby_asleep, cat_ginger_asleep, cat_black_asleep, dog_asleep, cow, cow_brown, cow_highland, horse, horse_chestnut, horse_black, horse_palomino, horse_dapple, horse_pinto, horse_white, horse_draught, pig, sheep, sheep_white, rat, hen, rooster, chick, pigeon, crow, gull, owl, toad |
+| people | knight, knight_captain, guard, mage, witch, elf, priest, bishop, monk, monk_temple, farmer, innkeeper, villager, beggar, monarch, peasant, ranger, person_casual, person_tshirt, person_suit, person_flannel, person_dress, person_puffer, person_jogger, scientist, operator, worker, reader, drinker, diner, astronaut, pilot, ship_captain, trooper, gnome, goblin, orc, ogre, troll, undead, merfolk, explorer, visitor, acolyte, bust |
+| reef | fish_clown, fish_tang, fish_angel, fish_gold, fish_koi, fish_tuna, fish_salmon, fish_trout, fish_mackerel, fish_parrot, fish_piranha, fish_rainbow, shark, fish_puffer, coral_red, coral_orange, coral_violet, coral_bleached, coral_brain, coral_fan, coral_tube, anemone, kelp, starfish, urchin, crab, jellyfish, turtle, octopus, shell_scallop, shell_conch |
+| larder | steak, steak_grilled, chop, drumstick, ham, sausages, bacon, salmon_steak, egg_fried, eggs, plate_dinner, chopping_board |
+| remains | bone, skull, skull_candle, skull_horned, skeleton, skeleton_seated, ribcage, bone_pile, antlers, brain_jar, eyeball |
+| lived_in | slippers, boots, newspaper, book_open, books_stacked, coat_stand, laundry_line, umbrella, backpack, teapot, pet_bowl, fish_bowl, flowers_vase |
+| world | world_earth, world_ocean, world_jungle, world_savanna, world_tundra, world_alien, world_toxic, world_city, world_mars, world_venus, world_mercury, world_pluto, world_desert, world_lava, world_ice, world_crystal, world_shattered, world_jupiter, world_saturn, world_neptune, world_uranus, world_hot_giant, world_violet_giant, world_green_giant, world_crimson_giant, moon_grey, moon_cratered, moon_red, moon_ice, moon_sulphur, moon_frost, moon_two_faced, moon_haze, moon_waking |
+| star | star_yellow, star_orange, star_red_dwarf, star_red_giant, star_white, star_blue_giant, star_white_dwarf, star_brown_dwarf, star_carbon, star_pulsar, star_newborn, star_binary, black_hole |
+| deep_space | galaxy_spiral, galaxy_barred, galaxy_pinwheel, galaxy_flocculent, galaxy_edge, galaxy_elliptical, galaxy_ring, galaxy_irregular, galaxies_merging, nebula_emission, nebula_reflection, nebula_pillars, nebula_planetary, nebula_remnant, nebula_dark, nebula_butterfly, cluster_globular, cluster_open, galaxy_model |
+| space_rock | asteroid_rocky, asteroid_potato, asteroid_carbon, asteroid_iron, asteroid_frozen, asteroid_gold, asteroid_copper, asteroid_crystal, asteroid_uranium, asteroid_pair, asteroid_field, comet, meteor |
+| ship | ship_fighter, ship_interceptor, ship_shuttle, ship_dropship, ship_miner, ship_freighter, ship_frigate_slate, ship_cruiser_gold, ship_cruiser_jade, ship_destroyer_rust, ship_dreadnought, ship_carrier, ship_bio, ship_saucer, ship_yacht, ship_rocket, ship_lander, escape_pod, ship_wreck |
+| drone | drone_scout, drone_combat, drone_mining, drone_repair, drone_sentinel, satellite, satellite_old, space_telescope, probe |
+| warfare | missile, laser_bolt_blue, laser_bolt_green, laser_bolt_red, shield_bubble_blue, shield_bubble_green, shield_bubble_orange, shield_bubble_violet, shield_bubble_red, explosion, explosion_plasma, turret, turret_missile |
+| station_module | module_lab, module_hub, module_cupola, module_truss, module_solar_wing, module_radiator, module_dock, module_habitat, module_wheel, habitat_dome, landing_pad |
+| station | station_wheel, station_outpost, station_trade_hub, station_citadel, station_shipyard, station_refinery, station_alien, station_asteroid, jump_gate, beacon, antenna_dish |
+| ship_interior | captains_chair, pilot_seat, helm_console, console_bank, holo_table, cryo_pod, reactor, airlock_frame, cargo_crate_orange, cargo_crate_teal, cargo_crate_grey, bunk_wall, hydroponic_rack, rover, flag_planted |
 
 Every prop is a Wavefront model, so most 3D tools open it. The recipe it came from
 is in `nucleus-props.json`, in metres with y up and the front toward +z:
@@ -387,9 +465,129 @@ is in `nucleus-props.json`, in metres with y up and the front toward +z:
 - `tile` is the size of one tile in metres. `repeat` sets the count instead, and
   `along` names the axis that the grain follows.
 - `faces` gives single sides of a box their own texture, or null for none.
+- `lock` is a strip along a `path` of points, each with a width, for hair and grass.
+- `stretch` scales each axis before turning, which makes a ball into a head or a fish.
+- `flesh` is one skin grown over many `blobs`, round limbs that melt into each other, so
+  legs, necks and tails come out of a body without a seam. Each blob names the bone that
+  holds it, and the skin between two bones bends with both. A `hollow` blob is cut out
+  instead, for an eye socket. `cell` is how fine the mesh is and `fine` makes it finer
+  in places. `lines` are paths for the texture to run along, and `patches` lay markings
+  over the coat.
+- `cling` holds a part the way the skin under it is held, for manes and collars.
+- `layers` lists more textures to lay over the same shape, lowest first. Draw each
+  one a little further out than the last. One with a `view` covers only so many
+  degrees round the front, between two heights.
+- `bumps` push the surface about, each with a middle, a reach and a push.
+- `bone` ties a part to a bone of the prop's `rig`. Skin that bends has `follow`
+  instead, with the bones along one axis, and `pulls` for bones that take hold of
+  a region, such as the jaw.
+- A name such as `hair_blonde@beard_full` is the first texture cut to the shape of
+  the second, so one set of hair colours fits every haircut, brow and beard.
 
 `nucleus-places.json` adds `props` set down at a point, `lamps`, sprites such as
-flames, the `key` light that casts shadows, and an `eye` and `look` point.
+flames, the `key` light that casts shadows, and an `eye` and `look` point. Props
+with bones can also have a `play`, a `path` of points to walk round, and something
+they are `riding`. `scene` in `scripts/lib/mesh.js` gives the place at any moment.
+
+### Space
+
+![Worlds, stars, ships, drones and stations](docs/space.png)
+
+A world is a ball with more balls laid over it, so a new one takes a minute to make. From
+the inside out: a `planet` or `moon` surface, `ice` and `lights` as layers, `clouds` a
+little further out, a shell of `air`, and `rings`. Ice, clouds and lights fit any surface.
+
+Ships and stations are made of hulls:
+
+```json
+{ "shape": "hull", "texture": "hull_white", "outline": "belly", "smooth": 2, "tile": 2.6, "cap": "hull_dark",
+  "ribs": [[-6.5, 3.3, 3.1], [4, 3.3, 3.3], [7.6, 1.7, 1.4, 0, -0.8], [8.4, 0.3, 0.3, 0, -1.1]],
+  "bands": [{ "texture": "hull_tiles_black", "sides": [7, 8, 9] }] }
+```
+
+- `ribs` run from back to front, each as z, width and height, then how far it is to the
+  side and up if it is not in the middle.
+- `outline` is block, hex, round, wedge, keel, belly, blade or diamond, or your own points.
+  A blade makes wings and fins.
+- `smooth` puts more ribs between them for a hull that swells. Without it there are corners.
+- `bands` give some sides another texture, for tiles, windows and stripes.
+- The hull group has plating in many colours with trims, decals and insignia, station has
+  windows, docks, solar arrays and decks, and drive has engines, flames, beams and shields.
+- The station_module props fit end to end, and the ship_interior ones furnish the inside.
+- A rig of the kind `machine` turns and swings its bones for ever, for antennas, radar and
+  whole worlds. `still` stops it and puts its engines out, for a ship that is parked.
+
+### People
+
+![Heads of different bones, features and hair](docs/people.png)
+
+`scripts/lib/person.js` builds people from a look and runs in any JS host. It
+returns `parts` to turn into triangles and the `rig` they hang on:
+
+```js
+import { person } from './scripts/lib/person.js'
+
+const { parts, rig } = person({
+  species: 'human', build: 'athletic', face: 'feminine_sharp',
+  skin: 'umber', eyes: 'lashes', iris: 'green', brows: 'soft', marks: ['freckles'], nose: 'button',
+  hair: 'black', cut: 'braid', top: 'garment_hoodie', sleeve: 'wool_grey', legs: 'denim', feet: 'shoe_canvas',
+  gear: ['backpack', 'scarf:wool_navy', { item: 'sword', mount: 'hip_l' }],
+})
+```
+
+- `face` is the bone structure: a name, or your own `{ masculine, weight, age, jaw,
+  chin, cheek, brow, lips, long }` from -1 to 1. Add `like` to start from a name.
+- Eyes, iris, brows, mouth, beard and marks are layers over it that share one layout,
+  so anything goes with anything.
+- Hair is made of locks. Long hair, tails and braids hang down whatever the head does.
+- Clothes are one skin from sleeve to sleeve and from hip to foot, with seams but no gaps,
+  so a shirt creases at the shoulder the way cloth does.
+- `robe` takes the place of `top` and `legs`, and `skirt` goes over the legs down to
+  `hem`. `sleeves` and `shorts` can be long, short or none.
+- `gear` is worn on mounts: head, neck, chest, back, cape, belt, and hand, upright,
+  shoulder, hip and foot on each side. A mount moves out with the body under it.
+- The `people` entry of `nucleus-props.json` lists every choice.
+
+![Ten kinds of people and six builds](docs/bodies.png)
+
+Species are human, elf, dwarf, gnome, goblin, orc, ogre, troll, giant and alien.
+Builds are thin, slim, average, athletic, muscular, stocky, overweight and obese.
+They all have the same bones, so every movement and garment works for everyone.
+
+### Movement
+
+![Every move and action](docs/moves.png)
+
+`scripts/lib/rig.js` plays the bones. What someone does is made of layers that change
+without stopping each other, and it goes smoothly from anything to anything:
+
+```js
+import { player, posed } from './scripts/lib/rig.js'
+
+const me = player(rig)
+me.move('walk')            // the whole body, until the next move
+me.play('wave')            // an action on top, for as long as it lasts
+me.feel('happy')           // the face
+me.look([1, 1.6, 3])       // head and eyes follow a point, or null
+me.wind([10, 25])          // blows hair and capes back and to the left
+const now = me.step(1 / 60)
+const triangles = posed(skin, rig, now)   // skin is build(parts, fits)
+```
+
+- Moves for people: stand, relax, walk, jog, run, sneak, back, crouch, jump, fall, sit,
+  sit_down, get_up, sit_ground, kneel, ride, ride_run, drive, swim, swim_under,
+  undulate, tread, hover, climb, crawl, lie, prone, collapse and dance.
+- Actions move only some of the body, so one can wave while walking or cast while
+  riding. They cover holding things, gestures, eating, reading, work, fighting and
+  magic. `ACTIONS` has them all, and `hit` says when a blow lands, as a share of the time.
+- Animals have rigs too. Beasts idle, walk, trot, run, swim, rear, eat, speak, sit, lie
+  down, sleep curled up and get up again. Birds walk, peck and fly, and fish swim and dart.
+- `now.speed` is how fast to carry someone forward so that the feet do not slide.
+- Blinking, speech and breathing happen by themselves. `moodAt` gives any one moment
+  without a player, and `seatOn` puts a rider in a saddle.
+
+In the People story in Storybook the head follows the pointer and buttons play moves
+over one another.
 
 `scripts/lib/mesh.js` turns recipes into triangles and runs in any JS host.
 `scripts/lib/stage.js` is a small software renderer for them, meant as a worked
@@ -419,8 +617,8 @@ src/
                         and _alpha or _metalness for those that need them
   sprites/<group>/      effect and nature sprites as RGBA PNG with a sprites.json
   atmospheres.json      light, air, weather and art for each region
-  props.json            furniture, tools, food and fittings as lists of shapes
-  places.json           rooms and streets furnished with props
+  props.json            furniture, food, people, animals and more as lists of shapes
+  places.json           places furnished with props
 scripts/
   build.js              compiles the atlas pages from the sources
   motion.js             compiles the animation strips from src/motion
@@ -430,6 +628,15 @@ scripts/
   sprites.js            compiles the sprites and atmospheres
   kit.js                checks the props and places and compiles the models
   lib/mesh.js           turns props and places into triangles, usable in any JS host
+  lib/person.js         builds people from a look, usable in any JS host
+  lib/flesh.js          grows one skin over the blobs of an animal
+  lib/hair.js           haircuts made of locks
+  lib/hull.js           hulls, wings and fins drawn through ribs
+  lib/gear.js           things to wear and hold
+  lib/rig.js            plays moves, actions, moods and looks on bones
+  lib/humanoid.js       the one skeleton of all people, and all it can do
+  lib/creatures.js      the skeletons of beasts, birds and fish, and how machines turn
+  lib/bones.js          the sums behind them
   lib/stage.js          software renderer for props and places
   lib/scene.js          reference compositor for the scenes, usable in any JS host
   lib/sheet.js          reads PNG sheets as palette indices
@@ -438,7 +645,9 @@ scripts/
   contents.js           refreshes the domain table in this readme
   showcase.js           renders the sampler images in docs/
 tools/                  pixel generators that draw the SVG sources, one file per group
-  kit/                  textures for built things: home, fixtures, city, places, alien
+  kit/                  textures for home, fixtures, city, places, alien,
+                        life, face, sea, dress, cosmos, weather and hulls. Props: living,
+                        beasts, worlds, ships and stations
 docs/                   sampler images for this readme, made by scripts/showcase.js
 stories/                Storybook, one stories file per domain
 .storybook/             Storybook configuration
