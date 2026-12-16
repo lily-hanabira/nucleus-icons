@@ -166,6 +166,34 @@ and an entry in `src/textures/surfaces.json`.
 - A part made of metal and something else has a `_metalness` map. Iron, steel and
   gold stay rough enough to catch a lamp.
 
+## Packaging
+
+- A tin label is 96 x 32 and goes right round: the name and picture in the middle 48, the
+  small print at both ends where it meets. Keep names to the middle 40, as the rest curves away.
+- A carton is one 64 x 64 sheet with the front on the left 48 and the side on the right 16.
+- Jars and bottles wear the same 96 x 32 strip as tins. One strip fits every size of bottle,
+  as the height of a label follows from the way round: a third of it. For the square bottle
+  keep the name within the middle 26.
+- A can is 96 x 64 all round. The 330 ml shows rows 7 to 55 only, so keep the name and
+  picture inside those.
+- A crisp packet is 96 x 64, front on the left and back on the right, with 4 rows at the top
+  and bottom for the seams.
+- Imports are labelled in their own language. Draw other scripts as stamps, and look the word up.
+- The name comes first, then one picture of what is inside. Plain names, no real brands.
+- Pixels stay square on the shelf, so size the box to fit its label.
+
+## Brands
+
+Two makers exist only here. Use them where a label wants a maker, and never a real one.
+
+- **Vorp** makes sweets and snacks: Buzz Original, Buzz White (zero sugar, same great taste),
+  Feros, and Vorps in 32 flavours. Loud, outlined, slanted lettering, and a purple tab with
+  the name in pale amber. Each flavour of Vorps is one 8 x 8 cell of `vorps_flavours`.
+- **MelFood** makes dinner: pizzas, ready meals, dry goods, spices and juice. A green tab with
+  the name in white, plain names, and a picture of the food itself.
+- Window stickers are 96 x 96 and cut to shape. Billboards are 128 x 256: the name in the
+  top quarter, the product in the middle, and one line at the foot.
+
 ## Skies
 
 - A sky is a cube map, 256 a side and 512 for stars. Never a picture on a ball.
@@ -189,6 +217,10 @@ Props live in `src/props.json` and places in `src/places.json`, written by
 - Ships and stations are hulls with greebles, lights and wear on them. Give them a clear
   outline first, and windows small enough to show how large they are.
 - Worlds are layers: surface, ice, lights, clouds, air and rings. Never paint clouds on land.
+- Vehicles share their axles. Draw a new body over them, hang doors and boots on hinges, and
+  give it seats, mounts and lamps by the names the others use.
+- A driver can reach the wheel and a head clears the roof. Try every seat with a person in it.
+- Shops are stocked from the same packs a person can pick up, never from a painted shelf.
 - Every place shows signs of life: someone busy, an animal, something half finished.
 
 ## People and faces

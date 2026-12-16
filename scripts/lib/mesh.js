@@ -4,7 +4,7 @@
 import { add, nudge } from './bones.js'
 import { flesh, holder } from './flesh.js'
 import { hull } from './hull.js'
-import { FACE_TEXTURES, moodAt, posed, seatOn, speedOf } from './rig.js'
+import { FACE_TEXTURES, aboard, boardingOf, doorAt, groundUnder, moodAt, momentOf, placeOf, posed, seatOn, settled, speedOf } from './rig.js'
 
 const rad = Math.PI / 180
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -69,9 +69,10 @@ function quad(corners, uvs, texture, double, normals) {
   return out
 }
 
-// A box, or with taper a top that is smaller than the base: 1, 0 makes a roof with a ridge
+// A box, or with taper a top that is smaller than the base: 1, 0 makes a roof with a ridge. crop gives a side one area of the
+// texture, as [left, top, right, bottom] from 0 to 1, so that a single picture can wrap a whole carton
 function box(part, fits) {
-  const { size: dims, taper = [1, 1], faces = {} } = part, out = []
+  const { size: dims, taper = [1, 1], faces = {}, crop = {} } = part, out = []
   for (const [side, [[a, sa], [b, sb], [c, sc]]] of Object.entries(SIDES)) {
     const texture = side in faces ? faces[side] : part.texture
     if (!texture) continue
@@ -86,7 +87,8 @@ function box(part, fits) {
       const s = v[1] > 0 ? [taper[0], 1, taper[1]] : [1, 1, 1]
       const spot = v.map((value, k) => value * s[k]), across = (spot[a] * sa) / dims[a] + 0.5, down = (spot[b] * sb) / dims[b] + 0.5
       corners.push([spot[0], spot[1] + dims[1] / 2, spot[2]])
-      uvs.push(spin ? [down * ru, (1 - across) * rv] : [across * ru, down * rv])
+      const [x0, y0, x1, y1] = crop[side] ?? [0, 0, ru, rv]
+      uvs.push(spin ? [down * ru, (1 - across) * rv] : [x0 + across * (x1 - x0), y0 + down * (y1 - y0)])
     }
     out.push(...quad(corners, uvs, texture, part.double))
   }
@@ -100,9 +102,10 @@ function panel(part, fits) {
   return quad([[-w / 2, 0, 0], [w / 2, 0, 0], [w / 2, h, 0], [-w / 2, h, 0]], uvs, part.texture, part.double)
 }
 
-// An outline of [radius, height] points from the bottom up, spun round the y axis. arc is how far round it goes
+// An outline of [radius, height] points from the bottom up, spun round the y axis. arc is how far round it goes. A third
+// number from 0 to 1 squares the outline off there, as on a carton shaped bottle
 function lathe(part, fits) {
-  const { profile, sides = 12, arc = 360, focus = 1, view, snap = [], inside, facet, cap, open } = part, out = []
+  const { profile, crop, sides = 12, arc = 360, focus = 1, view, snap = [], inside, facet, cap, open } = part, out = []
   const fit = part.fit ?? fitOf(fits, part.texture), spin = part.along === 'y'
   const steps = profile.slice(1).map((b, i) => Math.hypot(b[0] - profile[i][0], b[1] - profile[i][1])), length = steps.reduce((m, v) => m + v, 0)
   const round = Math.max(...profile.map(([r]) => r)) * arc * rad
@@ -111,8 +114,17 @@ function lathe(part, fits) {
   const k = spin ? 1 : 0, [ru, rv] = part.repeat || arc < 360 ? raw : raw.map((v, i) => (i === k ? Math.max(1, Math.round(v)) : v))
   const lean = profile.slice(1).map((b, i) => unit([b[1] - profile[i][1], profile[i][0] - b[0]]))
   const soft = (i, j) => (lean[j] && lean[i][0] * lean[j][0] + lean[i][1] * lean[j][1] > 0.6 ? unit([lean[i][0] + lean[j][0], lean[i][1] + lean[j][1]]) : lean[i])
-  const at = (r, y, a) => [Math.sin(a) * r, y, Math.cos(a) * r], turns = Array.from({ length: sides + 1 }, (_, i) => {
+  const boxy = profile.some(([, , square]) => square), at = (r, y, a, square = 0) => {
+    const s = Math.sin(a), c = Math.cos(a), k = square ? r * (1 + ((s ** 8 + c ** 8) ** -0.125 - 1) * square) : r
+    return [s * k, y, c * k]
+  }
+  const turns = Array.from({ length: sides + 1 }, (_, i) => {
     const t = (i / sides) * 2 - 1
+    // Even steps along a flat side, so that a label does not stretch toward the corners
+    if (boxy) {
+      const side = Math.round(t * 2)
+      return side * 90 + Math.atan((t * 2 - side) * 2) / rad
+    }
     return focus === 1 ? (t * arc) / 2 : (Math.sign(t) * Math.abs(t) ** focus * arc) / 2
   })
   // Sides land on the edges of every view, so that layers share their corners with the skin below
@@ -120,25 +132,28 @@ function lathe(part, fits) {
   const angle = i => turns[i] * rad
   let along = 0
   for (const [i, step] of steps.entries()) {
-    const [r0, y0] = profile[i], [r1, y1] = profile[i + 1], low = soft(i, i - 1), high = soft(i, i + 1), v0 = 1 - along / length, v1 = 1 - (along + step) / length
+    const [r0, y0, q0 = 0] = profile[i], [r1, y1, q1 = 0] = profile[i + 1], low = soft(i, i - 1), high = soft(i, i + 1), v0 = 1 - along / length, v1 = 1 - (along + step) / length
     along += step
     if (view && (y0 < view[1] - 1e-6 || y1 > view[2] + 1e-6)) continue
     for (const s of Array(sides).keys()) {
       if (view && (turns[s] < -view[0] / 2 - 1e-6 || turns[s + 1] > view[0] / 2 + 1e-6)) continue
-      const a0 = angle(s), a1 = angle(s + 1), corners = [at(r0, y0, a0), at(r0, y0, a1), at(r1, y1, a1), at(r1, y1, a0)]
-      const normals = facet ? undefined : [[low, a0], [low, a1], [high, a1], [high, a0]].map(([n, a]) => at(n[0], n[1], a))
+      const a0 = angle(s), a1 = angle(s + 1), corners = [at(r0, y0, a0, q0), at(r0, y0, a1, q0), at(r1, y1, a1, q1), at(r1, y1, a0, q1)]
+      const normals = facet ? undefined : [[low, a0, q0], [low, a1, q0], [high, a1, q1], [high, a0, q1]].map(([n, a, q]) => {
+        const s = Math.sin(a), c = Math.cos(a), flat = Math.hypot(s ** 7, c ** 7)
+        return q ? unit([(s + ((s ** 7) / flat - s) * q) * n[0], n[1], (c + ((c ** 7) / flat - c) * q) * n[0]]) : at(n[0], n[1], a)
+      })
       const part0 = i => (focus === 1 ? i / sides : turns[i] / arc + 0.5), across = i => turns[i] / view[0] + 0.5, down = y => (view[2] - y) / (view[2] - view[1])
-      const uvs = view ? [[across(s), down(y0)], [across(s + 1), down(y0)], [across(s + 1), down(y1)], [across(s), down(y1)]] : [[s, v0], [s + 1, v0], [s + 1, v1], [s, v1]].map(([i, v]) => (spin ? [v * ru, part0(i) * rv] : [part0(i) * ru, v * rv]))
+      const uvs = view ? [[across(s), down(y0)], [across(s + 1), down(y0)], [across(s + 1), down(y1)], [across(s), down(y1)]] : [[s, v0], [s + 1, v0], [s + 1, v1], [s, v1]].map(([i, v]) => (crop ? [crop[0] + part0(i) * (crop[2] - crop[0]), crop[1] + v * (crop[3] - crop[1])] : spin ? [v * ru, part0(i) * rv] : [part0(i) * ru, v * rv]))
       const flip = list => (inside && list ? [...list].reverse() : list)
       out.push(...quad(flip(corners), flip(uvs), part.texture, part.double, inside && normals ? flip(normals).map(n => n.map(v => -v)) : normals))
     }
   }
   if (view || arc < 360 || open === 'both') return out
-  for (const [[r, y], way] of [[profile[0], -1], [profile.at(-1), 1]]) {
+  for (const [[r, y, q], way] of [[profile[0], -1], [profile.at(-1), 1]]) {
     if (r < 1e-4 || open === (way < 0 ? 'bottom' : 'top')) continue
     const texture = cap ?? part.texture, scale = fitOf(fits, texture) === 'face' ? 2 * r : part.tile ?? 1
     for (const s of Array(sides).keys()) {
-      const rim = [at(r, y, angle(s)), at(r, y, angle(s + 1))], p = way > 0 ? [[0, y, 0], ...rim] : [[0, y, 0], rim[1], rim[0]]
+      const rim = [at(r, y, angle(s), q), at(r, y, angle(s + 1), q)], p = way > 0 ? [[0, y, 0], ...rim] : [[0, y, 0], rim[1], rim[0]]
       out.push({ p, n: Array(3).fill([0, way, 0]), t: p.map(([x, , z]) => [x / scale + 0.5, (z * way) / scale + 0.5]), texture, double: part.double })
     }
   }
@@ -164,7 +179,41 @@ function lock({ path, thick = 0.2, middle, out, tile = 0.11, lay = [0, 0], textu
   })
 }
 
-const shapes = { box, panel, lathe, lock, flesh, hull: (part, fits) => hull(part, name => part.fit ?? fitOf(fits, name)) }
+// A sealed bag full of air: size is width, height and how far it puffs out, flat along the seams at the top and bottom
+function pillow({ size: [w, h, d], texture, crop = {}, coarse }) {
+  const across = coarse ? 4 : 10, seam = 0.07, downs = coarse ? [0, seam, 0.3, 0.7, 1 - seam, 1] : [0, seam, 0.11, 0.2, 0.35, 0.5, 0.65, 0.8, 0.89, 1 - seam, 1], out = []
+  const spot = (u, v, way) => {
+    const down = Math.max(0, Math.min(1, (v - seam) / (1 - seam * 2))), full = Math.sin(Math.PI * down)
+    const puff = Math.sin(Math.PI * Math.max(0, Math.min(1, u))) ** 0.7 * full ** 0.6 * (1 + 0.1 * Math.sin(u * 11 * way + v * 8) * Math.sin(v * 19))
+    return [(u - 0.5) * w * (1 - 0.09 * full ** 0.6) * way, (1 - v) * h, (puff * d * way) / 2]
+  }
+  const normal = (u, v, way) => {
+    const e = 0.03, a = sub(spot(u + e, v, way), spot(u - e, v, way)), b = sub(spot(u, Math.max(0, v - e), way), spot(u, Math.min(1, v + e), way))
+    return unit(cross(a, b))
+  }
+  for (const [side, way] of [['front', 1], ['back', -1]]) {
+    const [x0, y0, x1, y1] = crop[side] ?? [0, 0, 1, 1]
+    for (const [j, top] of downs.slice(0, -1).entries()) for (const i of Array(across).keys()) {
+      const list = [[i, downs[j + 1]], [i + 1, downs[j + 1]], [i + 1, top], [i, top]].map(([k, v]) => [k / across, v])
+      out.push(...quad(list.map(([u, v]) => spot(u, v, way)), list.map(([u, v]) => [x0 + u * (x1 - x0), y0 + v * (y1 - y0)]), texture, false, list.map(([u, v]) => normal(u, v, way))))
+    }
+  }
+  return out
+}
+
+// A skin over a grid of points, each row from left to right as seen from outside, and the rows from the top down
+function sheet({ rows, texture, tile = 1, crop, double, facet }, fits) {
+  const wide = rows[0].length, last = rows.length - 1, whole = crop || fitOf(fits, texture) === 'face', [x0, y0, x1, y1] = crop ?? [0, 0, 1, 1]
+  const long = list => list.reduce((out, p, i) => [...out, i ? out[i - 1] + size(sub(p, list[i - 1])) : 0], []), across = rows.map(long), down = rows[0].map((_, j) => long(rows.map(row => row[j])))
+  const at = (i, j) => rows[Math.max(0, Math.min(last, i))][Math.max(0, Math.min(wide - 1, j))], normal = (i, j) => unit(cross(sub(at(i + 1, j), at(i - 1, j)), sub(at(i, j + 1), at(i, j - 1))))
+  const uv = (i, j) => (whole ? [x0 + (j / (wide - 1)) * (x1 - x0), y0 + (i / last) * (y1 - y0)] : [across[i][j] / tile, down[j][i] / tile])
+  return Array.from({ length: last }, (_, i) => Array.from({ length: wide - 1 }, (_, j) => {
+    const c = [[i + 1, j], [i + 1, j + 1], [i, j + 1], [i, j]]
+    return quad(c.map(([a, b]) => at(a, b)), c.map(([a, b]) => uv(a, b)), texture, double, facet ? undefined : c.map(([a, b]) => normal(a, b)))
+  })).flat(2)
+}
+
+const shapes = { box, sheet, pillow, panel, lathe, lock, flesh, hull: (part, fits) => hull(part, name => part.fit ?? fitOf(fits, name)) }
 // Scale each axis on its own, so a ball becomes a head or a fish
 const stretched = (triangles, by) => (by ? triangles.map(({ p, n, ...rest }) => ({ ...rest, p: p.map(v => v.map((c, i) => c * by[i])), n: n.map(v => unit(v.map((c, i) => c / by[i]))) })) : triangles)
 // Bumps push a surface about, as a thumb does clay. Each is the middle, the reach and the push, three numbers apiece, and
@@ -211,11 +260,14 @@ function jointed(triangles, { bone, follow, pulls, cling }, hold) {
   return triangles.map(t => ({ ...t, weights: t.p.map(held) }))
 }
 // fits: the fit of each texture by name, from surfaces.json or the manifest
-export function build(parts, fits) {
+export function build(all, fits, detail = 1) {
+  // Small round things can do with fewer sides from far off, crisp packets with fewer folds, and people with larger facets
+  const simple = p => (p.shape === 'flesh' ? { ...p, cell: p.cell * 1.7 } : p.bone || p.follow || p.cling ? p : p.shape === 'pillow' ? { ...p, coarse: detail < 0.8 } : p.shape === 'lathe' && Math.max(...p.profile.map(([r]) => r)) < 0.2 ? { ...p, sides: Math.max(5, Math.round((p.sides ?? 12) * detail)) } : p), parts = detail < 1 ? all.map(simple) : all
   const skin = parts.find(p => p.shape === 'flesh'), hold = skin && holder(skin)
   return parts.flatMap(part => {
     const own = dressed(part, fits), put = part.cling ? jointed(moved(own, part), part, hold) : moved(jointed(own, part), part)
-    return part.shadow === false ? put.map(t => ({ ...t, shadow: false })) : put
+    const tagged = part.piece || part.lamp ? put.map(t => ({ ...t, piece: part.piece, lamp: part.lamp })) : put
+    return part.shadow === false ? tagged.map(t => ({ ...t, shadow: false })) : tagged
   })
 }
 // Leave out triangles that land on a clear part of their texture, as most of a layer does
@@ -241,6 +293,44 @@ export const shown = ({ parts, rig }, fits, play) => {
   return rig ? posed(skin, rig, moodAt(rig, { ...rig.pose, ...play })) : skin
 }
 // Drops what never shows, once. Mouths, eyes and lids stay whole, as a face changes them
+// Another paint for what wears car_paint_, and another livery for the sides of a truck
+export const repainted = (triangles, { paint, livery } = {}) => (paint || livery ? triangles.map(t => (paint && t.texture.startsWith('car_paint_') ? { ...t, texture: `car_paint_${paint}` } : livery && t.texture.startsWith('livery_') ? { ...t, texture: `livery_${livery}` } : t)) : triangles)
+// A vehicle with all who sit in it and all it carries. seats is { driver: person } and cargo { boot: prop }, each a name or
+// { prop, play } or { prop, turn, at, scale, kilos }. Doors open for whoever gets in or out, the body leans under the load,
+// and the driver turns the wheel and beeps the horn. skin(name) gives the triangles of a prop
+const named = v => (typeof v === 'string' ? { prop: v } : v)
+export function crewed({ prop, seats = {}, cargo = {}, ...spot }, props, skin, play = {}, seed = 0) {
+  const { rig } = props[prop], t = play.every ? (play.seconds ?? 0) % play.every : play.seconds ?? 0, open = { ...play.open }, load = []
+  const riders = Object.entries(seats).map(([seat, value], i) => {
+    const who = named(value), own = props[who.prop].rig, mine = { ...own.pose, action: undefined, move: seat === 'driver' ? 'drive' : 'passenger', ...who.play }, boards = /^get_/.test(mine.move), now = Math.max(0, t - (mine.after ?? 0)), p = boards ? momentOf(own, mine.move, now) : 1, inside = mine.move === 'get_out' ? 1 - p : p
+    const { door } = placeOf(rig, seat)
+    if (boards) open[door] = Math.max(open[door] ?? 0, doorAt(inside))
+    load.push([seat, 75 * Math.max(0, Math.min(1, inside * 3 - 1.6))])
+    return { seat, who, own, mine: { ...mine, every: undefined, seconds: boards ? now : t + i * 1.7, seed: seed + i, how: { ...boardingOf(rig, seat), wheel: seat === 'driver' } } }
+  })
+  const held = Object.entries(cargo).map(([mount, value]) => ({ mount, ...named(value) }))
+  for (const { mount, kilos = 60 } of held) load.push([mount, kilos])
+  const now = moodAt(rig, { ...play, open, load }), { stance } = now
+  return [
+    ...posed(repainted(skin(prop), spot), rig, now),
+    ...riders.flatMap(({ seat, who, own, mine }) => {
+      const drives = seat === 'driver' && mine.move === 'drive', point = mine.look && mine.look !== 'eye' ? mine.look : undefined
+      return settled(posed(skin(who.prop), own, moodAt(own, { ...(drives && play.action === 'honk' && { action: 'honk' }), ...mine, look: point, ...(drives && { wheel: stance.steer * 3 }) })), aboard(rig, stance, seat, own))
+    }),
+    ...held.flatMap(({ mount, prop: name, at, turn, scale }) => settled(moved(skin(name), { at, turn, scale }), aboard(rig, stance, mount))),
+  ]
+}
+// How high the land is. A place has humps: { at: [x, z], size: [w, d], high, soft }, such as kerbs and speed bumps
+const landOf = (humps = []) => (x, z) => humps.reduce((top, { at, size: [w, d], high, soft = 0.12 }) => Math.max(top, high * Math.max(0, Math.min(1, (w / 2 - Math.abs(x - at[0])) / soft, (d / 2 - Math.abs(z - at[1])) / soft))), 0)
+// Where a vehicle on a path is, which way its wheels point, and how far its trailer lags behind
+const driven = (rig, spot, gone) => {
+  const own = rig.axles.filter(a => a.on !== 'trailer'), far = rig.axles.filter(a => a.on === 'trailer'), [zf, zr] = [own[0].z, own.at(-1).z], way = (a, b) => Math.atan2(a[0] - b[0], a[1] - b[1]) / rad, near = a => ((a + 540) % 360) - 180
+  const [head, tail] = [spot(gone), spot(gone - zf + zr)], heading = way(head, tail), [x, z] = [Math.sin(heading * rad), Math.cos(heading * rad)], at = [tail[0] - x * zr, tail[1] - z * zr]
+  const steer = Math.max(-34, Math.min(34, near(way(spot(gone + 0.3), spot(gone - 0.3)) - heading)))
+  if (!far.length) return { at, heading, steer, hitch: 0 }
+  const pin = rig.hitch[2], long = pin - far.reduce((sum, a) => sum + a.z / far.length, 0)
+  return { at, heading, steer, hitch: near(way([at[0] + x * pin, at[1] + z * pin], spot(gone - zf + pin - long)) - heading) }
+}
 export const lean = (triangles, textures) => {
   if (!textures) return triangles
   const keep = new Set(trimmed(triangles, textures))
@@ -249,9 +339,13 @@ export const lean = (triangles, textures) => {
 // A place is parts that belong to it and props at their spots. Gives a function from a moment to triangles,
 // and with wardrobe(textures) at hand it carries less.
 // A spot may say what its prop plays: { move, action, mood, look }, with look a point of the place or 'eye' for the viewer.
-// path is a loop of [x, z] to go round, and riding is a prop to sit on, with a play of its own
+// path is a loop of [x, z] to go round at its own speed, or at pace metres a second for what has wheels, and riding is a prop to sit on, with a play of its own. For a vehicle there are paint,
+// livery, seats and cargo as well, as in crewed
 export function scene(place, props, fits, textures) {
-  const made = new Map(), skin = name => made.get(name) ?? made.set(name, lean(build(props[name].parts, fits), textures)).get(name), spots = place.props ?? [], lively = ({ prop, riding }) => props[prop].rig || riding
+  const made = new Map(), skin = (name, far) => {
+    const key = `${name}${far ? ' far' : ''}`
+    return made.get(key) ?? made.set(key, lean(build(props[name].parts, fits, props[name].rig && !far ? 1 : place.detail), textures)).get(key)
+  }, spots = place.props ?? [], lively = ({ prop, riding }) => props[prop].rig || riding, land = landOf(place.humps)
   const still = [...build(place.parts, fits), ...spots.filter(s => !lively(s)).flatMap(({ prop, at, turn, scale }) => moved(skin(prop), { at, turn, scale }))]
   const loops = new Map(spots.filter(s => s.path).map(s => {
     const legs = s.path.map((a, i) => [a, s.path[(i + 1) % s.path.length]]).map(([a, b]) => ({ a, b, long: Math.hypot(b[0] - a[0], b[1] - a[1]) })), whole = legs.reduce((sum, l) => sum + l.long, 0)
@@ -262,17 +356,23 @@ export function scene(place, props, fits, textures) {
     }
     return [s, spot]
   }))
+  // Where detail is spared, so it is for whoever is further off than this
+  const FAR = 11
   return (seconds = 0, eye = place.eye) => [...still, ...spots.flatMap((s, i) => {
     if (!lively(s)) return []
-    const { prop, riding, play, scale = 1, path } = s, { rig } = props[prop], mine = { ...(path && { move: { fish: 'swim', machine: 'fly' }[rig.kind] ?? 'walk' }), ...rig.pose, ...(riding && { move: 'ride' }), ...play }, moment = seconds ? seconds + i * 1.37 : mine.seconds ?? i * 0.4, steed = riding && props[riding.prop].rig
+    const { prop, riding, play, scale = 1, path } = s, { rig } = props[prop], mine = { ...(path && { move: { fish: 'swim', machine: 'fly', vehicle: 'drive' }[rig.kind] ?? 'walk' }), ...rig.pose, ...(riding && { move: 'ride' }), ...play }, moment = mine.exact ? seconds : seconds ? seconds + i * 1.37 : mine.seconds ?? i * 0.4, steed = riding && props[riding.prop].rig
     let { at, turn = [0, 0, 0] } = s
+    if (rig.kind === 'vehicle') {
+      const gone = seconds * (s.pace ?? speedOf(rig, mine.move) * scale) + (s.from ?? 0), way = path ? driven(rig, loops.get(s), gone) : { at: [at[0], at[2]], heading: turn[1] }, spot = [way.at[0], at[1], way.at[1]]
+      return moved(crewed(s, props, name => skin(name, name !== prop && place.detail < 1), { ...(path && { spin: gone / rig.axles[0].r / rad }), steer: way.steer, hitch: way.hitch, ground: place.humps && groundUnder(rig, spot, way.heading, land), ...mine, seconds: moment }, i), { at: spot, turn: [0, way.heading, 0], scale })
+    }
     if (path) {
       const spot = loops.get(s), gone = seconds * speedOf(steed ?? rig, steed ? riding.move : mine.move) * scale + (s.from ?? 0), [x0, z0] = spot(gone - 0.35), [x1, z1] = spot(gone + 0.35)
       at = [(x0 + x1) / 2, at[1], (z0 + z1) / 2]
       turn = [0, Math.atan2(x1 - x0, z1 - z0) / rad, 0]
     }
     const point = mine.look === 'eye' ? eye : mine.look, inner = point && turned(sub(point, at), [0, -turn[1], 0]).map(v => v / scale), now = moodAt(rig, { ...mine, look: inner, seconds: moment, seed: i })
-    const own = posed(skin(prop), rig, now)
+    const own = posed(skin(prop, place.detail < 1 && Math.hypot(...sub(at, eye)) > FAR), rig, now)
     if (!steed) return moved(own, { at, turn, scale })
     const under = moodAt(steed, { ...riding, prop: undefined, seconds: moment })
     return moved([...posed(skin(riding.prop), steed, under), ...moved(own, { at: seatOn(steed, under.stance, rig, now.stance) })], { at, turn, scale })
@@ -280,7 +380,8 @@ export function scene(place, props, fits, textures) {
 }
 export const assemble = (place, props, fits) => scene(place, props, fits)()
 // Every texture a place or a prop may need, by plain name
-export const needed = (parts, rig) => [...new Set([...worn(parts).flatMap(plain), ...(rig?.kind === 'biped' ? FACE_TEXTURES : [])])]
-export const neededBy = (place, props) => [...new Set([...needed(place.parts), ...(place.sky?.cubes ?? []).map(([name]) => name), ...(place.props ?? []).flatMap(({ prop, riding }) => [prop, riding?.prop].filter(Boolean).flatMap(name => needed(props[name].parts, props[name].rig)))])]
+export const needed = (parts, rig) => [...new Set([...worn(parts).flatMap(plain), ...worn(parts.filter(p => p.lamp)).filter(name => name.startsWith('lamp_')).map(name => `${name}_on`), ...(rig?.kind === 'biped' ? FACE_TEXTURES : [])])]
+const aboardOf = ({ prop, riding, seats = {}, cargo = {} }) => [prop, riding?.prop, ...Object.values({ ...seats, ...cargo }).map(v => named(v).prop)].filter(Boolean)
+export const neededBy = (place, props) => [...new Set([...needed(place.parts), ...(place.sky?.cubes ?? []).map(([name]) => name), ...(place.props ?? []).flatMap(s => [...(s.paint ? [`car_paint_${s.paint}`] : []), ...(s.livery ? [`livery_${s.livery}`] : []), ...aboardOf(s).flatMap(name => needed(props[name].parts, props[name].rig))])])]
 // The textures a list of parts wears
 export const worn = parts => [...new Set(parts.flatMap(part => [part.texture, part.cap, ...Object.values(part.faces ?? {}), ...(part.layers ?? []).map(l => asLayer(l).texture), ...(part.lines ?? []).map(l => l.texture), ...(part.bands ?? []).map(b => b.texture), ...(part.patches ?? []).map(p => p.texture)]).filter(Boolean))]

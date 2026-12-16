@@ -6,11 +6,18 @@ import { worlds } from './kit/worlds.mjs'
 import { stations } from './kit/stations.mjs'
 import { ships } from './kit/ships.mjs'
 import { living } from './kit/living.mjs'
+import { groceries } from './kit/goods.mjs'
+import { brands } from './kit/branded.mjs'
+import { freshGoods } from './kit/fresh.mjs'
+import { larder } from './kit/larder.mjs'
+import { shopFloor } from './kit/shop.mjs'
+import { streets } from './kit/streets.mjs'
+import { vehicles } from './kit/vehicles.mjs'
 
 const props = {}
 let group = ''
 const kind = name => { group = name }
-const prop = (name, ...parts) => { props[name] = { group, parts: parts.flat(9) } }
+const prop = (name, ...parts) => { props[name] = { group, parts: parts.flat(9).filter(Boolean) } }
 // Something with bones. rig says how it is built and how it stands, for rig.js
 const rigged = (name, rig, parts) => { props[name] = { group, rig, parts } }
 const legs = (texture, w, d, h, thick = 0.05) => each(corners(w / 2 - thick / 2, d / 2 - thick / 2), ([x, z]) => box(texture, [thick, h, thick], [x, 0, z]))
@@ -146,6 +153,10 @@ prop('roast', ball('meat', 0.1, [0, 0, 0], { squash: 0.8, fit: 'face' }), tube('
 prop('cake', tube('porcelain', 0.17, 0.015), tube('cake', 0.13, 0.11, [0, 0.015, 0], { repeat: [2, 1], fit: 'face', cap: 'duvet_white' }), ring(6, 0.09, ([x, z]) => ball('strawberry', 0.018, [x, 0.12, z], { sides: 6, rings: 4, fit: 'face' })))
 prop('fruit_bowl', props.bowl.parts, shift([0, 0.04, 0.05], props.apple_red.parts), shift([0.07, 0.05, -0.03], props.orange.parts), shift([-0.07, 0.05, -0.03], props.apple_green.parts), shift([0, 0.1, -0.01], props.lemon.parts), shift([0, 0.12, -0.07], props.banana.parts))
 
+const shop = groceries({ kind, prop, props })
+const made = { kind, prop, ...shop, ...brands({ kind, prop, ...shop }) }, stocked = { ...made, ...freshGoods(made) }
+shopFloor({ ...stocked, ...larder(stocked) })
+
 kind('treasure')
 const gem = (name, texture) => prop(name, lathe(texture, [[0.002, 0], [0.06, 0.07], [0.06, 0.085], [0.036, 0.11]], [0, 0, 0], { sides: 8, facet: true, cap: texture, fit: 'face', repeat: [2, 1] }))
 for (const stone of ['ruby', 'sapphire', 'emerald', 'diamond', 'topaz', 'amethyst']) gem(`gem_${stone}`, `gem_${stone}`)
@@ -155,12 +166,6 @@ prop('crown', tube('gold_hammered', 0.1, 0.05, [0, 0, 0], { open: 'both', double
 prop('jewel_box', box('mother_of_pearl', [0.3, 0.14, 0.2], [0, 0, 0], { tile: 0.3 }), each([0, 0.13], y => box('trim_gilded', [0.31, 0.02, 0.21], [0, y, 0])), box('velvet_red', [0.28, 0.01, 0.18], [0, 0.145, 0]), box('mother_of_pearl', [0.3, 0.2, 0.02], [0, 0.14, -0.1], { turn: [-18, 0, 0], faces: { front: 'velvet_red' } }), shift([0, 0.15, 0], props.gem_diamond.parts))
 
 kind('city')
-prop('car',
-  box('car_paint_red', [1.7, 0.5, 4], [0, 0.32, 0], { fit: 'strip', along: 'z', faces: { front: null, back: null } }), box('car_paint_red', [1.7, 0.5, 4], [0, 0.32, 0], { fit: 'face', faces: { left: null, right: null, top: null, bottom: null } }),
-  box('car_paint_red', [1.62, 0.5, 2.2], [0, 0.82, -0.25], { taper: [0.82, 0.62], fit: 'face', faces: { front: 'glass_smoked', back: 'glass_smoked', left: 'glass_smoked', right: 'glass_smoked' } }), box('car_paint_red', [1.3, 0.03, 1.36], [0, 1.31, -0.25], { fit: 'face' }), box('leather', [1.3, 0.3, 1.5], [0, 0.82, -0.3]),
-  each(corners(0.8, 1.22), ([x, z]) => [tube('tyre_tread', 0.32, 0.22, [x + 0.11, 0.32, z], { turn: [0, 0, 90], sides: 14, cap: 'rubber' }), panel('wheel_alloy', [0.6, 0.6], [x + Math.sign(x) * 0.125, 0.02, z], { turn: [0, Math.sign(x) * 90, 0] })]),
-  each([-0.62, 0.62], x => [tube('headlight', 0.12, 0.03, [x, 0.6, 1.99], { turn: [90, 0, 0] }), box('taillight', [0.26, 0.12, 0.03], [x, 0.58, -2.01])]), panel('grille_chrome', [0.86, 0.2], [0, 0.5, 2.005], { fit: 'face' }),
-  each([2.03, -2.03], z => box('chrome', [1.74, 0.13, 0.12], [0, 0.32, z], { fit: 'face' })))
 prop('bus_stop', each([-1.1, 1.1], x => box('metal_brushed', [0.06, 2.2, 0.06], [x, 0, -0.5])), panel('glass', [2.2, 1.7], [0, 0.3, -0.5], { double: true }), box('metal_brushed', [2.4, 0.06, 1.2], [0, 2.2, 0]), panel('poster', [0.9, 1.3], [0.55, 0.5, -0.48], { double: true }), box('mesh_perforated', [1.2, 0.04, 0.32], [-0.4, 0.44, -0.28]), each([-0.9, 0.1], x => box('metal_brushed', [0.04, 0.44, 0.04], [x, 0, -0.28])))
 prop('hydrant', tube('plastic_red', 0.13, 0.04), tube('plastic_red', 0.09, 0.5, [0, 0.04, 0]), ball('plastic_red', 0.1, [0, 0.46, 0], { squash: 0.8 }), each([-90, 90], a => tube('iron_cast', 0.045, 0.16, [0, 0.36, 0], { turn: [0, 0, a], sides: 8 })), tube('iron_cast', 0.05, 0.14, [0, 0.36, 0], { turn: [90, 0, 0], sides: 8 }))
 prop('bin', tube('metal_corrugated', 0.24, 0.62, [0, 0, 0], { top: 0.27, tile: 0.5 }), tube('metal_brushed', 0.29, 0.05, [0, 0.62, 0], { top: 0.2 }), box('iron_cast', [0.12, 0.03, 0.03], [0, 0.67, 0]))
@@ -209,6 +214,8 @@ prop('alien_pylon', lathe('alien_hull_lit', [[0.4, 0], [0.22, 0.5], [0.16, 1.6],
 prop('alien_fungus', tube('alien_bone', 0.07, 0.7, [0, 0, 0], { top: 0.05, sides: 8 }), lathe('alien_fungus', [[0.06, 0], [0.4, 0.02], [0.3, 0.18], [0, 0.28]], [0, 0.66, 0], { tile: 0.7 }), tube('alien_bone', 0.04, 0.34, [0.28, 0, 0.12], { sides: 6 }), lathe('alien_fungus', [[0.03, 0], [0.2, 0.01], [0.14, 0.1], [0, 0.14]], [0.28, 0.32, 0.12], { tile: 0.5 }))
 
 beasts({ kind, prop, rigged })
+streets({ kind, prop, props })
+vehicles({ kind, rigged })
 living({ kind, prop, rigged, props })
 worlds({ kind, prop, rigged })
 ships({ kind, prop, rigged })

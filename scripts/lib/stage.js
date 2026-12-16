@@ -37,7 +37,7 @@ function prepare(texture) {
     }
     levels.push(next)
   }
-  const { fit } = surface, slope = new Float32Array(wide * high * 2), near = (v, n, stop) => (stop ? clamp(v, 0, n - 1) : v & (n - 1)), h = (x, y) => (maps.height[near(y, high, fit === 'face' || fit === 'globe') * wide + near(x, wide, fit === 'face')] / 255) * surface.depth
+  const { fit } = surface, slope = new Float32Array(wide * high * 2), near = (v, n, stop) => (stop ? clamp(v, 0, n - 1) : (v + n) % n), h = (x, y) => (maps.height[near(y, high, fit === 'face' || fit === 'globe') * wide + near(x, wide, fit === 'face')] / 255) * surface.depth
   for (const i of Array(wide * high).keys()) {
     const x = i % wide, y = Math.floor(i / wide)
     slope[i * 2] = clamp((h(x - 1, y) - h(x + 1, y)) / 2, -1.5, 1.5)
@@ -90,7 +90,7 @@ const domed = ({ maps, surface: { size: [w], glow, crisp } }) => {
   domes.set(data, at)
   return at
 }
-const texel = (v, n) => Math.floor((v - Math.floor(v)) * n) & (n - 1)
+const texel = (v, n) => Math.min(n - 1, Math.floor((v - Math.floor(v)) * n))
 const spotOf = (u, v, [w, h]) => texel(v, h) * w + texel(u, w)
 
 // triangles come from mesh.js. art is { textures: { name: { maps, surface } }, sprites }.

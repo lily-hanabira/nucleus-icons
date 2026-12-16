@@ -1,7 +1,8 @@
 // Whole interiors and streets put together from the kit. Writes src/places.json
 // eye and look are the first view. key is the one light that casts shadows, lamps light what is near them
 import { range } from './pixels.mjs'
-import { box, panel, lathe, tube, each, corners, room, ground, hull, writeRecipes } from './prop-lib.mjs'
+import { box, panel, lathe, tube, each, room, ground, hull, writeRecipes } from './prop-lib.mjs'
+import { downtown, moveTo } from './kit/downtown.mjs'
 
 const put = (prop, x, z, turn = 0, y = 0, scale) => ({ prop, at: [x, y, z], ...(turn && { turn: [0, turn, 0] }), ...(scale && { scale }) })
 const lamp = (at, color, power, reach, flicker) => ({ at, color, power, reach, ...(flicker && { flicker }) })
@@ -30,7 +31,7 @@ const places = {
       box('brick_old', [5, 4.2, 7], [8.2, 0, 0]), panel('door_roller', [3, 2.8], [5.68, 0.1, 0.4], { turn: [0, -90, 0] }), panel('graffiti', [2, 1.6], [5.67, 0.3, -2.3], { turn: [0, -90, 0] }), box('girder_green', [0.2, 0.3, 7], [5.6, 3, 0]), box('concrete', [5.2, 0.3, 7.2], [8.2, 4.2, 0]),
       box('facade_panel', [6, 12, 8], [8.8, 0, -8.5], { tile: 3.4 }), box('facade_office', [8, 21, 10], [9.8, 0, -19], { tile: 3.6 }), box('facade_brick', [20, 12, 6], [0, 0, -50], { tile: 3.2 }),
     ]),
-    props: [put('car', 1.9, -3.4, 180), put('car', -1.7, -14), put('street_lamp', -3.5, -3), put('street_lamp', 3.5, -8), put('street_lamp', -3.5, -14), put('bin', -3.7, 0.4, 0, 0.14), put('hydrant', 3.7, 1.6, 0, 0.14), put('traffic_light', 3.5, 2.6, 0, 0.14), put('bench_park', 4.4, -5.6, -90, 0.14), put('traffic_cone', 3.9, -0.6, 0, 0.14), put('barrier', 4.6, -2, 70, 0.14),
+    props: [put('car_city', 1.9, -3.4, 180), put('car_saloon', -1.7, -14), put('street_lamp', -3.5, -3), put('street_lamp', 3.5, -8), put('street_lamp', -3.5, -14), put('bin', -3.7, 0.4, 0, 0.14), put('hydrant', 3.7, 1.6, 0, 0.14), put('traffic_light', 3.5, 2.6, 0, 0.14), put('bench_park', 4.4, -5.6, -90, 0.14), put('traffic_cone', 3.9, -0.6, 0, 0.14), put('barrier', 4.6, -2, 70, 0.14),
       put('person_suit', -0.5, 1.1, 90), put('person_tshirt', -4.1, 1.8, 8, 0.14), put('person_flannel', -4.5, -2.4, 30, 0.14), put('dog', -3.9, -2, 60, 0.14), put('person_dress', 3.6, -2.9, -40, 0.14), put('person_casual', 4.3, 1.8, -50, 0.14), put('person_puffer', 4.2, -10, -10, 0.14), put('worker', 4.9, -1.2, -70, 0.14), put('reader', 4.4, -5.6, -90, 0.14),
       put('cat_black', -5.1, 0.9, 60, 0.14), put('pigeon', 2.5, 3.2, -60), put('pigeon', 2.1, 2.7, 20), put('pigeon', 2.8, 2.5, 150), put('pigeon', -3.2, 3.4, 100, 0.16), put('crow', 4.4, -0.2, -30, 4.5), put('newspaper', 3.4, 3, 30, 0.14)],
   },
@@ -46,6 +47,29 @@ const places = {
     ]),
     props: [put('sofa', -0.5, -1.95), put('armchair', -2.2, 0.5, 80), put('table_low', -0.5, -0.3, 0, 0, 0.9), put('lamp_floor', -2.5, -1.95), put('bookcase', 2.5, -2.2), put('drawers', 1.5, -2.2, 0, 0, 0.9), put('lamp_table', 1.6, -2.15, 0, 0.83), put('window_ledge', -3.16, 0.2, 90, 0.8), put('fruit_bowl', -0.3, -0.35, 20, 0.33), put('mug', -0.85, -0.15, 120, 0.33), put('speaker', 0.85, -2.2, 0, 0, 0.8),
       put('reader', -2.13, 0.51, 80), put('cat_ginger_asleep', 0, -1.8, -20, 0.5), put('slippers', -1.2, 1.05, 160), put('teapot', -0.55, -0.2, 30, 0.33), put('book_open', -0.1, -0.1, 15, 0.33, 0.8), put('fish_bowl', 1.3, -2.1, 0, 0.83, 0.8), put('flowers_vase', 0.85, -2.2, 0, 0.82), put('coat_stand', 2.85, -0.9, -60), put('dog_asleep', 0.95, 0.6, 40), put('pet_bowl', 1.9, -0.6), put('person_casual', 1.35, -1.2, -30), put('backpack', 2.5, 0.9, -70), put('boots', 2.2, -1.35, -20)],
+  },
+
+  supermarket: {
+    title: 'Small supermarket', eye: [-3.7, 1.85, 6.3], look: [0.7, 0.95, -1.6], fov: 70, detail: 0.5,
+    key: { from: [-0.35, 1, 0.5], color: '#ffffff', power: 0.75 }, ambient: '#dfe8f5', fill: 0.5, lamps: [lamp([-3.2, 2.7, 1], '#fdf5d9', 0.6, 3), lamp([2.6, 2.7, 1], '#fdf5d9', 0.6, 3), lamp([0, 2.7, -3.6], '#d6eefc', 0.6, 3)],
+    sprites: [],
+    parts: flat([
+      room(11, 3, 12, { floor: 'floor_shop', wall: 'wall_shop', ceiling: 'plaster', tile: 3, floorTile: 1.2 }),
+      each([-3.2, 0, 3.2], x => each([-3.6, 0, 3.4], z => panel('light_panel', [0.6, 1.5], [x, 2.99, z - 0.75], { turn: [90, 0, 0], tile: 0.6, shadow: false }))),
+    ]),
+    props: [
+      // Cold things along the back, and fresh ones down the left
+      ...['cabinet_chilled', 'fridge_dairy', 'fridge_drinks', 'freezer_melfood', 'freezer_melfood', 'fridge_drinks'].map((name, i) => put(name, -2.75 + i * 0.95, -5.6)), put('counter_deli', 4.2, -5.4), put('stand_produce', -5, -2.9, 90), put('stand_bakery', -5.2, -0.6, 90), put('shelf_condiments', -5.25, 0.9, 90), put('shelf_pantry', -5.25, 2.2, 90),
+      // Two runs of shelves, back to back
+      ...['shelf_cereal', 'shelf_tins', 'shelf_jars'].map((name, i) => put(name, -2.12, -3.4 + i * 1.26, -90)), ...['shelf_crisps', 'shelf_vorp', 'shelf_chocolate'].map((name, i) => put(name, -1.66, -3.4 + i * 1.26, 90)), put('shelf_end_sweets', -1.89, 0.0),
+      ...['shelf_melfood', 'shelf_tins_imported', 'shelf_drinks'].map((name, i) => put(name, 1.18, -3.4 + i * 1.26, -90)), ...['shelf_household', 'shelf_toiletries', 'shelf_pets'].map((name, i) => put(name, 1.64, -3.4 + i * 1.26, 90)), put('shelf_end_offer', 1.41, 0.0),
+      put('freezer_chest', 4.9, -2.6, -90), put('freezer_chest', 4.9, -1, -90), put('coffee_station', 5.1, 0.7, -90), put('cabinet_hot_food', 5.15, 1.8, -90),
+      // The way out
+      put('checkout_busy', 1.9, 3.1), put('rack_sweets', 0.3, 3.1, -90), put('shopkeeper', 2.25, 2.15, 10), put('person_casual', 1.3, 3.95, 170), put('checkout_self', 4.5, 3.2, -90), put('checkout_self', 4.5, 4.2, -90), put('basket_stack', -0.9, 4, 20), put('trolley_row', -5, 4.2, 90), put('poster_stand', -1.6, 3.2, -20), put('rack_magazines', 5.2, 5.2, -90),
+      put('person_tshirt', -3.5, -1.4, 110), put('trolley_full', -3.4, -0.4, 180), put('person_flannel', 0, -2.2, 170), put('basket_shop_full', 0.35, -2, 20), put('sign_wet_floor', 3.1, 0.5, -30), put('mop_bucket', 3.5, -0.1, 30), put('security_camera', -5.48, 1.6, 70, 2.5), put('person_puffer', 3.2, -3.9, 160),
+      // Boards over it all
+      put('sign_produce', -3.5, -2.9, 0, 2.2), put('sign_snacks', -0.25, -0.4, 0, 2.2), put('sign_household', 2.9, -1.2, 0, 2.2), put('sign_checkout', 1.9, 2.6, 0, 2.2), put('sign_dairy', -1.8, -4.9, 0, 2.3), put('sign_frozen_aisle', 0.6, -4.9, 0, 2.3), put('sign_meat', 4.2, -4.9, 0, 2.3),
+    ],
   },
 
   tavern: {
@@ -243,6 +267,9 @@ const LIFE = {
     person_puffer: [{ path: [[3.9, 4], [3.9, -16], [4.5, -16], [4.5, 4]], from: 12, play: { move: 'walk' } }], worker: [{ play: { action: 'point', look: [1.9, 1, -3.4] } }], cat_black: [{ play: { look: [-3.2, 0.2, 3.4] } }], pigeon: [{ play: { move: 'peck' } }, { play: { move: 'walk' }, path: [[2.1, 2.7], [1.5, 3.1], [1.9, 3.5]] }, { play: { move: 'peck' } }],
   },
   home: { reader: [{ play: { action: 'read' } }], person_casual: [{ play: { action: 'phone', mood: 'happy' } }] },
+  supermarket: {
+    shopkeeper: [{ play: { move: 'relax', mood: 'happy', look: [1.3, 1.5, 3.9] } }], person_casual: [{ play: { action: 'phone' } }], person_tshirt: [{ play: { look: [-4.8, 1, -2.4] } }], person_flannel: [{ play: { action: 'hands_on_hips', look: [1.1, 1.1, -2.8] } }], person_puffer: [{ play: { look: [2.9, 1.2, -5.4] } }],
+  },
   tavern: {
     drinker: [{ play: { action: 'drink', mood: 'happy' } }], diner: [{ play: { action: 'talk', mood: 'joyful', look: [-0.42, 1.2, -0.78] } }], innkeeper: [{ play: { action: 'hold', mood: 'happy', look: 'eye' } }], mage: [{ play: { look: [0.2, 1, 0] } }], orc: [{ play: { move: 'relax', mood: 'joyful', look: [0.5, 1.2, -0.6] } }], cat_black: [{ play: { look: [0.5, 0.9, -0.6] } }],
   },
@@ -277,4 +304,6 @@ for (const [name, { props }] of Object.entries(places)) {
 }
 places.reef.props.find(s => s.prop === 'merfolk').play = { move: 'undulate', mood: 'happy', look: 'eye' }
 
-writeRecipes('places', places)
+const city = downtown({ put, lamp, under, market: moveTo([-14, 0.15, -12.6], places.supermarket) })
+
+writeRecipes('places', Object.fromEntries(Object.entries(places).flatMap(([name, place]) => (name === 'street' ? [[name, place], ['city', city]] : [[name, place]]))))

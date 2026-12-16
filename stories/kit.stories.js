@@ -1,9 +1,9 @@
 // The world kit: props made of simple shapes and textures, and whole places made of props
-import { build, lean, needed, neededBy, scene, shown, wardrobe } from '../scripts/lib/mesh.js'
+import { build, crewed, lean, needed, neededBy, scene, shown, wardrobe } from '../scripts/lib/mesh.js'
 import { portrait, stage } from '../scripts/lib/stage.js'
 import { BEARDS, BROWS, EARS, EYES, FACES, HAIRCUTS, HAIRS, IRISES, MARKS, NOSES, SKINS, WORN, person } from '../scripts/lib/person.js'
 import { ITEMS } from '../scripts/lib/gear.js'
-import { ACTIONS, BUILDS, MOODS, SPECIES, bonesAt, movesOf, player, posed } from '../scripts/lib/rig.js'
+import { ACTIONS, BUILDS, MOODS, SPECIES, actionsOf, bonesAt, movesOf, player, posed } from '../scripts/lib/rig.js'
 import props from '../src/props.json'
 import places from '../src/places.json'
 import surfaces from '../src/textures/surfaces.json'
@@ -170,6 +170,47 @@ People.argTypes = {
   species: pick(Object.keys(SPECIES)), build: pick(Object.keys(BUILDS)), face: pick(Object.keys(FACES)), move: pick(movesOf({ kind: 'biped' })), action: pick(['none', ...Object.keys(ACTIONS)]), mood: pick(Object.keys(MOODS)),
   tone: pick(SKINS), eyes: pick(EYES), iris: pick(IRISES), brows: pick(BROWS), marks: many(MARKS), hair: pick(HAIRS), cut: pick(HAIRCUTS), beard: pick(['none', ...BEARDS]), worn: pick(['none', ...WORN]), ears: pick(EARS), nose: pick(NOSES),
   top: pick(garments), robe: pick(['none', ...robes]), sleeve: pick(cloth), skirt: pick(['none', ...cloth]), legs: pick(cloth), feet: pick([...cloth, 'shoe_canvas']), gear: many(ITEMS),
+}
+
+// A vehicle with people in it and things to carry. The buttons start what plays once, and a person can be asked to get in or out
+const vehicles = alive.filter(name => props[name].rig.kind === 'vehicle'), paints = Object.keys(surfaces).filter(name => name.startsWith('car_paint_')).map(name => name.slice(10)), liveries = Object.keys(surfaces).filter(name => name.startsWith('livery_')).map(name => name.slice(7)), folk = ['person_tshirt', 'person_dress', 'person_suit', 'person_flannel']
+const wheeled = { kind: 'vehicle' }
+export const Vehicles = ({ prop, paint, livery, people, cargo, move, lights, steer, scale, yaw, pitch, close }) => {
+  const width = 320, height = 220, { canvas, show } = picture(width, height, scale), wrap = el('div'), bar = el('div', { display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: `${width * scale}px`, marginTop: '8px' }), { rig } = props[prop]
+  const seats = Object.keys(rig.seats ?? {}).slice(0, people), mounts = cargo === 'none' ? [] : Object.keys(rig.mounts ?? {}).filter(name => name !== 'roof'), spot = { prop, paint: optional(paint), livery: optional(livery) }, names = [prop, ...folk, ...(mounts.length ? [cargo] : [])]
+  const worn = [...names.flatMap(name => needed(props[name].parts, props[name].rig)), ...(spot.paint ? [`car_paint_${paint}`] : []), ...(spot.livery ? [`livery_${livery}`] : [])]
+  wrap.append(canvas, bar)
+  gather(worn, texture).then(textures => {
+    const skins = Object.fromEntries(names.map(name => [name, lean(build(props[name].parts, fits), wardrobe(textures))])), view = edges(skins[prop].filter(t => !/^(beam|plume)_/.test(t.texture)))
+    let time = 0, doing = null, boarding = 'drive'
+    const button = (text, click) => {
+      const b = el('button', null, text)
+      b.addEventListener('click', () => {
+        click()
+        time = 0
+      })
+      bar.append(b)
+    }
+    for (const name of actionsOf(rig)) button(name.replaceAll('_', ' '), () => { doing = name })
+    if (seats.length) for (const name of ['get_in', 'get_out']) button(name.replaceAll('_', ' '), () => {
+      boarding = name
+      doing = null
+    })
+    let last = 0
+    animate(canvas, now => {
+      time += Math.min(0.1, last ? now - last : 0)
+      last = now
+      const riders = Object.fromEntries(seats.map((seat, i) => [seat, { prop: folk[i], play: { ...(seat !== 'driver' && boarding === 'drive' ? {} : { move: boarding }) } }])), far = view.far * (close ? 0.5 : 0.8), a = (yaw * Math.PI) / 180, b = (pitch * Math.PI) / 180
+      const triangles = crewed({ ...spot, seats: riders, cargo: Object.fromEntries(mounts.map(name => [name, cargo])) }, props, name => skins[name], { move: boarding === 'drive' ? move : 'park', action: doing ?? undefined, lights: lights.length ? lights : undefined, steer: steer || undefined, seconds: time })
+      show(stage(triangles, { textures, sprites: {} }, { width, height, shadows: 384, fov: 34, look: [0, view.mid, 0], eye: [Math.sin(a) * Math.cos(b) * far, view.mid + Math.sin(b) * far, Math.cos(a) * Math.cos(b) * far], sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [-0.5, 0.8, 0.5], color: '#fff2d0', power: 1.4 }, ambient: '#b8d4f0', fill: 0.5 }))
+    })
+  })
+  return wrap
+}
+Vehicles.args = { prop: 'car_city', paint: 'teal', livery: 'none', people: 2, cargo: 'none', move: 'idle', lights: [], steer: 0, scale: 2, yaw: -40, pitch: 14, close: false }
+Vehicles.argTypes = {
+  prop: pick(vehicles), paint: pick(['none', ...paints]), livery: pick(['none', ...liveries]), people: { control: { type: 'range', min: 0, max: 4, step: 1 } }, cargo: pick(['none', 'crate', 'crate_stack', 'pallet_stocked', 'roll_cage', 'container', 'backpack']), move: pick(movesOf(wheeled)),
+  lights: many(['head', 'beam', 'tail', 'brake', 'left', 'right', 'reverse', 'horn']), steer: { control: { type: 'range', min: -30, max: 30, step: 2 } }, scale: { control: { type: 'radio' }, options: [1, 2, 3] }, yaw: { control: { type: 'range', min: -180, max: 180, step: 5 } }, pitch: { control: { type: 'range', min: -5, max: 80, step: 1 } },
 }
 
 export const Places = ({ place, scale, yaw, step, play }) => {

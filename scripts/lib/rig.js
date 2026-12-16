@@ -1,16 +1,18 @@
 // Plays the skeletons of the world kit. Runs in any JS host.
+// A vehicle has moves and actions too, and besides those it can be told { steer, open, load, ground, lights, hitch } for good.
 // What someone does is made of layers, and every one changes without stopping the others: a move for the whole body (walk,
 // sit, ride, swim), an action for part of it (wave, eat, swing_1h, cast_bolt), a mood on the face, a point to look at, and blinking.
 // Nothing is stored frame by frame. A clip is asked for a moment, and posed carries the skin there
 import { add, axes, back, between, clamp, ease, sub, through, times, unit } from './bones.js'
-import { ACTIONS, BUILDS, MOODS, MOUNTS, MOVES, SPECIES, bearing, bind as bipedBind, bones as bipedBones, faded, farness, layered, looking, measure, mount as bipedMount } from './humanoid.js'
+import { ACTIONS, BUILDS, MOODS, MOUNTS, MOVES, SPECIES, bearing, bind as bipedBind, bones as bipedBones, faded, farness, gripping, layered, looking, measure, mount as bipedMount } from './humanoid.js'
 import { CREATURES } from './creatures.js'
+import * as wheeled from './vehicle.js'
 
 export { ACTIONS, BUILDS, MOODS, MOUNTS, SPECIES }
-export const KINDS = { biped: { moves: MOVES, bones: bipedBones, far: rig => measure(rig).leg }, ...CREATURES }
-const START = { biped: 'stand', beast: 'idle', bird: 'idle', fish: 'idle', machine: 'run' }
+export const KINDS = { biped: { moves: MOVES, bones: bipedBones, far: rig => measure(rig).leg, actions: ACTIONS }, ...CREATURES, vehicle: wheeled.MOTION }
+const START = { biped: 'stand', beast: 'idle', bird: 'idle', fish: 'idle', machine: 'run', vehicle: 'park' }
 export const movesOf = rig => Object.keys(KINDS[rig.kind].moves)
-export const actionsOf = rig => (rig.kind === 'biped' ? Object.keys(ACTIONS) : [])
+export const actionsOf = rig => Object.keys(KINDS[rig.kind].actions ?? {})
 // How fast a move carries someone forward so that the feet do not slide, in metres a second
 export const speedOf = (rig, move) => (KINDS[rig.kind].moves[move].speed ?? 0) * KINDS[rig.kind].far(rig)
 const bindOf = rig => (rig.kind === 'biped' ? bipedBind(rig) : KINDS[rig.kind].bones(rig, KINDS[rig.kind].rest(rig)))
@@ -18,8 +20,9 @@ const held = new WeakMap()
 export const restOf = bindOf
 const start = rig => held.get(rig) ?? held.set(rig, bindOf(rig)).get(rig)
 
+export const momentOf = (rig, name, seconds) => moment(KINDS[rig.kind].moves[name], seconds)
 const moment = ({ seconds: long, once }, seconds) => (once ? clamp(seconds / long, 0, 1) : (((seconds / long) % 1) + 1) % 1)
-const moveAt = (rig, name, seconds) => KINDS[rig.kind].moves[name].at(moment(KINDS[rig.kind].moves[name], seconds), rig)
+const moveAt = (rig, name, seconds, how) => KINDS[rig.kind].moves[name].at(moment(KINDS[rig.kind].moves[name], seconds), rig, how)
 // An action that plays once comes in and goes out softly
 const weightOf = ({ seconds: long, once }, t) => (once ? ease(clamp(Math.min(t / 0.14, (long - t) / 0.2), 0, 1)) : 1)
 const turnTo = (rig, stance, turn, weight = 1) => {
@@ -51,11 +54,19 @@ const faceOf = (stance, mood, { seconds = 0, blink, speech } = {}) => ({
 
 // Wind on hair and capes: how far it blows them back, and to the left, in degrees
 const blown = (stance, [behind, side], t) => ({ ...stance, sway: [stance.sway[0] + behind * (0.75 + Math.sin(t * 2.3) * 0.15 + Math.sin(t * 5.1) * 0.1), stance.sway[1] + side * (0.75 + Math.sin(t * 1.9 + 1) * 0.15 + Math.sin(t * 4.3) * 0.1)] })
+// What a vehicle has been told. load is a list of [seat or mount, kilograms], or a { lean, sink } of its own
+const told = (rig, { load, ...rest }) => ({ ...Object.fromEntries(Object.entries(rest).filter(([, v]) => v !== undefined)), ...(Array.isArray(load) ? wheeled.loaded(rig, load) : load) })
 // Everything about a moment in one go, for when nothing needs to fade: { move, action, mood, look, wind, seconds, seed }
-export function moodAt(rig, { move = START[rig.kind], action, mood = 'calm', look, wind, seconds = 0, seed = 0, every, blink = true } = {}) {
+export function moodAt(rig, { move = START[rig.kind], action, mood = 'calm', look, wind, seconds = 0, seed = 0, every, blink = true, how, wheel, steer, open, load, ground, lights, hitch, spin } = {}) {
   const t = every ? seconds % every : seconds
-  let stance = moveAt(rig, move, t)
+  let stance = moveAt(rig, move, t, how)
+  if (rig.kind === 'vehicle') {
+    const clip = action && wheeled.ACTIONS[action]
+    if (clip) stance = wheeled.layered(stance, clip.at(moment(clip, t), rig), clip.leaves ? 1 : weightOf(clip, t))
+    return { stance: wheeled.layered(stance, told(rig, { steer, open, load, ground, lights, hitch, spin })), face: {} }
+  }
   if (rig.kind !== 'biped') return { stance: look ? turnTo(rig, stance, toward(rig, stance, look)) : stance, face: {} }
+  if (wheel !== undefined) stance = { ...stance, hands: gripping(wheel) }
   const clip = action && ACTIONS[action], layer = clip?.at(moment(clip, t), rig)
   if (layer) stance = layered(stance, layer, weightOf(clip, t))
   if (look) stance = turnTo(rig, stance, toward(rig, stance, look))
@@ -85,6 +96,9 @@ export function player(rig, { move = START[rig.kind], mood = 'calm', seed = 0 } 
     const s = { ...stance, sway: [stance.sway[0] * 0.4 + swing[0], stance.sway[1] * 0.4 + swing[1]] }
     return air ? blown(s, air, now) : s
   }
+  // What a vehicle was last told, and how far it has got with it
+  let asked = {}, kept = {}
+  const clips = KINDS[rig.kind].actions ?? ACTIONS
   const change = seconds => { fade = last && { from: last, at: now, long: seconds } }
   const me = {
     // Go on with another move. Walking, jogging and running keep step with each other
@@ -111,6 +125,11 @@ export function player(rig, { move = START[rig.kind], mood = 'calm', seed = 0 } 
       air = blow
       return me
     },
+    // Tell a vehicle to { steer, open, load, ground, lights, hitch }, and it goes there and stays
+    tell(wants) {
+      asked = { ...asked, ...told(rig, wants), open: { ...asked.open, ...wants.open } }
+      return me
+    },
     // A point to keep looking at, from where they stand, or null
     look(at) {
       point = at
@@ -119,20 +138,33 @@ export function player(rig, { move = START[rig.kind], mood = 'calm', seed = 0 } 
     get moving() { return going.name },
     get action() { return doing?.name ?? null },
     // The share of an action that has passed, to know when it lands. ACTIONS[name].hit says when that is
-    get progress() { return doing ? clamp((now - doing.from) / ACTIONS[doing.name].seconds, 0, 1) : 0 },
+    get progress() { return doing ? clamp((now - doing.from) / clips[doing.name].seconds, 0, 1) : 0 },
     step(dt) {
       now += dt
       const own = KINDS[rig.kind].moves[going.name]
       if (own.once && now - going.from > own.seconds) {
-        const next = { sit_down: 'sit', lie_down: rig.kind === 'beast' ? 'lie_idle' : 'lie', get_up: START[rig.kind], rise: START[rig.kind], collapse: 'prone' }[going.name] ?? START[rig.kind]
+        const next = { sit_down: 'sit', lie_down: rig.kind === 'beast' ? 'lie_idle' : 'lie', get_in: 'drive', get_up: START[rig.kind], brake: 'idle', set_off: 'drive', rise: START[rig.kind], collapse: 'prone' }[going.name] ?? START[rig.kind]
         me.move(rig.kind === 'beast' && going.name === 'sit_down' ? 'sit_idle' : next)
       }
-      if (doing && ACTIONS[doing.name].once && now - doing.from > ACTIONS[doing.name].seconds) me.stop()
+      if (doing && clips[doing.name].once && now - doing.from > clips[doing.name].seconds) {
+        const left = clips[doing.name].leaves?.(rig)
+        if (left) {
+          me.tell(left)
+          kept = { ...kept, open: { ...kept.open, ...left.open } }
+        }
+        me.stop()
+      }
       let stance = moveAt(rig, going.name, now - going.from), layer
       if (doing) {
-        const clip = ACTIONS[doing.name]
+        const clip = clips[doing.name]
         layer = clip.at(moment(clip, now - doing.from), rig)
-        stance = layered(stance, layer)
+        if (rig.kind !== 'vehicle') stance = layered(stance, layer)
+      }
+      if (rig.kind === 'vehicle') {
+        const { lights, ...rest } = asked, nil = v => (typeof v === 'number' ? 0 : Array.isArray(v) ? v.map(nil) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, nil(x)]))), soon = 1 - Math.exp(-dt * 4)
+        kept = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, between(Object.keys(kept[k] ?? {}).length || typeof kept[k] === 'number' ? { ...nil({ v }), v: kept[k] }.v : nil(v), v, soon)]))
+        stance = wheeled.layered(stance, { ...kept, lights: lights ?? [] })
+        if (layer) stance = wheeled.layered(stance, layer)
       }
       // A whole turn goes on from where it is, and never spins back
       if (stance.pelvis) {
@@ -203,9 +235,11 @@ const faced = (triangles, { lids, mouth, gaze: [x, y] = [0, 0] }) => {
   return out
 }
 export const bonesAt = (rig, stance) => KINDS[rig.kind].bones(rig, stance)
+// Lamps that are on wear the texture of their own name with _on, and a beam is only there while its lamp is
+const lamped = (triangles, lights) => (lights ? triangles.filter(t => !t.lamp || !t.texture.startsWith('beam_') || lights.includes(t.lamp)).map(t => (t.lamp && lights.some(l => t.lamp.split(' ').includes(l)) && !t.texture.startsWith('beam_') ? { ...t, texture: `${t.texture}_on` } : t)) : triangles)
 // The skin as build makes it, taken to a moment from moodAt or from a player
 // A machine that stands still has put its fires out
-export const posed = (triangles, rig, { stance, face }) => faced(carried(stance.live === 0 ? triangles.filter(t => !t.texture.startsWith('plume_')) : triangles, start(rig), bonesAt(rig, stance)), face)
+export const posed = (triangles, rig, { stance, face }) => faced(carried(lamped(stance.live === 0 ? triangles.filter(t => !t.texture.startsWith('plume_')) : triangles, stance.lights), start(rig), bonesAt(rig, stance)), face)
 // The textures a face needs besides its own, for moods, blinking and speech
 export const FACE_TEXTURES = [...new Set([...Object.values(MOODS).flatMap(({ lids, mouth }) => [lids && `lids_${lids}`, lids && !lids.startsWith('closed') && lids !== 'squeezed' && `eyes_${lids}`, mouth && `mouth_${mouth}`]), 'lids_closed', ...SPEECH.map(name => `mouth_${name}`)].filter(Boolean))]
 
@@ -220,3 +254,15 @@ export const seatOn = (horse, stance, rider, riderStance) => {
   const spot = mountOf(horse, 'saddle'), from = start(horse)[spot.bone], to = bonesAt(horse, stance)[spot.bone], hips = bonesAt(rider, riderStance).hips.at
   return add(sub(add(to.at, through(to.axes, back(from.axes, sub(spot.at, from.at)))), hips), [0, measure(rider).seat * 0.75, 0])
 }
+// Who is in a vehicle, or what. spot is the name of a seat or a mount, and what comes back goes through settled. A seat holds the
+// hips of whoever drives, so all of getting in and out is measured from there
+export const aboard = (car, stance, spot, rider) => {
+  const { at, axes: m } = wheeled.carry(car, stance, spot)
+  return { at: rider?.kind === 'biped' ? sub(at, through(m, bonesAt(rider, moveAt(rider, 'drive', 0)).hips.at)) : at, axes: m }
+}
+// How someone gets in by the door of a seat, for how in moodAt and in a player
+export const boardingOf = (car, spot) => {
+  const { at, door, out = 0.95 } = car.seats[spot]
+  return { side: Math.sign(car.hinges[door].at[0]), out: Math.abs(car.hinges[door].at[0]) - Math.abs(at[0]) + out * 0.4, drop: at[1] - 0.35, wheel: spot === 'driver' }
+}
+export const { doorAt, groundUnder, loaded, placeOf, settled } = wheeled

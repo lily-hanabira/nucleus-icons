@@ -43,7 +43,7 @@ section('street')
 section('vehicle')
 {
   const gleam = y => Math.max(0, 1 - Math.abs(y - 14) / 9)
-  const body = (name, ramp, metalness = 0.4) => part(name, [0.08, 0.1, { lift: 0, metal: metalness }], (x, y) => [ramp, 0.35 + gleam(y) * 0.45 + (fine(x, y) > 0.7 ? 0.12 : 0) + (soft(x, y) - 0.5) * 0.1, 0.5])
+  const body = (name, ramp, metalness = 0.4) => part(name, [0.08, 0.1, { lift: 0, metal: metalness }], (x, y) => [ramp, 0.35 + gleam(y) * 0.45 + (fine(x, y) > 0.8 ? 0.08 : 0) + (soft(x, y) - 0.5) * 0.1, 0.5])
   body('car_paint_red', [r1, r2, r3, white])
   body('car_paint_blue', [b1, b2, b3, b6])
   body('car_paint_green', [ink, gr1, gr2, gr4])

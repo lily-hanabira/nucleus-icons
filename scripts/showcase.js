@@ -117,7 +117,7 @@ const TEXTURES = join(ROOT, 'src', 'textures')
 const surfaces = JSON.parse(readFileSync(join(TEXTURES, 'surfaces.json'), 'utf8')), textures = listTextures(TEXTURES)
 const swatches = textures.filter(({ file }) => surfaces[file.slice(0, -4)].fit !== 'cube').map(({ path }) => {
   const { data, width: w, height: h } = readIndexed(path), shrink = w > 64 ? 2 : 1, dy = w > 64 ? (128 - h / shrink) / 2 : 0
-  return (x, y) => (w > 64 ? data[(((y - dy) * shrink + h * 2) % h) * w + ((x * shrink) % w)] : data[(y % 64) * 64 + (x % 64)])
+  return (x, y) => (w > 64 ? data[(((y - dy) * shrink + h * 2) % h) * w + ((x * shrink) % w)] : data[(y % h) * w + (x % w)])
 })
 mosaic(swatches, 128, 128, 16, 1, 'textures.png')
 
@@ -171,6 +171,14 @@ const rooms = Object.values(places).map(place => {
   return color(stage(scene(place, props, fits)(2.6), art, { ...place, width: 480, height: 300, seconds: 1 }), 480)
 })
 mosaic(rooms, 480, 300, 2, 1, 'places.png', true)
+
+// City sampler: the whole block, then closer by the crossing, the shop front and the cafe
+const { city } = places, town = loadArt(join(ROOT, 'src'), { textures: neededBy(city, props), sprites: [] }), block = scene(city, props, fits)
+const corners = [{}, { eye: [-0.5, 1.9, -1.2], look: [0.8, 1.1, -9] }, { eye: [-11.5, 1.8, 0.5], look: [-13.5, 1.4, -12] }, { eye: [3.6, 2, -1.5], look: [12.5, 1.3, -6.5] }].map(from => {
+  const seen = { ...city, ...from }
+  return color(stage(block(2.6, seen.eye), town, { ...seen, width: 640, height: 400, seconds: 1 }), 640)
+})
+mosaic(corners, 640, 400, 2, 1, 'city.png', true)
 
 // Sky samplers: space with stars over it, then weather, and after them worlds, ships and stations against the dark
 const gases = Object.keys(surfaces).filter(name => name.startsWith('sky_'))
