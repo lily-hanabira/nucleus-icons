@@ -363,7 +363,7 @@ export function scene(place, props, fits, textures) {
     const { prop, riding, play, scale = 1, path } = s, { rig } = props[prop], mine = { ...(path && { move: { fish: 'swim', machine: 'fly', vehicle: 'drive' }[rig.kind] ?? 'walk' }), ...rig.pose, ...(riding && { move: 'ride' }), ...play }, moment = mine.exact ? seconds : seconds ? seconds + i * 1.37 : mine.seconds ?? i * 0.4, steed = riding && props[riding.prop].rig
     let { at, turn = [0, 0, 0] } = s
     if (rig.kind === 'vehicle') {
-      const gone = seconds * (s.pace ?? speedOf(rig, mine.move) * scale) + (s.from ?? 0), way = path ? driven(rig, loops.get(s), gone) : { at: [at[0], at[2]], heading: turn[1] }, spot = [way.at[0], at[1], way.at[1]]
+      const gone = path ? seconds * (s.pace ?? speedOf(rig, mine.move) * scale) + (s.from ?? 0) : 0, way = path ? driven(rig, loops.get(s), gone) : { at: [at[0], at[2]], heading: turn[1] }, spot = [way.at[0], at[1], way.at[1]]
       return moved(crewed(s, props, name => skin(name, name !== prop && place.detail < 1), { ...(path && { spin: gone / rig.axles[0].r / rad }), steer: way.steer, hitch: way.hitch, ground: place.humps && groundUnder(rig, spot, way.heading, land), ...mine, seconds: moment }, i), { at: spot, turn: [0, way.heading, 0], scale })
     }
     if (path) {
