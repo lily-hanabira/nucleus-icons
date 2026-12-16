@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16" shape-rendering="crispEdges">
+  <title>legacy-emulator</title>
+  <path fill="#5c6478" d="M1 1h14v1h-14zM1 2h1v12h-1z"/>
+  <path fill="#163e7a" d="M2 2h9v1h-9z"/>
+  <path fill="#dde1e8" d="M11 2h1v2h-1zM13 2h1v2h-1zM2 3h9v1h-9zM12 3h1v1h-1z"/>
+  <path fill="#8a92a4" d="M12 2h1v1h-1z"/>
+  <path fill="#1e2430" d="M14 2h1v13h-1zM5 6h6v1h-6zM5 7h1v4h-1zM7 7h4v1h-4zM6 8h1v1h-1zM8 8h3v1h-3zM7 9h1v2h-1zM10 9h1v2h-1zM6 10h1v1h-1zM8 10h2v1h-2zM1 14h13v1h-13z"/>
+  <path fill="#179e9a" d="M2 4h1v10h-1zM13 4h1v10h-1zM3 13h1v1h-1zM12 13h1v1h-1z"/>
+  <path fill="#a87836" d="M3 4h10v1h-10zM3 5h1v7h-1zM4 13h8v1h-8z"/>
+  <path fill="#faecc8" d="M4 5h8v1h-8zM4 6h1v6h-1z"/>
+  <path fill="#6b4a1e" d="M12 5h1v8h-1zM3 12h9v1h-9z"/>
+  <path fill="#d9ab5a" d="M11 6h1v6h-1zM5 11h4v1h-4zM10 11h1v1h-1z"/>
+  <path fill="#5ac85a" d="M6 7h1v1h-1zM7 8h1v1h-1zM6 9h1v1h-1zM8 9h2v1h-2z"/>
+  <path fill="#2f9a3a" d="M9 11h1v1h-1z"/>
+</svg>

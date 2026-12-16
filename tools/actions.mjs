@@ -1,4 +1,4 @@
-// Action icons: next, previous, undo, redo, cut, copy and paste
+// Action icons: cut, copy and paste
 import { ink, g3, g4, g5, white, b3, gr2, n2, r, circle, diag, S, F, S1, write, rasterise } from './lib.mjs'
 
 // Pixel masks: silhouettes are built as masks, the ink is the whole mask and the fill is the mask eroded by one pixel
@@ -19,12 +19,6 @@ const erode = (m, size) => {
   }
   return out
 }
-// Mirror a mask left to right
-const flipX = (m, size) => {
-  const out = blank(size)
-  for (const y of range(0, size)) for (const x of range(0, size)) out[y * size + size - 1 - x] = m[y * size + x]
-  return out
-}
 // Mask to a path of row runs
 const path = (m, size) => {
   let d = ''
@@ -39,36 +33,6 @@ const path = (m, size) => {
   }
   return d
 }
-// Mirror layers left to right
-const mirror = (size, layers) => layers.map(l => ({ ...l, d: path(flipX(rasterise(l.d, size), size), size) }))
-
-// Block arrow pointing right: rectangular shaft, 45 degree head. corners square off the shaft to head joint
-const arrow = (size, shaft, headX, headTop, headH, headCols) => {
-  const parts = [shaft]
-  for (const i of range(0, headCols)) parts.push(r(headX + i, headTop + i, 1, headH - 2 * i))
-  const m = union(size, ...parts)
-  const [, sy, , sh] = shaft.match(/M(\d+) (\d+)h(\d+)v(\d+)/).slice(1).map(Number)
-  return [F(ink, path(m, size)), S(gr2, path(erode(m, size), size)), F(ink, r(headX, sy, 1, 1), r(headX, sy + sh - 1, 1, 1))]
-}
-
-// Hook arrow: head pointing left, band runs right then bends down around (cx, cy) with outer radius R and inner radius rr
-const hook = (size, { tip, cols, c0, c1, cx, cy, R, rr, bottom }) => {
-  const m = blank(size)
-  const set = (x, y) => { m[y * size + x] = 1 }
-  for (const i of range(0, cols)) for (const y of range(c0 - i, c1 + i + 1)) set(tip + i, y)
-  const x0 = tip + cols
-  for (const y of range(0, size)) for (const x of range(x0, size)) {
-    const dx = x + 0.5 - cx, dy = y + 0.5 - cy, d = Math.hypot(dx, dy)
-    let on
-    if (x < cx) on = y + 0.5 >= cy - R && y + 0.5 < cy - rr
-    else if (y + 0.5 > cy) on = dx >= rr && dx < R && y <= bottom
-    else on = d >= rr && d < R
-    if (on) set(x, y)
-  }
-  const top = cy - R, bot = cy - rr - 1
-  return [F(ink, path(m, size)), S(b3, path(erode(m, size), size)), F(ink, r(x0 - 1, top, 1, 1), r(x0 - 1, bot, 1, 1))]
-}
-
 // Page body at any size. big adds the crease lines of the 32 page
 const pageBody = (x, y, w, h, f, big) => {
   const fx = x + w - f - 1
@@ -83,17 +47,6 @@ const pageBody = (x, y, w, h, f, big) => {
   return layers
 }
 
-// Right arrow, mirrored for previous
-const next = {
-  16: arrow(16, r(1, 5, 8, 6), 9, 2, 12, 6),
-  32: arrow(32, r(2, 11, 16, 10), 18, 4, 24, 12),
-}
-// Undo hook, mirrored for redo
-const undo = {
-  16: hook(16, { tip: 1, cols: 5, c0: 5, c1: 5, cx: 8, cy: 9, R: 6, rr: 1, bottom: 14 }),
-  32: hook(32, { tip: 2, cols: 7, c0: 9, c1: 10, cx: 16, cy: 18, R: 12, rr: 4, bottom: 29 }),
-}
-
 // Scissor blades and handle rings at 32
 const blades32 = union(32, diag(4, 2, 12, 1, 1, 4), diag(27, 2, 12, -1, 1, 4))
 const ring32 = (ox, oy) => [
@@ -102,10 +55,6 @@ const ring32 = (ox, oy) => [
 ]
 
 const icons = {
-  'actions/next': next,
-  'actions/previous': { 16: mirror(16, next[16]), 32: mirror(32, next[32]) },
-  'actions/undo': undo,
-  'actions/redo': { 16: mirror(16, undo[16]), 32: mirror(32, undo[32]) },
   'actions/cut': {
     16: [
       F(ink, diag(2, 1, 6, 1, 1, 3), diag(13, 1, 6, -1, 1, 3), r(7, 9, 2, 1), diag(6, 10, 2, -1, 1, 1), diag(9, 10, 2, 1, 1, 1)),

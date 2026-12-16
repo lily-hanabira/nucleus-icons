@@ -55,20 +55,20 @@ Version 0.1 is the first corpus for Bastion Nucleus. It covers the shell,
 hardware, storage, mail, editor toolbars, a science set, a full emoji set on a
 yellow basis, avatar portraits, and black stencil glyphs for window chrome.
 Every icon has a 16 and 32 pixel variant on the shared palette with a one pixel
-bevel described in [style.md](style.md). Brand marks add a 64 pixel variant on
-their own atlas page.
+bevel described in [style.md](style.md). Brand marks and the Nucleus Browser launcher
+add a 64 pixel variant on their own atlas page.
 
 <!-- contents:start -->
-552 icons across 21 domains, each at 16 and 32 pixels.
+573 icons across 21 domains, each at 16 and 32 pixels.
 
 | Domain | Icons | Covers |
 | ------ | ----- | ------ |
-| actions | 10 | Commands: save, delete, properties, cut, copy, paste, undo, redo, next, previous |
+| actions | 13 | Commands: save, delete, properties, cut, copy, paste, undo, redo, next, previous, refresh, stop, go |
 | agents | 2 | Agent head and task clipboard |
 | apps | 17 | Bundled applications: monitors, editors, viewers, colour picker, theme, debugger, compiler, web, Nucleus tile, the Bloom suite |
 | audio | 11 | Speakers and volume states, mixer, headphones, subwoofer, surround, config, asio |
 | brand | 1 | The Bastion Nucleus mark and other brand marks, with 64 variants |
-| components | 23 | Building blocks: db, tensors, package, container, service, library, font, index, plugin, boxes, and 3d primitives, texture, material, wireframe, camera, light |
+| components | 39 | Building blocks for storage, services, 3D, scripting, display, security, input and legacy compatibility |
 | control | 19 | Control panel applets: globe, security, graphics, agent, playback and find, plus system settings such as language, regional, sound, themes, fonts, displays, associations, performance, profiler and memory |
 | devices | 34 | Hardware: cpu, display, disk, ports, cards, mouse, power, optical, laptops and desktops with OS badges, a range of computers, consoles and headsets |
 | editor | 35 | Toolbar glyphs: text formatting, alignment, lists, charts, tables, document actions, drawing tools |
@@ -79,7 +79,7 @@ their own atlas page.
 | network | 4 | Globe, link, connected and disconnected |
 | profile | 19 | Avatar portraits to pick from: people, bots, pets, sun, moon, system, help |
 | science | 37 | Lab glassware, instruments, maths glyphs, signal views, data and beaker actions |
-| status | 9 | State glyphs: ok, warning, error, info, unknown, speech bubbles, light bulbs |
+| status | 11 | State glyphs: ok, warning, error, info, unknown, loading, page error, speech bubbles, light bulbs |
 | storage | 6 | Drive, database, network mount, symlink, read only, usb |
 | system | 26 | Shell objects: folders, pages, archives, scripts, executable, terminal, briefcase, the Bastion tower |
 | traffic | 6 | Round indicator lights in six colours |
@@ -89,6 +89,19 @@ their own atlas page.
 The table is generated from the sources by `npm run contents`.
 
 ![The first eight icons of every domain at 4x](docs/domains.png)
+
+## Application component icons
+
+Each entry is an atlas ID. Both the 16 px and 32 px artwork are available
+through the standard component catalog in Storybook.
+
+| Use | IDs |
+| --- | --- |
+| Scripting runtimes | `components/scripting-engine`, `components/scripting-javascript`, `components/scripting-lua` |
+| Display and composition | `components/compositor`, `components/display-engine` |
+| Security | `components/security-scanner`, `components/security-lock`, `components/security-encryption`, `components/security-certificate` |
+| Convenience and input | `components/tool-star`, `components/tool-anchor`, `components/tool-touch`, `components/tool-pen` |
+| Legacy compatibility | `components/legacy-emulator`, `components/legacy-chip`, `components/legacy-bridge` |
 
 ## Why it exists
 
@@ -149,7 +162,9 @@ npm run storybook
 
 Icons are drawn with the generators in `tools/`. Each file describes its icons
 as layers of pixel rectangles on top of the shared helpers in `tools/lib.mjs`,
-which derives the bevels and writes one SVG path per colour. The SVG files in
+which derives the bevels and writes one SVG path per colour. The hand drawn icons
+are plain text pixel grids in `tools/drawn.txt`, one character per pixel, and
+`tools/drawn.mjs` turns them into SVG. The SVG files in
 `src/icons` remain the source the build reads.
 
 Redraw every icon, or only the named generator files:
