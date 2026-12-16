@@ -5,6 +5,14 @@ import { readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { Resvg } from '@resvg/resvg-js'
+import { atlas } from './lib/palette.js'
+import { encodeIndexedPng, encodeRgbPng } from './lib/png.js'
+import { shade } from './lib/material.js'
+import { assemble, build, worn } from './lib/mesh.js'
+import { portrait, stage } from './lib/stage.js'
+import { needs, view } from './lib/world.js'
+import { SIZE, compose as composeScene } from './lib/scene.js'
+import { listSprites, listTextures, loadArt, loadMaterial, loadScene, loadSprite, readIndexed } from './lib/sheet.js'
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 const SRC = join(ROOT, 'src', 'icons')
@@ -71,3 +79,94 @@ const repeats = walls.flatMap((file, i) => {
   return Array.from({ length: n * n }, (_, k) => ({ x: left + (k % n) * size, y: top + Math.floor(k / n) * size, size, uri }))
 })
 compose(8 + 4 * (panel + 8), 8 + Math.ceil(walls.length / 4) * (panel + 8), repeats, 'wallpapers.png', 2)
+
+// Lay out blocks on a page with an 8 pixel gutter, upscaled by whole pixels.
+// A block gives the palette index of a pixel, or its colour as [r, g, b] when rgb is set
+function mosaic(blocks, width, height, columns, scale, file, rgb = false) {
+  const gap = 8, w = width * scale + gap, h = height * scale + gap
+  const W = columns * w + gap, H = Math.ceil(blocks.length / columns) * h + gap
+  const paper = atlas.findIndex(([r, g, b]) => r === 0xdd && g === 0xe1 && b === 0xe8)
+  const page = rgb ? Uint8Array.from({ length: W * H * 3 }, (_, i) => atlas[paper][i % 3]) : new Uint8Array(W * H).fill(paper)
+  for (const [i, at] of blocks.entries()) {
+    const left = gap + (i % columns) * w, top = gap + Math.floor(i / columns) * h
+    for (const y of Array(height * scale).keys()) for (const x of Array(width * scale).keys()) {
+      const pixel = (top + y) * W + left + x, value = at(Math.floor(x / scale), Math.floor(y / scale))
+      if (rgb) page.set(value, pixel * 3)
+      else page[pixel] = value
+    }
+  }
+  writeFileSync(join(OUT, file), rgb ? encodeRgbPng(page, W, H) : encodeIndexedPng(page, W, H, atlas))
+  console.log(`wrote docs/${file}`)
+}
+
+// Scene sampler: each scene at dawn, noon, dusk and night, cropped as on a 16:10 screen
+const SCENES = join(ROOT, 'src', 'scenes')
+const shots = readdirSync(SCENES).flatMap(name => {
+  const { scene, sheets } = loadScene(join(SCENES, name))
+  return [6.75, 12, 18.75, 0].map(hour => {
+    const art = composeScene(scene, sheets, { hour, seconds: 2 })
+    return (x, y) => art[(y + (SIZE - 320) / 2) * SIZE + x]
+  })
+})
+mosaic(shots, SIZE, 320, 4, 1, 'scenes.png')
+
+// Texture sampler: every texture repeated twice each way
+const TEXTURES = join(ROOT, 'src', 'textures')
+const textures = listTextures(TEXTURES)
+const swatches = textures.map(({ path }) => {
+  const { data } = readIndexed(path)
+  return (x, y) => data[(y % 64) * 64 + (x % 64)]
+})
+mosaic(swatches, 128, 128, 16, 1, 'textures.png')
+
+// Material sampler: colour, height, roughness and emissive, then the four of them lit. Two textures to a row
+const surfaces = JSON.parse(readFileSync(join(TEXTURES, 'surfaces.json'), 'utf8'))
+const picks = ['cobblestone_mossy', 'lava_crust', 'mud', 'crystal_amethyst', 'roof_shingles', 'metal_copper', 'leaves_jungle', 'ore_gold', 'metal_plate', 'dirt_farmland_wet']
+const panels = (name, maps) => {
+  const art = loadMaterial(textures.find(t => t.file === `${name}.png`).path)
+  const lit = shade(art, surfaces[name], { width: 128, height: 128, zoom: 2 })
+  const colour = data => (x, y) => [0, 1, 2].map(c => data[((y >> 1) * 64 + (x >> 1)) * 3 + c])
+  const grey = data => (x, y) => Array(3).fill(data[(y >> 1) * 64 + (x >> 1)])
+  return [...maps.map(map => (map === 'color' || map === 'emissive' ? colour : grey)(art[map])), (x, y) => lit.subarray((y * 128 + x) * 4, (y * 128 + x) * 4 + 3)]
+}
+mosaic(picks.flatMap(name => panels(name, ['color', 'height', 'roughness', 'emissive'])), 128, 128, 10, 1, 'materials.png', true)
+
+// See-through sampler: colour, alpha and the lit result over a checked board. Three textures to a row
+const clear = ['glass_stained', 'ice_clear_cracked', 'slime_clear', 'crystal_clear_violet', 'window_pane', 'glass_dirty', 'resin_amber', 'force_field', 'water_clear', 'leaves_open', 'mesh_chainlink', 'fence_wood']
+mosaic(clear.flatMap(name => panels(name, ['color', 'alpha'])), 128, 128, 9, 1, 'translucent.png', true)
+
+// Sprite sampler: the fullest frame of each sprite, over slate or over night for the ones that add light
+const portraits = listSprites(join(ROOT, 'src', 'sprites')).filter(([, s]) => s.width === 64).map(([, info]) => {
+  const s = loadSprite(info), strip = s.width * s.frames
+  const cover = f => Array.from({ length: 64 * 64 }, (_, i) => s.data[(Math.floor(i / 64) * strip + f * 64 + (i % 64)) * 4 + 3]).reduce((a, v) => a + v, 0)
+  const best = Array.from({ length: s.frames }, (_, f) => [cover(f), f]).sort((a, b) => b[0] - a[0])[0][1], back = s.blend === 'add' ? [0x1e, 0x24, 0x30] : [0x5c, 0x64, 0x78]
+  return (x, y) => {
+    const i = (y * strip + best * 64 + x) * 4, a = s.data[i + 3] / 255
+    return back.map((v, c) => Math.min(255, s.blend === 'add' ? v + s.data[i + c] * a : v * (1 - a) + s.data[i + c] * a))
+  }
+})
+mosaic(portraits, 64, 64, 16, 1, 'sprites.png', true)
+
+// Region sampler: each region by day, then a few at other hours and in other weather
+const atmospheres = JSON.parse(readFileSync(join(ROOT, 'src', 'atmospheres.json'), 'utf8'))
+const extra = [['meadow', 'night', 'clear'], ['savanna', 'dusk', 'clear'], ['boreal', 'night', 'clear'], ['volcanic', 'night', 'clear'], ['coast', 'dusk', 'clear'], ['jungle', 'day', 'monsoon']]
+const visits = [...Object.keys(atmospheres.regions).map(name => [name, 'day', 'clear']), ...extra].map(([region, time, weather]) => {
+  const picture = view(atmospheres, loadArt(join(ROOT, 'src'), needs(atmospheres, region)), { region, time, weather, seconds: 3 })
+  return (x, y) => picture.subarray((y * 320 + x) * 4, (y * 320 + x) * 4 + 3)
+})
+mosaic(visits, 320, 200, 4, 1, 'regions.png', true)
+
+// World kit samplers: every prop on its own, then each place from its first view
+const props = JSON.parse(readFileSync(join(ROOT, 'src', 'props.json'), 'utf8')), places = JSON.parse(readFileSync(join(ROOT, 'src', 'places.json'), 'utf8'))
+const fits = Object.fromEntries(Object.entries(surfaces).map(([name, { fit }]) => [name, fit]))
+const color = (picture, width) => (x, y) => picture.subarray((y * width + x) * 4, (y * width + x) * 4 + 3)
+const models = Object.values(props).map(({ parts }) => {
+  const art = loadArt(join(ROOT, 'src'), { textures: worn(parts), sprites: [] })
+  return color(portrait(build(parts, fits), art, { sky: { zenith: '#7c8296', horizon: '#c3c8d4' } }), 128)
+})
+mosaic(models, 128, 128, 12, 1, 'props.png', true)
+const rooms = Object.values(places).map(place => {
+  const art = loadArt(join(ROOT, 'src'), { textures: [...new Set([...worn(place.parts), ...place.props.flatMap(({ prop }) => worn(props[prop].parts))])], sprites: [...new Set(place.sprites.map(s => s.sprite))] })
+  return color(stage(assemble(place, props, fits), art, { ...place, width: 480, height: 300, seconds: 1 }), 480)
+})
+mosaic(rooms, 480, 300, 2, 1, 'places.png', true)

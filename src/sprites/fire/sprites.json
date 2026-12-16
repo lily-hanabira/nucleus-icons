@@ -1,0 +1,11 @@
+{
+  "flame": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"bottom"},
+  "flame_wide": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"bottom"},
+  "flame_torch": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"bottom"},
+  "flame_candle": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"bottom"},
+  "flame_blue": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"bottom"},
+  "flame_green": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"bottom"},
+  "fireball": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"center"},
+  "explosion": {"width":64,"height":64,"frames":12,"fps":15,"loop":false,"blend":"alpha","anchor":"center"},
+  "embers": {"width":64,"height":64,"frames":8,"fps":8,"loop":true,"blend":"add","anchor":"center"}
+}

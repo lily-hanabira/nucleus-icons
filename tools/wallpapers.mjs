@@ -2,24 +2,9 @@
 // Every plot wraps around the tile edges, so a tile repeats in both directions without a seam.
 import { writeFileSync, mkdirSync } from 'node:fs'
 import { ramps, emit, ink, g1, g2, g3, g4, g5, white, b1, b2, b3, b4, b5, b6, gr1, gr2, gr3, a2, a3, a4, p1, n1, n2, n3, n4, k1, k2, k3 } from './lib.mjs'
+import { range, mod, clamp, random, bayer, dither, noise } from './pixels.mjs'
 
 const [t1, t2, t3, t4] = ramps.teal
-const range = (a, b) => Array.from({ length: Math.max(0, b - a) }, (_, i) => a + i)
-const mod = (v, n) => ((v % n) + n) % n
-const clamp = (v, a, b) => Math.max(a, Math.min(b, v))
-const mix = (a, b, t) => a + (b - a) * t
-
-// Seeded random numbers, so a redraw always gives the same tile
-const random = seed => {
-  let s = seed
-  return () => {
-    s = (s + 0x6d2b79f5) | 0
-    let t = Math.imul(s ^ (s >>> 15), 1 | s)
-    t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t
-    return ((t ^ (t >>> 14)) >>> 0) / 4294967296
-  }
-}
-
 // Square canvas that wraps on both axes
 const canvas = (n, fill) => {
   const px = Array(n * n).fill(fill)
@@ -32,27 +17,6 @@ const canvas = (n, fill) => {
 
 // Shortest offset from a to b on a wrapped axis
 const wrap = (d, n) => mod(d + n / 2, n) - n / 2
-
-// Ordered dither: v runs from 0 to ramp.length - 1
-const bayer = [[0, 8, 2, 10], [12, 4, 14, 6], [3, 11, 1, 9], [15, 7, 13, 5]]
-const dither = (ramp, v, x, y) => {
-  const c = clamp(v, 0, ramp.length - 1), i = Math.floor(c)
-  return ramp[Math.min(ramp.length - 1, i + (c - i > (bayer[mod(y, 4)][mod(x, 4)] + 0.5) / 16 ? 1 : 0))]
-}
-
-// Periodic value noise summed over octaves, roughly 0 to 1
-const noise = (n, seed, cells, octaves = 3) => {
-  const layers = range(0, octaves).map(o => {
-    const c = cells * 2 ** o, rnd = random(seed + o * 101), grid = range(0, c * c).map(rnd)
-    return { c, at: (i, j) => grid[mod(j, c) * c + mod(i, c)], amp: 0.5 ** o }
-  })
-  const total = layers.reduce((s, l) => s + l.amp, 0)
-  const ease = t => t * t * (3 - 2 * t)
-  return (x, y) => layers.reduce((sum, { c, at, amp }) => {
-    const u = (x / n) * c, v = (y / n) * c, i = Math.floor(u), j = Math.floor(v), fx = ease(u - i), fy = ease(v - j)
-    return sum + amp * mix(mix(at(i, j), at(i + 1, j), fx), mix(at(i, j + 1), at(i + 1, j + 1), fx), fy)
-  }, 0) / total
-}
 
 // Relief of a mask: one tone on its upper left edges, the other cast just outside its lower right edges
 const emboss = (c, mask, light, dark, face) => {

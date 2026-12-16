@@ -1,0 +1,9 @@
+{
+  "black_hole": {"width":64,"height":64,"frames":8,"fps":10,"loop":true,"blend":"alpha","anchor":"center"},
+  "portal": {"width":64,"height":64,"frames":8,"fps":10,"loop":true,"blend":"alpha","anchor":"center"},
+  "energy_orb": {"width":64,"height":64,"frames":8,"fps":12,"loop":true,"blend":"add","anchor":"center"},
+  "shockwave": {"width":64,"height":64,"frames":8,"fps":15,"loop":false,"blend":"add","anchor":"center"},
+  "shield": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "rune_circle": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "stardust": {"width":64,"height":64,"frames":8,"fps":10,"loop":true,"blend":"add","anchor":"center"}
+}

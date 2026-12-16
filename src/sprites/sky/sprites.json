@@ -1,0 +1,22 @@
+{
+  "sun": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "sun_low": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "sun_pale": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "sun_dust": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "moon": {"width":64,"height":64,"frames":8,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "moon_harvest": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "planet_ringed": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "star_field": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"tile"},
+  "nebula": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"tile"},
+  "meteor": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"center"},
+  "aurora": {"width":64,"height":64,"frames":8,"fps":4,"loop":true,"blend":"add","anchor":"horizon"},
+  "rainbow": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"bottom"},
+  "cloud_small": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "cloud_cumulus": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "cloud_storm": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "cloud_dusk": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "cloud_wisp": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "cloud_layer": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[0.01,0.004]},
+  "cloud_layer_storm": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[0.025,0.01]},
+  "birds": {"width":64,"height":64,"frames":4,"fps":6,"loop":true,"blend":"alpha","anchor":"center"}
+}

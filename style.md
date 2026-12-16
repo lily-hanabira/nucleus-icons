@@ -129,6 +129,64 @@ follow the pixel and palette rules above with these differences:
 - Judge a tile repeated across a desktop, not alone. A lone bright or empty spot
   turns into a grid of them.
 
+## Scenes
+
+Scenes live in `src/scenes/<name>/` as indexed PNG layer sheets with a
+`scene.json`. They are PNG rather than SVG because a dithered 512 x 512 layer
+has no useful vector form.
+
+- The middle 427 x 240 is on screen at every common size. The subject, the
+  horizon and the paths of the sun and moon stay inside it. The rest is bleed.
+- One drawing serves every phase. Only the colour ramps change between dawn,
+  day, dusk and night, so nothing moves while the light fades.
+- Motion is slight: a drift of a pixel a second, a glint, a flag.
+
+## Textures
+
+Textures live in `src/textures/<group>/<name>.png` at 64 x 64, named in lowercase
+snake case with `_2` and so on for a second take on the same material.
+
+- They repeat on both axes, apart from those with a `fit` in `surfaces.json`. A
+  `strip` repeats sideways and a `face` is one whole side of a thing.
+- Every pixel is opaque, and those that can be seen through have an `_alpha` map.
+- No outlines in `ink` unless the material has real gaps, such as mortar.
+- Keep features small and even. One bold mark becomes a grid when repeated.
+
+Each texture has a `_height`, `_roughness` and `_emissive` map of the same size,
+and an entry in `src/textures/surfaces.json`.
+
+- Height follows the shape of the material, not its brightness. Use the full
+  range from black to white, and set how deep that is with `depth`.
+- Height and roughness are smooth greys without dithering.
+- Emissive is black or a palette colour, and only for things that give off light.
+- Alpha has 16 steps. Frames, leading and grime are more solid than the glass.
+
+- A part made of metal and something else has a `_metalness` map. Iron, steel and
+  gold stay rough enough to catch a lamp.
+
+## Props and places
+
+Props live in `src/props.json` and places in `src/places.json`, written by
+`tools/props.mjs` and `tools/places.mjs`.
+
+- Real sizes in metres. A chair seat is at 0.45 and a door is 2.1 tall.
+- Let the texture carry the detail. A dozen shapes is enough for most things.
+- A prop stands on the ground at its origin and faces +z.
+- Grain follows the length of a timber, and folds hang down.
+- Places light themselves with lamps where one can see a lamp.
+
+## Sprites
+
+Sprites live in `src/sprites/<group>/<name>.png`, 64 x 64 a frame, with an entry in
+the `sprites.json` of their group.
+
+- Palette colours with alpha in 16 steps. Softness comes from alpha, never from
+  colours outside the palette.
+- Anything that gives light is drawn to be added, so dark pixels do nothing.
+- Nothing touches the side of its frame unless it repeats or is a hard cutout.
+- Loops close without a jump, and one shots have no empty frames.
+- Solid things are lit from the top left, like the textures and icons.
+
 ## Domains
 
 Icons are grouped by domain. A domain is a folder under `src/icons`. Current

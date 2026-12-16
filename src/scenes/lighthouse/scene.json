@@ -1,0 +1,20 @@
+{
+  "phases": ["dawn","day","dusk","night"],
+  "clock": [[4.5,"night"],[6.25,"dawn"],[7,"dawn"],[9,"day"],[16.5,"day"],[18.5,"dusk"],[19.25,"dusk"],[21,"night"]],
+  "layers": [
+    {"name":"sky","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"stars","x":0,"y":0,"w":512,"h":268,"frames":4,"fps":0.8,"phased":false,"opacity":[[4.5,1],[6,0],[18.75,0],[20.5,1]]},
+    {"name":"moon","x":0,"y":0,"w":54,"h":54,"frames":1,"fps":0,"phased":false,"arc":{"rise":18.5,"set":5.75,"from":[443,253],"to":[-7,253],"top":133},"opacity":[[4.75,1],[5.5,0],[19.5,0],[20.75,1]]},
+    {"name":"sun","x":0,"y":0,"w":70,"h":70,"frames":1,"fps":0,"phased":false,"arc":{"rise":5.75,"set":19.75,"from":[405,241],"to":[57,247],"top":127}},
+    {"name":"clouds_far","x":0,"y":0,"w":512,"h":260,"frames":1,"fps":0,"phased":true,"drift":[-0.3,0]},
+    {"name":"clouds_near","x":0,"y":0,"w":512,"h":260,"frames":1,"fps":0,"phased":true,"drift":[-0.8,0]},
+    {"name":"sea","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"shimmer","x":0,"y":268,"w":512,"h":152,"frames":4,"fps":1.25,"phased":true},
+    {"name":"glitter","x":0,"y":268,"w":90,"h":100,"frames":4,"fps":2,"phased":true,"arc":{"rise":5.75,"set":19.75,"from":[395,268],"to":[47,268],"top":268}},
+    {"name":"boat","x":0,"y":0,"w":34,"h":34,"frames":1,"fps":0,"phased":true,"arc":{"rise":6,"set":20.5,"from":[60,258],"to":[222,258],"top":258}},
+    {"name":"headland","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"surf","x":0,"y":310,"w":512,"h":120,"frames":6,"fps":1.5,"phased":true},
+    {"name":"windows","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":false,"opacity":[[5,1],[6.25,0],[18,0],[19.5,1]]},
+    {"name":"beam","x":0,"y":70,"w":512,"h":150,"frames":12,"fps":2,"phased":false,"opacity":[[5,1],[6.25,0],[18.5,0],[20,1]]}
+  ]
+}

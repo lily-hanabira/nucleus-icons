@@ -1,0 +1,301 @@
+{
+  "times": {
+    "dawn": {"hour":6.5,"altitude":8,"bearing":-20,"ambient":0.6,"sun":0.5},
+    "day": {"hour":12,"altitude":17,"bearing":-24,"ambient":0.45,"sun":0.65},
+    "dusk": {"hour":19,"altitude":6,"bearing":14,"ambient":0.55,"sun":0.55},
+    "night": {"hour":0,"altitude":16,"bearing":18,"ambient":0.55,"sun":0.25}
+  },
+  "weather": {
+    "clear": {"tiles":[],"reach":1,"dim":1},
+    "cloudy": {"tiles":[],"layer":"cloud_layer","reach":0.9,"dim":0.92},
+    "mist": {"tiles":["fog"],"layer":"cloud_layer","reach":0.4,"dim":0.95},
+    "rain": {"tiles":["rain"],"layer":"cloud_layer_storm","reach":0.6,"dim":0.75},
+    "storm": {"tiles":["rain_heavy"],"layer":"cloud_layer_storm","reach":0.45,"dim":0.6,"lightning":true},
+    "monsoon": {"tiles":["rain_warm","rain_heavy"],"layer":"cloud_layer_storm","reach":0.4,"dim":0.75},
+    "snow": {"tiles":["snow_fall"],"layer":"cloud_layer","reach":0.6,"dim":0.95},
+    "blizzard": {"tiles":["snow_blizzard","fog"],"layer":"cloud_layer","reach":0.25,"dim":0.9},
+    "sandstorm": {"tiles":["sand_blown"],"reach":0.25,"dim":0.85,"fog":"#d9ab5a"},
+    "ashfall": {"tiles":["ash_fall"],"layer":"cloud_layer_storm","reach":0.55,"dim":0.8}
+  },
+  "regions": {
+    "meadow": {
+      "ground": "grass",
+      "path": "dirt_path",
+      "wall": "stone_bricks_mossy",
+      "horizon": "horizon_hills",
+      "trees": ["tree_oak","tree_birch"],
+      "plants": ["grass_tuft","flowers_meadow","bush"],
+      "weather": ["clear","cloudy","rain"],
+      "sun": "sun",
+      "clouds": "cloud_cumulus",
+      "air": "firefly",
+      "reach": [18,60],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#2f86e0","horizon":"#d6eefc","fog":"#d6eefc","sun":"#ffffff","ambient":"#d6eefc"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#e08a1c","fog":"#ef5a4a","sun":"#e08a1c","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#2f86e0"}
+      }
+    },
+    "alpine": {
+      "ground": "grass_short",
+      "path": "gravel",
+      "wall": "natural_stone",
+      "cliff": "cliff_edge_granite",
+      "horizon": "horizon_alps",
+      "trees": ["tree_pine"],
+      "plants": ["rock","heather","grass_tuft"],
+      "weather": ["clear","cloudy","snow"],
+      "sun": "sun",
+      "clouds": "cloud_cumulus",
+      "air": null,
+      "reach": [30,90],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#1f5fb8","horizon":"#9ad3fa","fog":"#d6eefc","sun":"#ffffff","ambient":"#9ad3fa"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#e08a1c","fog":"#ef5a4a","sun":"#e08a1c","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#2f86e0"}
+      }
+    },
+    "desert": {
+      "ground": "sand_desert",
+      "path": "sand_beach",
+      "wall": "stone_blocks_sand",
+      "horizon": "horizon_dunes",
+      "trees": ["tree_palm"],
+      "plants": ["bush_dry","rock_red","agave"],
+      "weather": ["clear","sandstorm"],
+      "sun": "sun_pale",
+      "clouds": "cloud_wisp",
+      "air": null,
+      "reach": [25,80],
+      "sky": {
+        "dawn": {"zenith":"#a98ae6","horizon":"#f0d6a0","fog":"#f0d6a0","sun":"#fbe08a","ambient":"#f6c6da"},
+        "day": {"zenith":"#2f86e0","horizon":"#faecc8","fog":"#faecc8","sun":"#faecc8","ambient":"#faecc8"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#ef5a4a","fog":"#e08a1c","sun":"#e08a1c","ambient":"#c95a8c"},
+        "night": {"zenith":"#1e2430","horizon":"#4a2a8a","fog":"#4a2a8a","sun":"#9ad3fa","ambient":"#7a4cc9"}
+      }
+    },
+    "canyon": {
+      "ground": "sand_red",
+      "path": "dirt_2",
+      "wall": "cliff_edge_sandstone",
+      "cliff": "cliff_edge_red",
+      "horizon": "horizon_mesas",
+      "trees": ["cactus","tree_dead"],
+      "plants": ["agave","rock_red","grass_tuft_dry"],
+      "weather": ["clear","sandstorm","storm"],
+      "sun": "sun",
+      "clouds": "cloud_wisp",
+      "air": null,
+      "reach": [25,80],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#1f5fb8","horizon":"#f0d6a0","fog":"#f0d6a0","sun":"#faecc8","ambient":"#faecc8"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#ef5a4a","fog":"#ef5a4a","sun":"#e08a1c","ambient":"#c95a8c"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#2f86e0"}
+      }
+    },
+    "savanna": {
+      "ground": "grass_savanna",
+      "path": "dirt_path",
+      "wall": "clay",
+      "horizon": "horizon_hills",
+      "trees": ["tree_acacia"],
+      "plants": ["grass_tuft_dry","bush_dry","rock_red"],
+      "weather": ["clear","cloudy","storm"],
+      "sun": "sun_dust",
+      "clouds": "cloud_small",
+      "air": "birds",
+      "reach": [18,60],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#5cb0f2","horizon":"#faecc8","fog":"#faecc8","sun":"#faecc8","ambient":"#faecc8"},
+        "dusk": {"zenith":"#8a1c1c","horizon":"#f5b83c","fog":"#e08a1c","sun":"#e08a1c","ambient":"#ef5a4a"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#2f86e0"}
+      }
+    },
+    "jungle": {
+      "ground": "moss",
+      "path": "mud",
+      "wall": "cobblestone_mossy",
+      "cliff": "cliff_edge_mossy",
+      "water": "water_swamp",
+      "horizon": "horizon_jungle",
+      "trees": ["tree_jungle","tree_palm","bamboo"],
+      "plants": ["fern","bush","rock_mossy"],
+      "weather": ["mist","monsoon","clear"],
+      "sun": "sun",
+      "clouds": "cloud_cumulus",
+      "air": "firefly",
+      "reach": [8,34],
+      "sky": {
+        "dawn": {"zenith":"#3fc9c3","horizon":"#a6ece7","fog":"#a6ece7","sun":"#fbe08a","ambient":"#a6ece7"},
+        "day": {"zenith":"#3fc9c3","horizon":"#a6ece7","fog":"#a6ece7","sun":"#faecc8","ambient":"#a6ece7"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#f5b83c","fog":"#179e9a","sun":"#f5b83c","ambient":"#3fc9c3"},
+        "night": {"zenith":"#1e2430","horizon":"#0f6a6a","fog":"#0f6a6a","sun":"#a6ece7","ambient":"#179e9a"}
+      }
+    },
+    "boreal": {
+      "ground": "snow",
+      "path": "snow_trodden",
+      "wall": "wood_log_end",
+      "horizon": "horizon_forest",
+      "trees": ["tree_pine_snow","tree_dead"],
+      "plants": ["rock_snowy","grass_tuft_frost"],
+      "aurora": true,
+      "weather": ["snow","blizzard","clear"],
+      "sun": "sun_pale",
+      "clouds": "cloud_cumulus",
+      "air": null,
+      "reach": [14,50],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#d9c9f5","sun":"#f6c6da","ambient":"#d9c9f5"},
+        "day": {"zenith":"#5cb0f2","horizon":"#f4f6f8","fog":"#f4f6f8","sun":"#ffffff","ambient":"#d6eefc"},
+        "dusk": {"zenith":"#163e7a","horizon":"#a98ae6","fog":"#a98ae6","sun":"#e98bb4","ambient":"#5cb0f2"},
+        "night": {"zenith":"#1e2430","horizon":"#0f6a6a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#5cb0f2"}
+      }
+    },
+    "glacier": {
+      "ground": "snow_drift",
+      "path": "ice",
+      "wall": "ice_cracked",
+      "cliff": "cliff_edge_ice",
+      "water": "water_deep",
+      "horizon": "horizon_ice",
+      "trees": [],
+      "plants": ["rock_snowy"],
+      "aurora": true,
+      "weather": ["clear","blizzard","mist"],
+      "sun": "sun_pale",
+      "clouds": "cloud_wisp",
+      "air": null,
+      "reach": [25,80],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#2f86e0","horizon":"#d6eefc","fog":"#d6eefc","sun":"#ffffff","ambient":"#9ad3fa"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#e08a1c","fog":"#ef5a4a","sun":"#e08a1c","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#a6ece7","ambient":"#5cb0f2"}
+      }
+    },
+    "marsh": {
+      "ground": "peat",
+      "path": "wood_planks_grey",
+      "wall": "wood_planks_dark",
+      "water": "water_swamp",
+      "horizon": "horizon_forest",
+      "trees": ["tree_dead","bush"],
+      "plants": ["reeds","grass_tuft","mushroom"],
+      "weather": ["mist","rain","cloudy"],
+      "sun": "sun_pale",
+      "clouds": "cloud_wisp",
+      "air": "firefly",
+      "reach": [5,26],
+      "sky": {
+        "dawn": {"zenith":"#b8bec9","horizon":"#faecc8","fog":"#dde1e8","sun":"#faecc8","ambient":"#dde1e8"},
+        "day": {"zenith":"#b8bec9","horizon":"#dde1e8","fog":"#dde1e8","sun":"#f4f6f8","ambient":"#dde1e8"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#d9ab5a","fog":"#5c6478","sun":"#d9ab5a","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#0f6a6a","fog":"#0f6a6a","sun":"#a9ea9a","ambient":"#179e9a"}
+      }
+    },
+    "coast": {
+      "ground": "sand_beach",
+      "path": "shells_beach",
+      "wall": "plaster",
+      "water": "water_shallow",
+      "horizon": "horizon_islands",
+      "trees": ["tree_palm","tree_cypress"],
+      "plants": ["grass_tuft_dry","agave","rock"],
+      "weather": ["clear","cloudy","storm"],
+      "sun": "sun",
+      "clouds": "cloud_cumulus",
+      "air": "birds",
+      "reach": [30,90],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#2f86e0","horizon":"#a6ece7","fog":"#d6eefc","sun":"#ffffff","ambient":"#d6eefc"},
+        "dusk": {"zenith":"#7a4cc9","horizon":"#e98bb4","fog":"#f5b83c","sun":"#f5b83c","ambient":"#e98bb4"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#2f86e0"}
+      }
+    },
+    "volcanic": {
+      "ground": "basalt",
+      "path": "sand_black",
+      "wall": "obsidian",
+      "cliff": "lava_crust",
+      "water": "lava",
+      "horizon": "horizon_volcano",
+      "trees": ["tree_dead"],
+      "plants": ["rock","bush_dry"],
+      "weather": ["ashfall","clear","storm"],
+      "sun": "sun_low",
+      "clouds": "cloud_storm",
+      "air": "embers",
+      "reach": [10,45],
+      "sky": {
+        "dawn": {"zenith":"#3a4150","horizon":"#ef5a4a","fog":"#5c6478","sun":"#f5b83c","ambient":"#c95a8c"},
+        "day": {"zenith":"#5c6478","horizon":"#d9ab5a","fog":"#8a92a4","sun":"#fbe08a","ambient":"#dde1e8"},
+        "dusk": {"zenith":"#1e2430","horizon":"#cf2b2b","fog":"#8a1c1c","sun":"#e08a1c","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#8a1c1c","fog":"#8a1c1c","sun":"#ef5a4a","ambient":"#7a4cc9"}
+      }
+    },
+    "autumn": {
+      "ground": "leaves_autumn",
+      "path": "dirt_path",
+      "wall": "brick_old",
+      "horizon": "horizon_hills",
+      "trees": ["tree_autumn","tree_birch","tree_pine"],
+      "plants": ["mushroom","grass_tuft_dry","rock_mossy"],
+      "weather": ["clear","mist","rain"],
+      "sun": "sun",
+      "clouds": "cloud_cumulus",
+      "air": "leaf_autumn",
+      "reach": [12,48],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#5cb0f2","horizon":"#faecc8","fog":"#faecc8","sun":"#fbe08a","ambient":"#d6eefc"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#e08a1c","fog":"#ef5a4a","sun":"#e08a1c","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#2f86e0"}
+      }
+    },
+    "blossom": {
+      "ground": "grass_2",
+      "path": "paving_stone",
+      "wall": "brick_white",
+      "water": "water",
+      "horizon": "horizon_alps",
+      "trees": ["tree_blossom","bamboo"],
+      "plants": ["flowers_meadow","grass_tuft","rock_mossy"],
+      "weather": ["clear","mist","rain"],
+      "sun": "sun",
+      "clouds": "cloud_small",
+      "air": "petal",
+      "reach": [18,60],
+      "sky": {
+        "dawn": {"zenith":"#a98ae6","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#f6c6da"},
+        "day": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#ffffff","ambient":"#d6eefc"},
+        "dusk": {"zenith":"#7a4cc9","horizon":"#e98bb4","fog":"#c95a8c","sun":"#f5b83c","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#163e7a","fog":"#163e7a","sun":"#9ad3fa","ambient":"#2f86e0"}
+      }
+    },
+    "city": {
+      "ground": "asphalt",
+      "path": "paving_stone",
+      "wall": "brick_red",
+      "horizon": "horizon_city",
+      "trees": ["tree_birch"],
+      "plants": ["bush"],
+      "weather": ["rain","cloudy","mist","clear"],
+      "sun": "sun",
+      "clouds": "cloud_storm",
+      "air": null,
+      "reach": [12,45],
+      "sky": {
+        "dawn": {"zenith":"#5cb0f2","horizon":"#f6c6da","fog":"#f6c6da","sun":"#fbe08a","ambient":"#d9c9f5"},
+        "day": {"zenith":"#8a92a4","horizon":"#dde1e8","fog":"#dde1e8","sun":"#ffffff","ambient":"#dde1e8"},
+        "dusk": {"zenith":"#4a2a8a","horizon":"#a85c10","fog":"#7a4cc9","sun":"#e08a1c","ambient":"#a98ae6"},
+        "night": {"zenith":"#1e2430","horizon":"#4a2a8a","fog":"#163e7a","sun":"#f5b83c","ambient":"#2f86e0"}
+      }
+    }
+  }
+}
