@@ -6,8 +6,8 @@
   "private": true,
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
-    "build": "node scripts/build.js && node scripts/motion.js",
-    "check": "node scripts/build.js --check && node scripts/motion.js --check",
+    "build": "node scripts/build.js && node scripts/motion.js && node scripts/wallpapers.js",
+    "check": "node scripts/build.js --check && node scripts/motion.js --check && node scripts/wallpapers.js --check",
     "draw": "node tools/draw.mjs",
     "preview": "node tools/preview.mjs",
     "contents": "node scripts/contents.js",

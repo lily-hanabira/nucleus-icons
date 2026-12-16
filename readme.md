@@ -20,6 +20,8 @@ Running the build compiles every icon into a release in `dist/`:
 | `nucleus-icons.json` | Manifest including palette, page sizes and the cell positions |
 | `nucleus-motion-<name>.png` | Vertical frame strips for the animated boot logo and loading bars, on the same palette |
 | `nucleus-motion.json` | Frame size, count, rate and layout of each strip |
+| `nucleus-wallpaper-<name>.png` | Seamless desktop tiles at 64 x 64 or 128 x 128, on the same palette |
+| `nucleus-wallpapers.json` | File name and size of each wallpaper tile |
 | `LICENSE` | The licence for the artwork and tooling |
 
 Both PNG pages use an 8 bit palette with index 0 transparent and every other
@@ -103,6 +105,32 @@ through the standard component catalog in Storybook.
 | Convenience and input | `components/tool-star`, `components/tool-anchor`, `components/tool-touch`, `components/tool-pen` |
 | Legacy compatibility | `components/legacy-emulator`, `components/legacy-chip`, `components/legacy-bridge` |
 
+## Wallpapers
+
+![Every wallpaper tile repeated at 2x](docs/wallpapers.png)
+
+Twelve small tiles that repeat in both directions without a seam, made to sit
+behind the icons on a Win9x style desktop. Draw them at native size or a whole
+multiple of it.
+
+| Tile | Size | Subject |
+| ---- | ---- | ------- |
+| bastion | 128 | Slate masonry with the Bastion tower carved into one block |
+| blossom | 128 | Cherry blossom and loose petals, to go with the Bloom apps |
+| bubbles | 128 | Soap bubbles in teal water |
+| circuit | 128 | Traces and vias on a dark board |
+| meadow | 128 | A bed of green leaves |
+| night | 128 | Stars over a faint nebula |
+| orbits | 128 | The atom embossed into brand blue |
+| pool | 128 | Sunlight on the floor of a swimming pool |
+| rivets | 64 | Brushed steel plates |
+| sky | 128 | Fair weather clouds |
+| waves | 64 | Seigaiha wave scales |
+| weave | 64 | Plaited straw |
+
+They are drawn by `tools/wallpapers.mjs`. Redraw them with
+`npm run draw -- wallpapers`.
+
 ## Why it exists
 
 Bastion Nucleus needs a consistent visual language across its shell, agent
@@ -117,9 +145,11 @@ src/
   palette.json          the colour palette, the single source of truth
   icons/<domain>/       SVG sources, one <name>.16.svg and <name>.32.svg per icon
   motion/<name>/        animation frames as numbered SVGs with a meta.json
+  wallpapers/           seamless desktop tiles, one <name>.svg per tile
 scripts/
   build.js              compiles the atlas pages from the sources
   motion.js             compiles the animation strips from src/motion
+  wallpapers.js         compiles the desktop tiles from src/wallpapers
   lib/palette.js        palette lookup and quantisation, shared with Storybook
   lib/png.js            indexed PNG encoder
   contents.js           refreshes the domain table in this readme
