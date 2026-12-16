@@ -128,7 +128,40 @@ const SIT = at({ seat: 1, hips: [0, 0, 0], feet: [[-0.11, 0, 0.45], [0.11, 0, 0.
 const FLOOR = at({ hips: [0, -0.81, 0], feet: [[0.1, 0.0, 0.3], [-0.12, 0.0, 0.42]], tilt: [30, 30], knees: 1.1, lean: 6, hands: [[-0.2, -0.36, 0.28], [0.2, -0.36, 0.28]], rolls: [-60, -60] })
 const KNEEL = at({ hips: [0, -0.4, 0], feet: [[-0.1, -0.12, -0.38], [0.12, 0, 0.3]], tilt: [78, 0], hands: [[-0.24, -0.46, 0.12], [0.13, -0.32, 0.33]], rolls: [0, -50] })
 const RIDE = at({ loose: 1, feet: [[-0.3, 0.3, 0.16], [0.3, 0.3, 0.16]], tilt: [-8, -8], toes: [18, 18], knees: 0.45, hands: [[-0.07, -0.33, 0.36], [0.07, -0.33, 0.36]], grip: [0.95, 0.95] })
-const DRIVE = at({ loose: 1, feet: [[-0.13, 0.55, 0.66], [0.13, 0.55, 0.62]], tilt: [-35, -35], lean: -8, hands: [[-0.16, -0.14, 0.44], [0.16, -0.14, 0.44]], grip: [0.9, 0.9], rolls: [-30, -30] })
+// Behind a wheel, with the feet on a floor. The hips are what a seat holds
+const DRIVE = at({ hips: [0, -0.55, 0], feet: [[-0.13, 0, 0.62], [0.13, 0, 0.6]], tilt: [-30, -30], lean: -8, hands: [[-0.16, -0.14, 0.44], [0.16, -0.14, 0.44]], grip: [0.9, 0.9], rolls: [-30, -30] })
+// The hands go round with the wheel, and slip back before the arms would cross. turn is in degrees, and to the left above 0
+export const gripping = turn => {
+  const a = clamp(turn, -62, 62) / deg
+  return [[-1, -0.1], [1, -0.1]].map(([x, y]) => {
+    const up = y * Math.cos(a) - x * Math.sin(a) + 0.1
+    return [0.16 * (x * Math.cos(a) + y * Math.sin(a)), -0.14 + 0.144 * up, 0.44 + 0.067 * up]
+  })
+}
+const PASSENGER = { ...DRIVE, hands: [[-0.14, -0.36, 0.28], [0.14, -0.36, 0.28]], grip: [0.15, 0.15], rolls: [-55, -55], feet: [[-0.11, 0, 0.56], [0.11, 0, 0.56]], tilt: [-12, -12] }
+// From beside a car to its seat. side is where the door is, -1 for the right, out how far from the seat one stands, drop how far
+// the ground is below the floor, and wheel whether there is one to hold. High cabs have a step half way
+const boarding = (p, rig, { side = -1, out = 0.95, drop = 0.28, wheel = true } = {}) => {
+  const m = measure(rig), wide = m.hipWide / 0.085 / m.leg, far = out / m.leg, low = -drop / m.leg, end = wheel ? DRIVE : PASSENGER, high = drop > 0.7
+  const foot = (x, y, z) => [x / wide, y, z], stood = (x, y, z, yaw, more = {}) => {
+    const [c, n] = [Math.cos(yaw / deg), Math.sin(yaw / deg)]
+    return at({ hips: [x, y, z], pelvis: [0, yaw, 0], feet: [foot(x - 0.1 * c, y, z + 0.1 * n), foot(x + 0.1 * c, y, z - 0.1 * n)], toes: [9 - yaw, 9 + yaw], ...more })
+  }
+  const step = high ? [[0.44, at({ hips: [-far * 0.86, low * 0.5, 0.02], pelvis: [0, 35, 0], lean: 12, feet: [foot(-far * 0.98, low * 0.5, 0.06), foot(-far * 0.72, low * 0.5, 0.08)], toes: [-20, 40], hands: [[-0.1, 0.2, 0.42], [0.2, 0.22, 0.4]], grip: [0.9, 0.9] })]] : []
+  const path = keys([
+    [0, stood(-far - 0.12, low, -0.06, 70)],
+    [0.15, stood(-far - 0.08, low, -0.06, 62, { hands: [[-0.2, -0.24, 0.46], [0.232, -0.5, 0.04]], grip: [0.8, 0.3], lean: 8 })],
+    [0.32, stood(-far - 0.2, low, -0.16, 40, { hands: [[-0.3, -0.24, 0.34], [0.24, -0.48, 0.06]], grip: [0.8, 0.3] })],
+    ...step,
+    [0.54, at({ hips: [-far * 0.62, mix(low, 0, high ? 0.75 : 0.4) - 0.2, 0], pelvis: [0, 12, 0], lean: 34, head: [8, 0, 0], feet: [foot(-far * 0.95, high ? low * 0.5 : low, 0.02), foot(0.06, 0.02, 0.44)], toes: [8, 14], hands: [[-0.26, -0.3, 0.3], [0.2, -0.16, 0.42]], grip: [0.4, 0.7] })],
+    [0.7, at({ hips: [-0.06, -0.5, -0.02], pelvis: [0, -26, 0], lean: 20, head: [4, 10, 0], feet: [foot(-far * 0.78, high ? low * 0.5 : low * 0.8, 0.4), foot(0.12, 0, 0.56)], toes: [34, 6], tilt: [0, -14], hands: [[-0.24, -0.34, 0.26], [0.18, -0.16, 0.42]], grip: [0.3, 0.8] })],
+    [0.85, at({ hips: [0, -0.55, 0], pelvis: [0, -10, 0], lean: 2, feet: [foot(-0.26, 0.1, 0.5), foot(0.13, 0, 0.6)], toes: [14, 9], tilt: [-10, -24], hands: [[-0.5, -0.2, 0.3], [0.16, -0.14, 0.44]], grip: [0.8, 0.8], rolls: [-30, -30] })],
+    [1, end],
+  ])(p)
+  if (side < 0) return path
+  const over = ([a, b]) => [b, a], mirror = ([a, b]) => [b, a].map(([x, y, z]) => [-x, y, z])
+  return { ...path, hips: [-path.hips[0], path.hips[1], path.hips[2]], pelvis: [path.pelvis[0], -path.pelvis[1], -path.pelvis[2]], twist: -path.twist, roll: -path.roll, head: [path.head[0], -path.head[1], -path.head[2]], hands: mirror(path.hands), feet: mirror(path.feet), toes: over(path.toes), tilt: over(path.tilt), grip: over(path.grip), rolls: over(path.rolls) }
+}
 const LIE = at({ hips: [0, -0.8, 0], pelvis: [-90, 0, 0], loose: 1, feet: [[-0.1, 0.01, 0.02], [0.1, 0.01, 0.02]], tilt: [35, 35], toes: [22, 22], hands: [[-0.29, -0.5, 0.02], [0.29, -0.5, 0.02]], rolls: [-50, -50] })
 const PRONE = at({ hips: [0, -0.79, 0], pelvis: [88, 0, 0], loose: 1, feet: [[-0.11, 0.01, 0], [0.11, 0.01, 0]], tilt: [70, 70], hands: [[-0.2, 0.2, 0.1], [0.2, 0.2, 0.1]], elbows: [1, 1], head: [-20, 30, 0] })
 const stroke = (p, i) => {
@@ -159,6 +192,10 @@ export const MOVES = {
   ride: { seconds: 1.1, at: p => ({ ...RIDE, lean: 2 + wave(p * 2) * 2.5, hips: [0, wave(p * 2, 0.1) * 0.008, 0], hands: RIDE.hands.map(([x, y, z]) => [x, y, z + wave(p * 2) * 0.014]) }) },
   ride_run: { seconds: 0.5, at: p => ({ ...RIDE, lean: 30 + wave(p) * 5, hips: [0, 0.07 + wave(p, 0.1) * 0.03, 0.02], feet: RIDE.feet.map(([x, y, z]) => [x, y - 0.05, z - 0.1]), hands: RIDE.hands.map(([x, y, z]) => [x, y + 0.02, z + 0.06 + wave(p) * 0.03]), flow: 45 }) },
   drive: { seconds: 5, at: p => ({ ...breathe(DRIVE, p), hands: DRIVE.hands.map(([x, y, z], i) => [x, y + (i ? 1 : -1) * wave(p * 2) * 0.04, z]) }) },
+  passenger: { seconds: 6, at: p => breathe(PASSENGER, p) },
+  // In and out of a car. See boarding for what else they may be told
+  get_in: { seconds: 2.8, once: true, at: boarding },
+  get_out: { seconds: 2.8, once: true, at: (p, rig, how) => boarding(1 - p, rig, how) },
   swim: { seconds: 1.5, speed: 1, at: p => at({ loose: 1, hips: [0, -0.25, 0], pelvis: [80, 0, wave(p) * 12], lean: -6, twist: 0, head: [-48, wave(p) * -16, 0], hands: [0, 1].map(i => stroke(p, i)), elbows: [0.8, 0.8], grip: [0.05, 0.05], feet: [0, 1].map(i => [i ? 0.08 : -0.08, 0.04, wave(p * 3, i * 0.5) * 0.15]), tilt: [62, 62], flow: 10 }) },
   swim_under: { seconds: 1.6, speed: 0.9, at: p => {
     const s = Math.max(0, wave(p)), t = ease(Math.min(1, s * 1.4))
@@ -250,6 +287,10 @@ export const ACTIONS = {
   cast_summon: { seconds: 2.4, at: p => both([0.34 + wave(p) * 0.03, 0.27 + wave(p) * 0.06, 0.2], { grip: [0.12, 0.12], rolls: [-60, -60], elbows: [0.3, 0.3], more: { lean: -8 + wave(p) * 2, head: [-18, 0, 0], flow: 14 + wave(p * 2) * 8 } }) },
   cast_circle: { seconds: 1.4, at: p => R([-0.06 + wave(p) * 0.17, 0.08 + wave(p, 0.25) * 0.17, 0.44], { grip: right(0.4), more: { twist: wave(p) * 6 } }) },
   cast_heal: { seconds: 2.6, at: keys([[0, both([0.03, -0.18, 0.2], { grip: [0.2, 0.2], rolls: [-40, -40], more: { lean: 5, head: [16, 0, 0] } })], [0.5, both([0.24, -0.02, 0.42], { grip: [0.08, 0.08], rolls: [-100, -100], more: { lean: -3, head: [-4, 0, 0] } })], [0.7, both([0.25, 0, 0.42], { grip: [0.08, 0.08], rolls: [-100, -100], more: { lean: -4, head: [-5, 0, 0] } })], [1, both([0.03, -0.18, 0.2], { grip: [0.2, 0.2], rolls: [-40, -40], more: { lean: 5, head: [16, 0, 0] } })]]) },
+  steer_left: { seconds: 1.6, once: true, at: p => ({ hands: gripping(Math.sin(p * Math.PI) * 84), grip: [0.9, 0.9], rolls: [-30, -30], more: { roll: Math.sin(p * Math.PI) * -6, head: [0, Math.sin(p * Math.PI) * 22, 0] } }) },
+  steer_right: { seconds: 1.6, once: true, at: p => ({ hands: gripping(Math.sin(p * Math.PI) * -84), grip: [0.9, 0.9], rolls: [-30, -30], more: { roll: Math.sin(p * Math.PI) * 6, head: [0, Math.sin(p * Math.PI) * -22, 0] } }) },
+  // A flat hand on the middle of the wheel, twice
+  honk: { seconds: 0.9, once: true, hit: 0.2, at: p => R([-0.03, -0.14, 0.4 + Math.max(0, wave(p * 2, -0.02)) * 0.055], { grip: right(0.1), palms: right(-55), rolls: right(40), mood: 'angry', more: { lean: 5, head: [-4, 0, 0] } }) },
   // With both feet on the brake
   steer: { seconds: 3, at: p => ({ hands: [[-0.16 + Math.abs(wave(p)) * 0.02, -0.14 - wave(p) * 0.1, 0.44], [0.16 - Math.abs(wave(p)) * 0.02, -0.14 + wave(p) * 0.1, 0.44]], grip: [0.9, 0.9], more: { roll: wave(p) * 4 } }) },
   reins: { seconds: 1, at: p => both([0.07, -0.31 + wave(p) * 0.02, 0.36], { grip: [0.95, 0.95] }) },

@@ -203,19 +203,26 @@ repeats a texture, and the page where you copy cells yourself.
 
 | Group | Textures |
 | ----- | -------- |
+| adverts | billboard_buzz_original, billboard_buzz_white, billboard_feros, billboard_melfood, billboard_vorps, sign_frozen, sticker_buzz_original, sticker_buzz_white, sticker_feros, sticker_melfood, sticker_vorps |
 | alien | alien_bone, alien_chitin, alien_conduit, alien_console, alien_coral, alien_crystal_rock, alien_door, alien_eggs, alien_eye, alien_flesh, alien_fungus, alien_glyphs, alien_hive, alien_hull, alien_hull_lit, alien_iridescent, alien_membrane, alien_moss, alien_obelisk, alien_ribs, alien_sand_glass, alien_scales, alien_seal, alien_tapestry, alien_tiles, alien_veins, trim_alien |
 | armour | armour_breastplate, armour_lamellar, armour_scale, armour_scale_bronze, armour_visor, brigandine, chainmail, gambeson, hilt_wrap, plate_black, plate_gilt, plate_rusted, plate_steel, shield_chevron, shield_cross, shield_quartered, shield_round, sword_blade |
 | assyria | bronze_gate_band, cuneiform, cuneiform_clay, glazed_brick_blue, glazed_brick_gold, glazed_rosettes, mudbrick, paving_processional, relief_curls, relief_feathers, relief_procession, relief_rosette, relief_sacred_tree, relief_winged_disc, ruin_wall, trim_rosette |
 | bathroom | basin, drain, mirror, radiator, sink_steel |
 | bone | antler, bone, bone_aged, bone_cracked, bone_marrow, bone_spongy, bone_wall, fossil, horn, ivory, teeth, teeth_sharp |
 | building | asphalt, asphalt_cracked, brick_brown, brick_old, brick_red, brick_white, concrete, paving_stone, plaster, roof_shingles, roof_slate, roof_tiles_red, stone_blocks_sand, stone_bricks, stone_bricks_mossy, stucco, tile_bathroom, tile_floor, tile_terracotta |
+| can | can_apple_juice, can_cherry, can_cola, can_energy, can_ginger_beer, can_grape, can_iced_tea, can_lemon_lime, can_lid, can_orange, can_water |
+| cereal | cereal_bran_flakes, cereal_chocolate_puffs, cereal_frosted_flakes, cereal_granola, cereal_malted_wheats, cereal_muesli, cereal_rainbow_mix, cereal_strawberry_rice_flakes, cereal_sugary_puffs, cereal_wheat_biscuits |
+| chilled | cut_sirloin, dessert_custard, dessert_trifle, food_bacon_smoked, food_bacon_unsmoked, food_mince, pancake, pancake_edge, pot_custard, pot_lid_custard, pot_lid_trifle, pot_trifle, sausage_raw, sign_chilled, yoghurt_cherry, yoghurt_greek_honey, yoghurt_lid_cherry, yoghurt_lid_greek_honey, yoghurt_lid_mango, yoghurt_lid_peach, yoghurt_lid_strawberry, yoghurt_lid_vanilla, yoghurt_mango, yoghurt_peach, yoghurt_sleeve_greek_honey, yoghurt_sleeve_mixed, yoghurt_sleeve_vanilla, yoghurt_strawberry, yoghurt_tub_lid_plain, yoghurt_tub_lid_vanilla, yoghurt_tub_plain, yoghurt_tub_vanilla, yoghurt_vanilla |
 | cliff | cliff_edge_granite, cliff_edge_ice, cliff_edge_limestone, cliff_edge_mossy, cliff_edge_red, cliff_edge_sandstone, cliff_edge_sheer |
 | cosmos | cluster_globular, cluster_open, galaxies_merging, galaxy_barred, galaxy_edge, galaxy_elliptical, galaxy_flocculent, galaxy_irregular, galaxy_pinwheel, galaxy_ring, galaxy_spiral, nebula_butterfly, nebula_dark, nebula_emission, nebula_pillars, nebula_planetary, nebula_reflection, nebula_remnant, stars_cluster, stars_dense, stars_sparse |
+| crisps | crisps_cheese_onion, crisps_nacho_cheese, crisps_prawn_cocktail, crisps_ready_salted, crisps_salt_vinegar, crisps_seaweed, crisps_smoky_bacon, crisps_sweet_chilli |
 | cutout | fence_iron, fence_wood, lace, lattice_wood, leaves_open, leaves_open_autumn, leaves_open_blossom, leaves_open_pine, mesh_chainlink, mesh_grate, mesh_perforated, net_rope, vines |
 | decor | banner, clock_face, painting_landscape, painting_portrait, poster, scroll_hanging |
 | dirt | clay, dirt, dirt_2, dirt_farmland, dirt_farmland_crops, dirt_farmland_wet, dirt_grassy, dirt_path, mud, mud_cracked, peat |
 | door | door_bulkhead, door_fusuma, door_glazed, door_green, door_iron_bound, door_lift, door_oak, door_plank, door_red, door_roller, door_white, shutter_louvre |
+| drink | drink_apple_juice, drink_cherry, drink_cola, drink_energy, drink_ginger_beer, drink_grape, drink_iced_tea, drink_label_apple_juice, drink_label_cherry, drink_label_cola, drink_label_energy, drink_label_ginger_beer, drink_label_grape, drink_label_iced_tea, drink_label_lemon_lime, drink_label_orange, drink_label_water, drink_lemon_lime, drink_orange, drink_water, sign_cold_drinks |
 | drive | beam_blue, beam_green, beam_orange, beam_red, beam_violet, blast_fire, blast_plasma, engine_bell, engine_blue, engine_green, engine_grille, engine_orange, engine_red, engine_violet, flare, jump_portal, missile_body, plasma, plume_blue, plume_green, plume_orange, plume_red, plume_violet, shield_blue, shield_green, shield_orange, shield_red, shield_violet, warp_tunnel |
+| everyday | barbecue_sauce, batteries, bin_bags, biscuits_chocolate, biscuits_oat, bleach, brown_sauce, bun_crossed, bun_seeded, burger_buns, butter, cheddar, cheese_cheddar, coffee, croissants, crumpet, crumpets, crust, dishwasher_tablets, egg_shell, eggs_label, hot_cross_buns, ice_cream_chocolate, ice_cream_lid_chocolate, ice_cream_lid_strawberry, ice_cream_lid_vanilla, ice_cream_strawberry, ice_cream_vanilla, icing_chocolate, icing_pink, ketchup, kibble_cat, kibble_dog, kitchen_roll, loaf_white, loaf_wholemeal, mayonnaise, milk_semi, milk_skimmed, milk_whole, mustard, nappies, oil_sunflower, pastry, salad_cream, shampoo, shower_gel, soap, soy_sauce, tea, tissue_roll, tissue_roll_end, tissues, toilet_roll, toothpaste, vinegar, washing_powder, washing_up_liquid |
 | eyes | eyes_almond, eyes_downturned, eyes_hooded, eyes_lashes, eyes_monolid, eyes_narrow, eyes_round, eyes_tired, eyes_upturned, eyes_wide, iris_amber, iris_arcane, iris_blind, iris_blue, iris_brown, iris_cat, iris_dark, iris_green, iris_grey, iris_hazel, iris_red, iris_violet, lids_almond, lids_closed, lids_closed_happy, lids_downturned, lids_hooded, lids_lashes, lids_monolid, lids_narrow, lids_round, lids_squeezed, lids_tired, lids_upturned, lids_wide |
 | fabric | brocade_gold, burlap, canvas, carpet_red, curtain_cream, curtain_green, curtain_red, cushion_green, cushion_leather, cushion_red, cushion_velvet_blue, denim, duvet_blue, duvet_white, felt_green, fur, gingham_red, knit, leather, mattress_ticking, noren_indigo, pillow_linen, quilt_patchwork, rope_coil, scales, seigaiha, silk, tartan, towel, velcro_hook, velcro_loop, velvet_blue, velvet_green, velvet_red, wool |
 | face | eye_amber, eye_bird, eye_blind, eye_blue, eye_brown, eye_cat, eye_cat_blue, eye_cat_gold, eye_cat_green, eye_dark, eye_demon, eye_fish, eye_goat, eye_gold, eye_green, eye_insect, eye_owl, eye_pale, eye_snake, face_cat_black, face_cat_ginger, face_cat_tabby, face_cow, face_cow_brown, face_dog, face_dog_black, face_fox, face_husky, face_pig, face_sheep, face_skull |
@@ -230,10 +237,13 @@ repeats a texture, and the page where you copy cells yourself.
 | haircut | beard_full, beard_goatee, beard_handlebar, beard_moustache, beard_short, beard_sideburns, beard_stubble, haircut_balding, haircut_bob, haircut_cropped, haircut_fringe, haircut_long, haircut_parted, haircut_receding, haircut_tonsure, haircut_undercut, haircut_widows_peak |
 | hearth | anvil_iron, broom_bristles, brush_bristles, firebrick, forge_coals, iron_cast, iron_wrought, metal_hot, pot_clay, pot_copper, pot_iron, soot |
 | hull | decal_breach, decal_chevrons, decal_scorch, hull_ancient, hull_armour, hull_armour_reactive, hull_bio, hull_blue, hull_dark, hull_decks, hull_decks_dark, hull_decks_gold, hull_gold, hull_greeble, hull_greeble_dark, hull_green, hull_grey, hull_hex, hull_hex_lit, hull_jade, hull_liquid, hull_red, hull_ribbed, hull_rust, hull_scorched, hull_slate, hull_stealth, hull_tiles_black, hull_tiles_white, hull_trench, hull_vents, hull_violet, hull_white, hull_windows, hull_windows_blue, hull_yellow, insignia_fang, insignia_orbit, insignia_star, insignia_wing, panel_lines, trim_conduit_blue, trim_conduit_green, trim_conduit_orange, trim_conduit_red, trim_conduit_violet, trim_docking_lights, trim_hull, trim_lights, trim_pipes |
+| jar | jar_chocolate_spread, jar_creamy_sauce, jar_curry_sauce, jar_fill_chocolate_spread, jar_fill_creamy_sauce, jar_fill_curry_sauce, jar_fill_gherkins, jar_fill_honey, jar_fill_marmalade, jar_fill_peanut_butter, jar_fill_pesto, jar_fill_salsa, jar_fill_strawberry_jam, jar_fill_sweet_sour, jar_fill_tomato_sauce, jar_gherkins, jar_glass, jar_honey, jar_marmalade, jar_peanut_butter, jar_pesto, jar_salsa, jar_strawberry_jam, jar_sweet_sour, jar_tomato_sauce |
 | jewel | coins_gold, filigree_gold, gem_amethyst, gem_diamond, gem_emerald, gem_ruby, gem_sapphire, gem_topaz, gold_hammered, jade, lapis, malachite, mother_of_pearl, opal, pearl, silver_engraved, turquoise |
 | kyoto | bark_roof_hiwada, beam_vermilion, bracket_kumimono, bronze_bell, byobu_gold, fence_bamboo, gravel_raked, gravel_raked_ring, lantern_stone, roof_kawara, roof_kawara_end, shimenawa, torii_paint, wall_shikkui |
 | lighting | chandelier_crystal, lamp_paper, lamp_paper_red, lamp_shade, lamp_shade_green, lantern_glass, light_bulb, light_panel, light_tube, neon_blue, neon_green, neon_pink |
 | liquid | lava, lava_crust, slime, water, water_deep, water_river, water_shallow, water_swamp |
+| livery | livery_hoppit, livery_melfood, livery_nucleus, livery_overmoor, livery_plain, livery_vorp |
+| melfood | bag_brown_sugar, bag_flour, bag_salt, bag_sugar, dry_brown_rice, dry_couscous, dry_fusilli, dry_penne, dry_spaghetti, dry_white_rice, food_beef_onion, food_carbonara, food_korma, food_lasagne, food_mash, food_pilau, food_tiramisu, juice_apple, juice_grapefruit, juice_orange, meal_beef_onion_mash, meal_carbonara, meal_chicken_korma, meal_film, meal_lasagne, meal_tiramisu, pizza_box_feta_pepper_mushroom, pizza_box_hawaiian, pizza_box_margherita, pizza_box_meat_feast, pizza_feta_pepper_mushroom, pizza_hawaiian, pizza_margherita, pizza_meat_feast, spice_basil, spice_black_pepper, spice_chilli_powder, spice_cinnamon, spice_cumin, spice_curry_powder, spice_fill_basil, spice_fill_black_pepper, spice_fill_chilli_powder, spice_fill_cinnamon, spice_fill_cumin, spice_fill_curry_powder, spice_fill_garlic_powder, spice_fill_ginger, spice_fill_mixed_herbs, spice_fill_nutmeg, spice_fill_paprika, spice_fill_poppy_seed, spice_fill_red_pepper, spice_fill_rosemary, spice_fill_salt, spice_fill_sea_salt, spice_garlic_powder, spice_ginger, spice_mixed_herbs, spice_nutmeg, spice_paprika, spice_poppy_seed, spice_red_pepper, spice_rosemary, spice_salt, spice_sea_salt |
 | metal | metal_brushed, metal_copper, metal_corrugated, metal_gold, metal_grate, metal_plate, metal_plate_dark, metal_rust, metal_tread |
 | mineral | crystal_amethyst, crystal_ice, ore_coal, ore_copper, ore_emerald, ore_gold, ore_iron, ore_ruby, ore_sapphire, salt |
 | moon | moon_cratered, moon_frost, moon_grey, moon_haze, moon_ice, moon_red, moon_sulphur, moon_two_faced |
@@ -241,10 +251,12 @@ repeats a texture, and the page where you copy cells yourself.
 | palace | column_base, column_capital, column_fluted, fresco_figures, fresco_sky, gilded_panel, gold_leaf, marble_gold, marble_green, marble_red, marble_rose, mosaic_gold, organ_pipes, tracery_gothic, trim_acanthus, trim_dentil, trim_egg_dart, trim_gilded, trim_greek_key, vault_stars |
 | pelt | claw_scutes, comb_red, down, feathers_barred, feathers_black, feathers_brown, feathers_flamingo, feathers_green, feathers_hen, feathers_owl, feathers_peacock, feathers_pigeon, feathers_rooster, feathers_white, patch_cloth, patch_high, patch_low, patch_round, patch_stripe, pelt_bear, pelt_black, pelt_brindle, pelt_brown, pelt_calico, pelt_cow, pelt_cow_brown, pelt_dalmatian, pelt_deer, pelt_fox, pelt_ginger, pelt_golden, pelt_grey, pelt_highland, pelt_horse_bay, pelt_horse_black, pelt_horse_buckskin, pelt_horse_chestnut, pelt_horse_dapple, pelt_horse_palomino, pelt_horse_pinto, pelt_horse_white, pelt_husky, pelt_leopard, pelt_rabbit, pelt_sheep, pelt_siamese, pelt_tabby, pelt_tabby_grey, pelt_tiger, pelt_tortoiseshell, pelt_white, pelt_wolf, pelt_yak, pelt_zebra, scales_fish |
 | planet | giant_crimson, giant_green, giant_hot, giant_jupiter, giant_neptune, giant_saturn, giant_uranus, giant_violet, planet_alien, planet_city, planet_crystal, planet_desert, planet_earth, planet_ice, planet_jungle, planet_lava, planet_mars, planet_mercury, planet_ocean, planet_pluto, planet_savanna, planet_shattered, planet_toxic, planet_tundra, planet_venus |
+| produce | apple_gala, apple_golden, banana_skin, cabbage_head, cabbage_leaf, carrot, carrot_top, honeydew, lemon_waxed, lime, net_green, net_orange, net_red, net_white, net_yellow, onion_red, onion_white, potato, sign_fresh |
 | reef | anemone, barnacles, bubbles, caustics, coral_bleached, coral_brain, coral_brain_green, coral_fan, coral_orange, coral_pink, coral_red, coral_star, coral_tube, coral_violet, foam_dense, foam_shore, kelp, reef_garden, reef_rock, sea_sponge, seabed, seaweed, wave_foam |
 | regolith | asteroid_carbon, asteroid_ice, asteroid_ore_copper, asteroid_ore_crystal, asteroid_ore_gold, asteroid_ore_uranium, asteroid_rock, meteorite_iron, nitrogen_ice, regolith, regolith_dark, regolith_pale, regolith_red, sulphur_crust |
 | sand | sand_beach, sand_black, sand_desert, sand_red, sand_wet, shells_beach, stones_beach |
 | sealife | crab_shell, fin, fish_angel, fish_clown, fish_gold, fish_koi, fish_mackerel, fish_parrot, fish_piranha, fish_puffer, fish_rainbow, fish_salmon, fish_shark, fish_tang, fish_trout, fish_tuna, jellyfish, lobster_shell, octopus_skin, octopus_suckers, shark_skin, shell_scallop, shell_spiral, starfish, turtle_shell, urchin, whale_skin, whale_throat |
+| shopfront | fascia_arcade, fascia_bakery, fascia_books, fascia_cafe, fascia_flowers, fascia_melfood, street_name |
 | skin | hide_crocodile, hide_elephant, hide_pig, hide_snake, hide_toad, skin_blue, skin_brown, skin_deep, skin_fair, skin_freckled, skin_golden, skin_green, skin_grey, skin_olive, skin_porcelain, skin_red, skin_rose, skin_stitched, skin_tan, skin_tattooed, skin_umber, skin_undead, skin_veined, skin_violet, skin_wrinkled |
 | sky | sky_azure, sky_crimson, sky_ember, sky_emerald, sky_galactic_core, sky_gold, sky_lagoon, sky_milky_way, sky_pale, sky_rose, sky_storm, sky_teal, sky_twilight, sky_violet, sky_void, starfield_band, starfield_clusters, starfield_dense, starfield_faint, starfield_sparse |
 | skybox | skybox_alien, skybox_ash, skybox_aurora, skybox_city_night, skybox_cloudy, skybox_dawn, skybox_desert, skybox_dusk, skybox_fair, skybox_moonlit, skybox_night, skybox_night_cloudy, skybox_overcast, skybox_summer, skybox_sunset, skybox_thunder, skybox_toxic, skybox_tropical, skybox_winter |
@@ -253,14 +265,19 @@ repeats a texture, and the page where you copy cells yourself.
 | station | airlock_green, airlock_red, blast_door, bunks, canopy_dark, canopy_glass, canopy_gold, cargo_grey, cargo_orange, cargo_teal, ceiling_ship, console_ship, coolant_tank, corridor_amber, corridor_dark, corridor_white, deck_grating, deck_hex, deck_lit, deck_plate, dish_mesh, docking_port, hangar_door, hydroponics, module_hull, module_quilted, radiator_hot, radiator_panel, reactor_core, screen_scanner, screen_ship_status, screen_starmap, screen_targeting, solar_array_blue, solar_array_gold, solar_array_violet, wall_machinery, wall_padded |
 | stone | basalt, cobblestone, cobblestone_mossy, granite, gravel, marble, marble_dark, mossy_stone, natural_stone, natural_stone_2, obsidian, rubble, sandstone, slate |
 | storage | barrel_lid, barrel_oil, barrel_side, basket_wicker, bucket_side, chest_side, crate_metal, crate_wood, cupboard, drawers, locker, sack, shelf_books, shelf_empty, shelf_jars |
+| store | basket_green, basket_red, card_reader, carrier_bag, cash_machine_screen, coffee_machine, conveyor_belt, floor_shop, magazine_covers, poster_half_price, poster_sale, poster_two_for_one, price_strip, receipt, scanner_glass, self_checkout_screen, sign_bakery, sign_cash, sign_cereal, sign_checkout, sign_coffee, sign_dairy, sign_drinks, sign_frozen_aisle, sign_hot_food, sign_household, sign_meat, sign_open, sign_pets, sign_produce, sign_snacks, sign_sweets, sign_tins, sign_wet_floor, slush_blue, slush_red, till_keys, till_number, till_screen, till_total, trolley_wire, wall_shop |
 | street | awning, graffiti, gutter_grate, hazard_stripes, kerb, manhole, road_arrow, road_crossing, road_edge, road_line, road_line_double, road_patched, sign_shop |
 | structure | breeze_block, cable_bundle, catwalk, girder_green, girder_red, girder_steel, insulation_foil, pipes_copper, pipes_painted, pipes_steel, rebar_concrete, stair_tread, steel_riveted, truss_steel, truss_steel_red, truss_wood |
+| sweets | bar_bisko, bar_bublo, bar_cocova, bar_hazlo, bar_kronk, bar_luno, bar_mintor, bar_zigga, choc_dark, choc_hazelnut, choc_milk, choc_white, chocolate, gum_berry, gum_lemon, gum_mint, lolly_green, lolly_red, lolly_violet, mints_lid |
 | synthetic | bakelite, bubble_wrap, carbon_fibre, cardboard, ceramic_blue, ceramic_celadon, enamel_chipped, enamel_white, foam_sponge, paper, plastic_beige, plastic_black, plastic_blue, plastic_clear, plastic_green, plastic_grey, plastic_red, plastic_ribbed, plastic_white, plastic_yellow, polystyrene, porcelain, rubber, sticky_notes, tarpaulin, wax |
+| tag | tag_apples_gala, tag_apples_golden, tag_bacon_smoked, tag_bacon_unsmoked, tag_cabbages, tag_carrots, tag_lemons, tag_limes, tag_mince, tag_onions_red, tag_onions_white, tag_pancakes, tag_potatoes, tag_sausages, tag_sirloin |
 | tech | circuit_board, control_panel, copper_coil, fan_housing, floor_raised, heatsink, keyboard, keypad, label_hazard, label_voltage, led_matrix, screen_chart, screen_error, screen_radar, screen_static, screen_terminal, server_rack, socket_plate, solar_panel, speaker_grille, switch_panel, vent_grille, wall_outlet_data |
 | textile | aran_cable, camouflage, camouflage_desert, chiffon, corduroy, cotton_black, cotton_blue, cotton_green, cotton_red, cotton_teal, cotton_white, cotton_yellow, fishnet, flannel_plaid, fleece, floral_print, herringbone, hi_vis, homespun_brown, homespun_green, homespun_rust, houndstooth, jersey_rib, leather_black, leather_brown, leather_studded, leather_tan, linen_natural, pinstripe, polka_dot, puffer_nylon, ripstop, satin_gold, satin_violet, sequins, straw_woven, suede, tweed, webbing, wool_grey, wool_navy |
 | timber | chipboard, cork, laminate_oak, laminate_walnut, plywood, plywood_edge, wood_bamboo_panel, wood_beam, wood_beam_banded, wood_beam_dark, wood_cherry, wood_driftwood, wood_ebony, wood_hinoki, wood_lacquer_black, wood_lacquer_red, wood_maple, wood_oak, wood_pine, wood_vermilion, wood_walnut |
+| tin | tin_baked_beans, tin_chicken_soup, tin_chickpeas, tin_chilli, tin_coconut_milk, tin_condensed_milk, tin_fruit_cocktail, tin_hot_dogs, tin_kidney_beans, tin_lentils, tin_lid, tin_lid_pull, tin_lid_tuna, tin_mushroom_soup, tin_peaches, tin_rice_pudding, tin_side, tin_sweetcorn, tin_tomato_soup, tin_tomatoes, tin_tuna |
 | translucent | bubble_film, crystal_clear, crystal_clear_citrine, crystal_clear_emerald, crystal_clear_rose, crystal_clear_ruby, crystal_clear_violet, force_field, glass, glass_amber, glass_blocks, glass_blue, glass_cracked, glass_dirty, glass_frosted, glass_green, glass_red, glass_smoked, glass_stained, glass_wired, hologram, ice_clear, ice_clear_cracked, ice_frosted, resin_amber, slime_clear, slime_clear_blue, slime_clear_pink, slime_clear_toxic, water_clear, window_leaded, window_pane |
-| vehicle | aircraft_skin, bus_side, car_door, car_paint_black, car_paint_blue, car_paint_green, car_paint_red, car_paint_silver, car_paint_yellow, chrome, container_side, dashboard, grille_chrome, headlight, indicator, taillight, tyre_tread, wheel_alloy |
+| vehicle | aircraft_skin, beam_head, beam_horn, bus_side, car_console, car_dash, car_door, car_glass, car_lining, car_paint_black, car_paint_blue, car_paint_bronze, car_paint_cream, car_paint_green, car_paint_gunmetal, car_paint_navy, car_paint_orange, car_paint_pink, car_paint_plum, car_paint_purple, car_paint_racing, car_paint_red, car_paint_silver, car_paint_sky, car_paint_teal, car_paint_white, car_paint_yellow, car_seat, car_seat_sport, car_seat_tan, chrome, container_side, dashboard, grille_chrome, headlight, indicator, lamp_head, lamp_head_on, lamp_reverse, lamp_reverse_on, lamp_tail, lamp_tail_on, lamp_turn, lamp_turn_on, number_plate_front, number_plate_rear, plume_exhaust, reflective_tape, sign_taxi, taillight, truck_doors, truck_grille, truck_wall, tyre_tread, wheel_alloy, wheel_sport, wheel_steel, wheel_truck |
+| vorp | can_buzz_original, can_buzz_white, crisps_feros, crisps_vorps, drink_buzz_original, drink_buzz_white, drink_label_buzz_original, drink_label_buzz_white, jar_vorps, vorps_flavours, vorps_heap |
 | wall | acoustic_panel, ceiling_coffered, ceiling_tile, concrete_board, paint_peeling, paint_two_tone, paint_white, panel_beadboard, panel_oak, panel_walnut, panel_white, plaster_cracked, shoji, tile_metro, timber_frame, wallpaper_damask_gold, wallpaper_damask_green, wallpaper_damask_red, wallpaper_floral, wallpaper_retro, wallpaper_space, wallpaper_stripe |
 | window | facade_brick, facade_curtain_wall, facade_office, facade_panel, lattice_kumiko, shopfront, window_arched, window_lattice_stone, window_porthole, window_sash |
 | wood | bark_birch, bark_oak, bark_pine, thatch, wicker, wood_grain, wood_log_end, wood_parquet, wood_planks, wood_planks_dark, wood_planks_grey, wood_planks_painted |
@@ -293,7 +310,9 @@ roughness, emissive, then all four lit.
   along its length and fits once across, for trims, beams and kerbs, and `face`
   fits once over a whole side, such as a door, a screen or a barrel lid. `globe`
   wraps once round a ball, with more room given to the poles, and `cube` is a sky.
-- `size` is there for the larger ones. Worlds are 256 x 128, and so stay sharp close up.
+- `size` is there for those that are not 64 x 64. Worlds are 256 x 128, and so stay sharp
+  close up, tin labels are 96 x 32, and the lids of tins are 32 x 32.
+  Cans and crisp packets are 96 x 64.
 - `glow` scales the emissive map. Where it is 0 the map is all black and need not
   be loaded. Lava, crystals, force fields and holograms are the main ones lit.
 - `alpha` is null for solid textures, `blend` for glass and the like, or `cutout`
@@ -411,7 +430,7 @@ Edit the regions in `tools/atmospheres.mjs` and run `npm run draw -- atmospheres
 
 ## World kit
 
-![Fourteen places built from the kit](docs/places.png)
+![Sixteen places built from the kit](docs/places.png)
 
 The Nucleus World Kit puts the textures to use. Props are lists of simple shapes
 wearing textures, and places are rooms, streets and landscapes furnished with
@@ -428,13 +447,28 @@ apart, copied and changed.
 | workshop | anvil, forge, hammer, tongs, grindstone, broom, bucket, barrel, keg, barrel_oil, crate, crate_metal, chest, sack, basket, ladder |
 | kitchen | cauldron, pot_clay, pan_copper, sink, basin_pedestal, stove, fridge, bowl, mug, bottle |
 | food | apple_red, apple_green, orange, lemon, strawberry, pumpkin, melon, watermelon_cut, banana, grapes, bread, cheese, roast, cake, fruit_bowl |
+| grocery | tin_baked_beans, tin_tomatoes, tin_chilli, tin_hot_dogs, tin_tomato_soup, tin_chicken_soup, tin_mushroom_soup, tin_chickpeas, tin_lentils, tin_kidney_beans, tin_sweetcorn, tin_peaches, tin_coconut_milk, tin_condensed_milk, tin_rice_pudding, tin_fruit_cocktail, tin_tuna, tin_plain, tin_open, tin_pyramid, tin_tray, cereal_malted_wheats, cereal_malted_wheats_family, cereal_malted_wheats_mini, cereal_sugary_puffs, cereal_sugary_puffs_family, cereal_sugary_puffs_mini, cereal_wheat_biscuits, cereal_wheat_biscuits_family, cereal_wheat_biscuits_mini, cereal_frosted_flakes, cereal_frosted_flakes_family, cereal_frosted_flakes_mini, cereal_rainbow_mix, cereal_rainbow_mix_family, cereal_rainbow_mix_mini, cereal_bran_flakes, cereal_bran_flakes_family, cereal_bran_flakes_mini, cereal_strawberry_rice_flakes, cereal_strawberry_rice_flakes_family, cereal_strawberry_rice_flakes_mini, cereal_chocolate_puffs, cereal_chocolate_puffs_family, cereal_chocolate_puffs_mini, cereal_muesli, cereal_muesli_family, cereal_muesli_mini, cereal_granola, cereal_granola_family, cereal_granola_mini, cereal_variety_pack, cereal_bowl, shelf_tins, shelf_cereal, shelf_tins_imported |
+| crisps | crisps_ready_salted, crisps_ready_salted_sharing, crisps_salt_vinegar, crisps_salt_vinegar_sharing, crisps_cheese_onion, crisps_cheese_onion_sharing, crisps_prawn_cocktail, crisps_prawn_cocktail_sharing, crisps_sweet_chilli, crisps_sweet_chilli_sharing, crisps_smoky_bacon, crisps_smoky_bacon_sharing, crisps_nacho_cheese, crisps_nacho_cheese_sharing, crisps_seaweed, crisps_seaweed_sharing, shelf_crisps |
+| jars | jar_strawberry_jam, jar_marmalade, jar_honey, jar_peanut_butter, jar_chocolate_spread, jar_pesto, jar_tomato_sauce, jar_creamy_sauce, jar_curry_sauce, jar_sweet_sour, jar_salsa, jar_gherkins, shelf_jars |
+| cans | can_cola_250ml, can_cola_330ml, can_cola_500ml, can_orange_250ml, can_orange_330ml, can_orange_500ml, can_lemon_lime_250ml, can_lemon_lime_330ml, can_lemon_lime_500ml, can_cherry_250ml, can_cherry_330ml, can_cherry_500ml, can_ginger_beer_250ml, can_ginger_beer_330ml, can_ginger_beer_500ml, can_grape_250ml, can_grape_330ml, can_grape_500ml, can_energy_250ml, can_energy_330ml, can_energy_500ml, can_iced_tea_250ml, can_iced_tea_330ml, can_iced_tea_500ml, can_water_250ml, can_water_330ml, can_water_500ml, can_apple_juice_250ml, can_apple_juice_330ml, can_apple_juice_500ml, can_six_pack |
+| bottles | bottle_cola_500ml, bottle_cola_1l, bottle_cola_2l, bottle_orange_500ml, bottle_orange_1l, bottle_orange_2l, bottle_lemon_lime_500ml, bottle_lemon_lime_1l, bottle_lemon_lime_2l, bottle_cherry_500ml, bottle_cherry_1l, bottle_cherry_2l, bottle_ginger_beer_500ml, bottle_ginger_beer_1l, bottle_ginger_beer_2l, bottle_grape_500ml, bottle_grape_1l, bottle_grape_2l, bottle_energy_500ml, bottle_energy_750ml, bottle_iced_tea_500ml, bottle_iced_tea_750ml, bottle_iced_tea_1l, bottle_iced_tea_1500ml, bottle_water_500ml, bottle_water_750ml, bottle_water_1l, bottle_water_1500ml, bottle_apple_juice_500ml, bottle_apple_juice_750ml, bottle_apple_juice_1l, bottle_apple_juice_1500ml, shelf_drinks, fridge_drinks |
+| vorp | can_buzz_original_250ml, can_buzz_original_330ml, can_buzz_original_500ml, bottle_buzz_original_500ml, bottle_buzz_original_750ml, can_buzz_white_250ml, can_buzz_white_330ml, can_buzz_white_500ml, bottle_buzz_white_500ml, bottle_buzz_white_750ml, crisps_feros, crisps_feros_sharing, crisps_vorps, crisps_vorps_sharing, vorps_cherry, vorps_strawberry, vorps_raspberry, vorps_watermelon, vorps_orange, vorps_peach, vorps_mango, vorps_lemon, vorps_banana, vorps_pineapple, vorps_pear, vorps_lime, vorps_apple, vorps_kiwi, vorps_mint, vorps_bubblegum, vorps_blueberry, vorps_blue_raspberry, vorps_grape, vorps_blackcurrant, vorps_plum, vorps_violet, vorps_coconut, vorps_marshmallow, vorps_vanilla, vorps_toffee, vorps_coffee, vorps_chocolate, vorps_cola, vorps_liquorice, vorps_cinnamon, vorps_popcorn, vorps_pile, vorps_flavours_all, vorps_jar, vorps_bowl, shelf_vorp |
+| melfood | pizza_box_hawaiian, pizza_hawaiian, pizza_box_margherita, pizza_margherita, pizza_box_meat_feast, pizza_meat_feast, pizza_box_feta_pepper_mushroom, pizza_feta_pepper_mushroom, meal_tray_single, meal_tray_double, meal_lasagne, meal_lasagne_unsleeved, meal_lasagne_open, meal_lasagne_sleeve, meal_carbonara, meal_carbonara_unsleeved, meal_carbonara_open, meal_carbonara_sleeve, meal_chicken_korma, meal_chicken_korma_unsleeved, meal_chicken_korma_open, meal_chicken_korma_sleeve, meal_beef_onion_mash, meal_beef_onion_mash_unsleeved, meal_beef_onion_mash_open, meal_beef_onion_mash_sleeve, meal_tiramisu, meal_tiramisu_unsleeved, meal_tiramisu_open, meal_tiramisu_sleeve, juice_orange_1l, juice_apple_1l, juice_grapefruit_1l, fusilli_500g, fusilli_1kg, penne_500g, penne_1kg, white_rice_500g, white_rice_1kg, brown_rice_500g, brown_rice_1kg, couscous_500g, couscous_1kg, spaghetti_500g, spaghetti_1kg, sugar_500g, sugar_1kg, sugar_2kg, brown_sugar_500g, brown_sugar_1kg, salt_250g, salt_500g, salt_1kg, flour_500g, flour_1500g, spice_salt, spice_sea_salt, spice_black_pepper, spice_paprika, spice_cinnamon, spice_cumin, spice_basil, spice_garlic_powder, spice_chilli_powder, spice_red_pepper, spice_ginger, spice_poppy_seed, spice_nutmeg, spice_rosemary, spice_mixed_herbs, spice_curry_powder, spice_rack, shelf_melfood, freezer_melfood |
+| adverts | sticker_buzz_original, sticker_buzz_white, sticker_feros, sticker_vorps, sticker_melfood, billboard_buzz_original, billboard_buzz_white, billboard_feros, billboard_vorps, billboard_melfood, window_stickered |
+| chilled | yoghurt_vanilla, yoghurt_greek_honey, yoghurt_cherry, yoghurt_mango, yoghurt_strawberry, yoghurt_peach, yoghurt_vanilla_4_pack, yoghurt_vanilla_4_pack_unsleeved, yoghurt_greek_honey_4_pack, yoghurt_greek_honey_4_pack_unsleeved, yoghurt_mixed_4_pack, yoghurt_mixed_4_pack_unsleeved, yoghurt_tub_plain_900ml, yoghurt_tub_vanilla_900ml, custard_pudding_snack, custard_pudding_snack_open, custard_pudding_share, custard_pudding_share_open, strawberry_trifle_snack, strawberry_trifle_snack_open, strawberry_trifle_share, strawberry_trifle_share_open, pancake, pancakes_6_pack, pancakes_6_pack_open, bacon_smoked_pack, bacon_smoked_pack_open, bacon_unsmoked_pack, bacon_unsmoked_pack_open, beef_mince_400g, beef_mince_400g_open, pork_sausages_6_pack, pork_sausages_6_pack_open, sirloin_steak_200g, sirloin_steak_200g_open, sirloin_steak, pork_sausage, bacon_rasher_smoked, bacon_rasher_unsmoked, cabinet_chilled |
+| produce | apple_golden, apples_golden_6_pack, crate_apples_golden, apple_gala, apples_gala_6_pack, crate_apples_gala, lemon_waxed, lemons_6_pack, crate_lemons, lime, limes_6_pack, crate_limes, onion_red, onions_red_6_pack, crate_onions_red, onion_white, onions_white_6_pack, crate_onions_white, bananas, honeydew, watermelon, crate_honeydews, crate_watermelons, crate_potatoes, crate_carrots, crate_cabbages, potato, carrot, cabbage, potatoes_bag, carrots_bag, cabbages_bag, stand_produce |
+| sweets | chocolate_bar_kronk, chocolate_bar_luno, chocolate_bar_hazlo, chocolate_bar_cocova, chocolate_bar_mintor, chocolate_bar_zigga, chocolate_bar_bublo, chocolate_bar_bisko, chocolate_tray_kronk, chocolate_tray_luno, chocolate_tray_hazlo, chocolate_tray_cocova, chocolate_tray_mintor, chocolate_tray_zigga, chocolate_tray_bublo, chocolate_tray_bisko, chocolate_slab_milk, chocolate_slab_dark, chocolate_slab_white, chocolate_slab_hazelnut, chocolate_slab_open, gum_mint, gum_berry, gum_lemon, mints_tin, lollipop_red, lollipop_green, lollipop_violet, lollipop_stand, rack_sweets, shelf_chocolate |
+| bakery | loaf_white, loaf_wholemeal, croissant, baguette, bread_roll, crumpet, bun_seeded, hot_cross_bun, doughnut_pink, doughnut_chocolate, crumpets_6_pack, burger_buns_4_pack, hot_cross_buns_4_pack, croissants_4_pack, stand_bakery |
+| everyday | milk_whole_1l, milk_whole_2l, milk_semi_1l, milk_semi_2l, milk_skimmed_1l, milk_skimmed_2l, butter, cheddar, cheddar_unwrapped, eggs_6_pack, eggs_6_pack_open, toilet_roll, toilet_rolls_4_pack, kitchen_rolls_2_pack, washing_powder, tea, tissues, dishwasher_tablets, nappies, toothpaste, soap, batteries, bin_bags, ketchup, mayonnaise, mustard, brown_sauce, barbecue_sauce, salad_cream, soy_sauce, vinegar, oil_sunflower, coffee, washing_up_liquid, bleach, shampoo, shower_gel, biscuits_oat, biscuits_chocolate, ice_cream_vanilla, ice_cream_chocolate, ice_cream_strawberry, kibble_dog, kibble_cat, shelf_household, shelf_toiletries, shelf_pantry, shelf_condiments, shelf_pets, fridge_dairy |
+| store | till, card_reader, receipt, carrier_bag, checkout, checkout_busy, checkout_self, counter_shop, basket_shop_red, basket_shop_green, basket_shop_full, basket_stack, trolley, trolley_full, trolley_row, shelf_shop, shelf_shop_double, fridge_shop, shelf_end, shelf_end_offer, shelf_end_sweets, magazine, rack_magazines, freezer_chest, cash_machine, coffee_cup, coffee_machine, coffee_station, microwave, cabinet_hot_food, slush_machine, counter_deli, sign_dairy, sign_bakery, sign_snacks, sign_drinks, sign_tins, sign_cereal, sign_household, sign_pets, sign_frozen_aisle, sign_meat, sign_produce, sign_sweets, sign_checkout, sign_open, poster_sale, poster_two_for_one, poster_half_price, poster_stand, sign_wet_floor, mop_bucket, security_gate, door_automatic, security_camera, queue_barrier, pallet, pallet_stocked, roll_cage, crate_stack |
 | treasure | gem_ruby, gem_sapphire, gem_emerald, gem_diamond, gem_topaz, gem_amethyst, coin_pile, goblet, crown, jewel_box |
-| city | car, bus_stop, hydrant, bin, traffic_cone, barrier, container, traffic_light, truss_tower, girder |
+| city | bus_stop, hydrant, bin, traffic_cone, barrier, container, traffic_light, truss_tower, girder, tree_street, tree_blossom, tree_autumn, hedge, planter, cafe_table, cafe_chair, cafe_parasol, bollard, post_box, parking_meter, street_sign, speed_bump, news_stand, shop_front_cafe, shop_front_bakery, shop_front_books, shop_front_arcade, shop_front_flowers, shop_front_melfood |
 | technical | monitor, computer, console, server_rack, generator, speaker, solar_array, robot_arm |
 | monument | column, altar_table, organ, torii, bell_temple, obelisk, tablet, guardian |
 | alien | alien_pod, alien_obelisk, alien_console, alien_arch, alien_pylon, alien_fungus |
 | animal | dog, dog_black, dog_dalmatian, dog_collie, husky, fox, cat_tabby, cat_ginger, cat_black, cat_calico, cat_siamese, cat_tabby_asleep, cat_ginger_asleep, cat_black_asleep, dog_asleep, cow, cow_brown, cow_highland, horse, horse_chestnut, horse_black, horse_palomino, horse_dapple, horse_pinto, horse_white, horse_draught, pig, sheep, sheep_white, rat, hen, rooster, chick, pigeon, crow, gull, owl, toad |
-| people | knight, knight_captain, guard, mage, witch, elf, priest, bishop, monk, monk_temple, farmer, innkeeper, villager, beggar, monarch, peasant, ranger, person_casual, person_tshirt, person_suit, person_flannel, person_dress, person_puffer, person_jogger, scientist, operator, worker, reader, drinker, diner, astronaut, pilot, ship_captain, trooper, gnome, goblin, orc, ogre, troll, undead, merfolk, explorer, visitor, acolyte, bust |
+| vehicle | car_city, car_family, car_saloon, car_sports, car_taxi, truck_box, truck_chilled, truck_haulage, truck_flatbed, axles_car, axles_truck |
+| people | knight, knight_captain, guard, mage, witch, elf, priest, bishop, monk, monk_temple, farmer, innkeeper, villager, beggar, monarch, peasant, ranger, person_casual, person_tshirt, person_suit, person_flannel, person_dress, person_puffer, person_jogger, scientist, operator, worker, shopkeeper, reader, drinker, diner, astronaut, pilot, ship_captain, trooper, gnome, goblin, orc, ogre, troll, undead, merfolk, explorer, visitor, acolyte, bust |
 | reef | fish_clown, fish_tang, fish_angel, fish_gold, fish_koi, fish_tuna, fish_salmon, fish_trout, fish_mackerel, fish_parrot, fish_piranha, fish_rainbow, shark, fish_puffer, coral_red, coral_orange, coral_violet, coral_bleached, coral_brain, coral_fan, coral_tube, anemone, kelp, starfish, urchin, crab, jellyfish, turtle, octopus, shell_scallop, shell_conch |
 | larder | steak, steak_grilled, chop, drumstick, ham, sausages, bacon, salmon_steak, egg_fried, eggs, plate_dinner, chopping_board |
 | remains | bone, skull, skull_candle, skull_horned, skeleton, skeleton_seated, ribcage, bone_pile, antlers, brain_jar, eyeball |
@@ -465,6 +499,21 @@ is in `nucleus-props.json`, in metres with y up and the front toward +z:
 - `tile` is the size of one tile in metres. `repeat` sets the count instead, and
   `along` names the axis that the grain follows.
 - `faces` gives single sides of a box their own texture, or null for none.
+- `pillow` is a sealed bag full of air. Its `size` is width, height and how far it puffs out,
+  and `crop` says which parts of the sheet are the `front` and `back`.
+- A third number on a `profile` point squares the outline off there, from 0 for round to 1
+  for square, and the label still goes round without stretching.
+- `piece` names a part that comes off, such as the `sleeve`, `film`, `food` and `tray` of a
+  ready meal. Leave out the parts with that name to hide it, or move them to slide it away.
+  Each piece is a group of its own in the OBJ. `meal_lasagne` is whole, `_unsleeved` has the
+  film showing, `_open` has only the food in its tray, and `_sleeve` is the card by itself.
+- `sheet` is a skin drawn through `rows` of points, each row as long as the others, for car
+  bodies and anything else that curves both ways.
+- `lamp` names the lamp a part belongs to. While it is lit the part wears the texture of
+  its own name with `_on`, and a beam is only there at all while its lamp is lit.
+- `crop` on a `lathe` is one area for the whole way round. On a box it gives a side one area of a texture as `[left, top, right, bottom]` from 0 to 1, so
+  one sheet can wrap a whole carton. Each cereal box has its front in the left 48 pixels
+  and its side in the right 16.
 - `lock` is a strip along a `path` of points, each with a width, for hair and grass.
 - `stretch` scales each axis before turning, which makes a ball into a head or a fish.
 - `flesh` is one skin grown over many `blobs`, round limbs that melt into each other, so
@@ -488,6 +537,8 @@ is in `nucleus-props.json`, in metres with y up and the front toward +z:
 flames, the `key` light that casts shadows, and an `eye` and `look` point. Props
 with bones can also have a `play`, a `path` of points to walk round, and something
 they are `riding`. `scene` in `scripts/lib/mesh.js` gives the place at any moment.
+`humps` raise the road for whatever drives over them, and a `detail` under 1 draws far
+things with fewer triangles, which a place as full as `city` or `supermarket` needs.
 
 ### Space
 
@@ -516,6 +567,47 @@ Ships and stations are made of hulls:
 - The station_module props fit end to end, and the ship_interior ones furnish the inside.
 - A rig of the kind `machine` turns and swings its bones for ever, for antennas, radar and
   whole worlds. `still` stops it and puts its engines out, for a ship that is parked.
+
+### Vehicles
+
+![The city block, with the supermarket, traffic and people](docs/city.png)
+
+Every vehicle is a body on the same axles, so a new one only needs a body. `axles_car` and
+`axles_truck` are those axles by themselves.
+
+| Body | Props | Seats | Room for |
+| ---- | ----- | ----- | -------- |
+| cars | car_city, car_family, car_saloon, car_taxi | 4 | one thing in the `boot`, one on the `roof` where there is a rack |
+| sports | car_sports | 2 | one thing in the `boot` |
+| dry goods | truck_box | 2 | `cargo_1` to `cargo_8`, two abreast from the front |
+| chilled goods | truck_chilled | 2 | the same, behind a wall of insulation and a cooler |
+| haulage | truck_haulage, whose trailer turns on its hitch | 2 | `cargo_1` to `cargo_18` |
+| containers | truck_flatbed | 2 | `container_1` and `container_2` |
+
+In a place, a vehicle takes people by seat and cargo by mount:
+
+```json
+{ "prop": "car_family", "at": [0, 0, 0], "paint": "teal", "path": [[0, 0], [30, 0], [30, 30], [0, 30]], "pace": 5.5,
+  "seats": { "driver": "person_dress", "front": { "prop": "person_flannel", "play": { "mood": "happy" } } },
+  "cargo": { "boot": "crate_stack" }, "play": { "move": "drive", "lights": ["tail", "left"] } }
+```
+
+- `paint` is any `car_paint_` texture by the end of its name, 18 in all, and `livery` does
+  the same for the sides of a truck. A livery is one 256 x 128 sheet.
+- Moves are park, idle, drive, crawl, cruise, reverse, turn_left, turn_right, rough, brake
+  and set_off. The body leans and dips on its springs, and an engine that runs smokes.
+- Actions open and close the boot and doors, steer, indicate, flash and honk. `open` holds
+  hinges part of the way, such as `{ "boot": 1 }`, and `lights` holds lamps on.
+- The driver keeps both hands on the wheel and turns it with the front wheels. The people
+  have the actions steer_left, steer_right and honk, and the moves get_in and get_out, which
+  open and shut the door of their own seat as they go.
+- Weight counts. The body sinks toward whoever and whatever is aboard. Give cargo `kilos`,
+  as in `{ "prop": "container", "kilos": 4000 }`.
+- Each axle follows the ground under it and the body follows its axles. `groundUnder` works
+  that out from any height map, and `player(rig).tell({ ground, load, steer, open, lights })`
+  passes it on in a game.
+
+The Vehicles story in Storybook has a button for everything they do.
 
 ### People
 
@@ -577,6 +669,7 @@ const triangles = posed(skin, rig, now)   // skin is build(parts, fits)
 - Moves for people: stand, relax, walk, jog, run, sneak, back, crouch, jump, fall, sit,
   sit_down, get_up, sit_ground, kneel, ride, ride_run, drive, swim, swim_under,
   undulate, tread, hover, climb, crawl, lie, prone, collapse and dance.
+- Vehicles have moves and actions of their own, listed under Vehicles.
 - Actions move only some of the body, so one can wave while walking or cast while
   riding. They cover holding things, gestures, eating, reading, work, fighting and
   magic. `ACTIONS` has them all, and `hit` says when a blow lands, as a share of the time.
@@ -635,6 +728,7 @@ scripts/
   lib/gear.js           things to wear and hold
   lib/rig.js            plays moves, actions, moods and looks on bones
   lib/humanoid.js       the one skeleton of all people, and all it can do
+  lib/vehicle.js        how cars and trucks roll, lean, open and carry
   lib/creatures.js      the skeletons of beasts, birds and fish, and how machines turn
   lib/bones.js          the sums behind them
   lib/stage.js          software renderer for props and places
@@ -646,8 +740,9 @@ scripts/
   showcase.js           renders the sampler images in docs/
 tools/                  pixel generators that draw the SVG sources, one file per group
   kit/                  textures for home, fixtures, city, places, alien,
-                        life, face, sea, dress, cosmos, weather and hulls. Props: living,
-                        beasts, worlds, ships and stations
+                        life, face, sea, dress, cosmos, weather, hulls, grocery, brands, shops and vehicles.
+                        Props: living, beasts, worlds, ships, stations,
+                        shop, vehicles and streets. downtown is the city
 docs/                   sampler images for this readme, made by scripts/showcase.js
 stories/                Storybook, one stories file per domain
 .storybook/             Storybook configuration

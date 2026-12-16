@@ -1,0 +1,104 @@
+// What a shop stands on: tills, checkouts, baskets, trolleys, racks, machines and signs. See store.mjs for the artwork
+import { range } from '../pixels.mjs'
+import { box, panel, lathe, tube, each, corners, shift } from '../prop-lib.mjs'
+
+export function shopFloor({ kind, prop, about, bay, cooler, door, can, crates, BARS, SLABS, GUMS, ICES, fill, bar, outer, slab, gum, mints, lollies, milk, eggs, loaf, toilet, carton, biscuits, ice, croissant, roll }) {
+  kind('store')
+  const steel = (size, at, extra) => box('metal_brushed', size, at, { tile: 0.4, ...extra }), black = (size, at, extra) => box('plastic_black', size, at, { tile: 0.3, ...extra }), white = (size, at, extra) => box('enamel_white', size, at, { tile: 0.5, ...extra })
+  const wheels = (w, d, r) => each(corners(w, d), ([x, z]) => tube('rubber', r, r * 0.5, [x + r * 0.25, r, z], { turn: [0, 0, 90], sides: 10, tile: 0.1 }))
+
+  // A drawer, keys, a screen for whoever is behind it, and the total for whoever is not. The keys face the viewer
+  const till = [
+    black([0.4, 0.1, 0.4]), steel([0.36, 0.074, 0.006], [0, 0.013, 0.2]), black([0.06, 0.012, 0.01], [0, 0.045, 0.204]), box('plastic_grey', [0.24, 0.02, 0.12], [-0.06, 0.1, 0.12], { faces: { top: 'till_keys' }, tile: 0.3 }), box('plastic_grey', [0.1, 0.09, 0.14], [0.13, 0.1, 0.09], { tile: 0.3 }), panel('receipt', [0.05, 0.1], [0.13, 0.185, 0.1], { turn: [-14, 0, 0], double: true }),
+    tube('plastic_black', 0.018, 0.16, [-0.04, 0.1, -0.08], { tile: 0.2, sides: 8 }), black([0.33, 0.22, 0.024], [-0.04, 0.2, -0.05], { turn: [-14, 0, 0], faces: { front: 'till_screen' } }), tube('plastic_black', 0.01, 0.2, [0.15, 0.1, -0.14], { tile: 0.2, sides: 8 }), black([0.16, 0.08, 0.02], [0.12, 0.29, -0.15], { faces: { back: 'till_total' } }),
+  ]
+  const reader = [tube('plastic_black', 0.03, 0.012, [0, 0, 0], { tile: 0.1, sides: 10 }), tube('plastic_black', 0.008, 0.07, [0, 0.01, 0], { tile: 0.1, sides: 8 }), black([0.078, 0.156, 0.022], [0, 0.04, 0.03], { turn: [-38, 0, 0], faces: { front: 'card_reader' } })]
+  prop('till', till)
+  prop('card_reader', reader)
+  prop('receipt', panel('receipt', [0.06, 0.12], [0, 0.002, 0.06], { turn: [-90, 0, 0], double: true }))
+  const pale = [0, 0, 0.1, 0.1], carrier = [box('carrier_bag', [0.26, 0.32, 0.12], [0, 0, 0], { taper: [1, 0.35], crop: { left: pale, right: pale, top: pale, bottom: pale } }), ...each([-1, 1], s => [...each([-0.05, 0.05], x => box('plastic_white', [0.018, 0.08, 0.002], [x, 0.318, s * 0.015], { tile: 0.1 })), box('plastic_white', [0.118, 0.014, 0.002], [0, 0.394, s * 0.015], { tile: 0.1 })])]
+  prop('carrier_bag', carrier)
+
+  // The shopper walks along the front of a checkout, and the till is turned to whoever sits behind it
+  const desk = [
+    white([2.5, 0.76, 0.56], [0, 0.06, 0.06], { tile: 0.8 }), black([2.46, 0.06, 0.5], [0, 0, 0.05]), box('plastic_red', [2.52, 0.07, 0.01], [0, 0.6, 0.345], { tile: 0.5 }), steel([2.52, 0.035, 0.6], [0, 0.82, 0.06]), box('conveyor_belt', [1.3, 0.014, 0.46], [-0.56, 0.852, 0.07], { tile: 0.3 }), each([-0.185, 0.325], z => steel([1.36, 0.04, 0.016], [-0.56, 0.852, z])),
+    steel([0.3, 0.012, 0.3], [0.34, 0.853, 0.07], { faces: { top: 'scanner_glass' } }), each([-0.18, 0.32], z => steel([0.7, 0.1, 0.012], [0.87, 0.853, z])), steel([0.012, 0.1, 0.5], [1.22, 0.853, 0.07]), white([0.6, 0.76, 0.46], [0.34, 0, -0.42], { tile: 0.8 }), steel([0.62, 0.03, 0.48], [0.34, 0.76, -0.42]),
+    tube('metal_brushed', 0.018, 2.05, [1.18, 0, -0.28], { sides: 8, tile: 0.3 }), white([0.3, 0.3, 0.1], [1.18, 2.02, -0.28], { faces: { front: 'till_number', back: 'till_number' } }), shift([0.34, 0.79, -0.42], about(180, till)), shift([0.62, 0.853, 0.22], about(12, reader)),
+  ]
+  const divider = x => box('plastic_red', [0.035, 0.035, 0.4], [x, 0.866, 0.07], { tile: 0.2 })
+  prop('checkout', desk, divider(-1.14))
+  prop('checkout_busy', desk, divider(-1.14), shift([-1.0, 0.866, 0.1], milk('semi')), shift([-0.78, 0.866, 0.06], about(8, loaf('white'))), shift([-0.55, 0.866, 0.14], about(-20, eggs())), shift([-0.36, 0.866, 0.02], can('cola', 330)), shift([-0.26, 0.866, 0.2], about(30, bar('kronk'))), shift([-0.14, 0.866, 0.02], about(-12, carton('tea'))), shift([0.9, 0.853, 0.07], carrier))
+  prop('checkout_self', white([0.8, 0.8, 0.5]), steel([0.82, 0.03, 0.52], [0, 0.8, 0]), steel([0.26, 0.01, 0.2], [-0.2, 0.828, 0.12], { faces: { top: 'scanner_glass' } }), white([0.34, 0.5, 0.12], [-0.2, 0.83, -0.18]), black([0.3, 0.45, 0.02], [-0.2, 1.05, -0.03], { turn: [-10, 0, 0], faces: { front: 'self_checkout_screen' } }), black([0.12, 0.03, 0.01], [-0.2, 0.92, -0.118]), shift([0.05, 0.83, 0.12], reader),
+    each([0.2, 0.36], x => tube('metal_brushed', 0.006, 0.42, [x, 0.83, -0.2], { sides: 6, tile: 0.2 })), steel([0.18, 0.012, 0.012], [0.28, 1.25, -0.2]), shift([0.26, 0.83, -0.02], carrier), tube('metal_brushed', 0.014, 0.4, [-0.34, 1.33, -0.2], { sides: 8, tile: 0.2 }), tube('neon_green', 0.03, 0.08, [-0.34, 1.73, -0.2], { sides: 10, tile: 0.2 }))
+  // The counter of a corner shop, with everything one buys without meaning to
+  prop('counter_shop', white([2, 0.92, 0.6], [0, 0, 0], { tile: 0.8 }), box('plastic_red', [2.02, 0.08, 0.01], [0, 0.78, 0.305], { tile: 0.5 }), box('laminate_oak', [2.1, 0.04, 0.72], [0, 0.92, 0.02], { tile: 0.8 }), panel('sticker_melfood', [0.5, 0.5], [0.66, 0.2, 0.302]), white([1.12, 0.014, 0.18], [-0.31, 0.345, 0.37]), range(0, 6).flatMap(i => shift([-0.76 + i * 0.18, 0.36, 0.37], outer(BARS[(i + 1) % 8]))),
+    shift([-0.1, 0.96, -0.02], about(180, till)), shift([0.2, 0.96, 0.22], about(8, reader)), shift([0.84, 0.96, 0], lollies), range(0, 3).flatMap(i => shift([0.36 + i * 0.16, 0.96, 0.2], outer(BARS[i * 3]))), range(0, 10).flatMap(i => shift([-0.9 + (i % 5) * 0.08, 0.96 + (i > 4 ? 0.0345 : 0), 0.26], gum(GUMS[Math.floor((i % 5) / 2)]))), [0, 1].flatMap(k => shift([-0.46, 0.96 + k * 0.0205, 0.27], about(6 - k * 14, mints))))
+
+  // Walls with holes in them, seen from both sides
+  const basket = (colour, handle = true) => [
+    box(`basket_${colour}`, [0.36, 0.21, 0.24], [0, 0, 0], { taper: [1.18, 1.18], double: true, faces: { top: null }, tile: 0.16 }), ...each([-1, 1], s => [box(`plastic_${colour}`, [0.44, 0.016, 0.014], [0, 0.205, s * 0.14], { tile: 0.2 }), box(`plastic_${colour}`, [0.014, 0.016, 0.294], [s * 0.213, 0.205, 0], { tile: 0.2 }), ...(handle ? [black([0.012, 0.14, 0.012], [s * 0.2, 0.21, 0], { turn: [0, 0, s * 10] })] : [])]),
+    ...(handle ? [black([0.38, 0.018, 0.022], [0, 0.346, 0])] : []),
+  ]
+  for (const colour of ['red', 'green']) prop(`basket_shop_${colour}`, basket(colour))
+  prop('basket_shop_full', basket('red'), shift([-0.11, 0.01, 0.02], milk('whole')), shift([0.05, 0.015, 0.045], about(6, loaf('wholemeal'))), shift([0.07, 0.01, -0.06], about(-8, carton('tea'))), shift([0.06, 0.135, 0.04], about(24, bar('zigga'))), shift([-0.04, 0.01, -0.07], can('cola', 330)))
+  prop('basket_stack', steel([0.46, 0.02, 0.32], [0, 0.05, 0]), wheels(0.2, 0.13, 0.025), range(0, 8).flatMap(i => shift([0, 0.07 + i * 0.05, 0], basket('red', i === 7))))
+  // A trolley, its handle toward the viewer
+  const trolley = [
+    box('trolley_wire', [0.46, 0.4, 0.78], [0, 0.46, -0.02], { taper: [1.14, 1.12], double: true, faces: { top: null }, tile: 0.16 }), each([-1, 1], s => [steel([0.02, 0.02, 0.88], [s * 0.262, 0.85, -0.02]), steel([0.02, 0.34, 0.02], [s * 0.2, 0.13, 0.28]), steel([0.02, 0.02, 0.8], [s * 0.21, 0.11, -0.04]), steel([0.02, 0.34, 0.02], [s * 0.2, 0.13, -0.36]), steel([0.02, 0.13, 0.02], [s * 0.262, 0.85, 0.42], { turn: [20, 0, 0] })]),
+    each([-0.46, 0.42], z => steel([0.54, 0.02, 0.02], [0, 0.85, z])), steel([0.42, 0.02, 0.02], [0, 0.11, -0.44]), wheels(0.21, 0.38, 0.05), tube('plastic_red', 0.017, 0.56, [0.28, 0.98, 0.465], { turn: [0, 0, 90], sides: 10, tile: 0.2 }),
+  ].flat(9)
+  prop('trolley', trolley)
+  prop('trolley_full', trolley, shift([-0.12, 0.47, -0.26], toilet), shift([0.12, 0.47, -0.26], carton('washing_powder')), shift([-0.15, 0.47, -0.08], milk('semi', 1.24)), shift([-0.02, 0.47, -0.08], milk('whole', 1.24)), shift([0.15, 0.47, 0.02], about(80, loaf('white'))), shift([-0.06, 0.47, 0.2], about(10, carton('nappies'))), shift([0.15, 0.585, 0.02], about(20, eggs())))
+  prop('trolley_row', range(0, 5).flatMap(i => shift([0, 0, 0.5 - i * 0.26], trolley)))
+
+  // Fittings with nothing on them, to fill as one likes, and the ends of aisles
+  const single = bay.flat(9)
+  prop('shelf_shop', single)
+  prop('shelf_shop_double', shift([0, 0, 0.22], single), about(180, shift([0, 0, 0.22], single)))
+  prop('fridge_shop', cooler('sign_chilled'), door)
+  const promo = (sign, goods) => [white([0.92, 1.6, 0.04], [0, 0, -0.2]), white([0.9, 0.12, 0.38]), each([0.12, 0.52, 0.92], y => [white([0.9, 0.025, 0.4], [0, y, 0]), box('plastic_yellow', [0.9, 0.035, 0.012], [0, y - 0.006, 0.205], { tile: 0.4 })]), panel(sign, [0.48, 0.72], [0, 1.28, -0.17]), each([-0.45, 0.45], x => white([0.02, 1.6, 0.04], [x, 0, -0.18])), goods]
+  prop('shelf_end', promo('poster_sale', []))
+  prop('shelf_end_offer', promo('poster_half_price', [fill(4, 0.88, 0.145, 0, () => carton('washing_powder'), [0.08], 4), [0, 1].flatMap(k => fill(6, 0.86, 0.545 + k * 0.141, 1, () => carton('tea'), [0, 0.12], 2)), fill(10, 0.86, 0.945, 2, i => biscuits(i < 5 ? 'oat' : 'chocolate'))]))
+  prop('shelf_end_sweets', promo('poster_two_for_one', [[0.145, 0.545].flatMap((y, k) => range(0, 5).flatMap(i => shift([(i - 2) * 0.17, y, 0.1], outer(BARS[(i + k * 5) % 8])))), [0, 1].flatMap(k => fill(5, 0.88, 0.945 + k * 0.079, 1, i => slab(SLABS[i % 4]), [0.06, 0.12], 2))]))
+  const trim = [0, 0, 0.02, 0.1], cover = (i, at) => box('magazine_covers', [0.2, 0.28, 0.006], at, { turn: [-14, 0, 0], crop: { front: [i / 4, 0, (i + 1) / 4, 1], back: [0.02, 0.4, 0.04, 0.5], left: trim, right: trim, top: trim, bottom: trim } })
+  prop('magazine', box('magazine_covers', [0.2, 0.006, 0.28], [0, 0, 0], { crop: { top: [0, 0, 0.25, 1], bottom: [0.5, 0, 0.75, 1], front: trim, back: trim, left: trim, right: trim } }))
+  prop('rack_magazines', each([-0.47, 0.47], x => box('wood_oak', [0.03, 1.5, 0.4], [x, 0, 0], { tile: 0.5 })), box('wood_oak', [0.92, 1.5, 0.02], [0, 0, -0.19], { tile: 0.5 }), range(0, 4).flatMap(j => [box('wood_oak', [0.92, 0.02, 0.22], [0, 0.18 + j * 0.31, 0.08 - j * 0.06], { tile: 0.5 }), box('wood_oak', [0.92, 0.04, 0.012], [0, 0.18 + j * 0.31, 0.19 - j * 0.06], { tile: 0.5 }), ...range(0, 8).map(i => cover(((i % 4) + j * 3) % 4, [((i % 4) - 1.5) * 0.222, 0.2 + j * 0.31, 0.155 - j * 0.06 - (i > 3 ? 0.02 : 0)]))]))
+  // Ice cream under sliding glass
+  prop('freezer_chest', white([1.5, 0.1, 0.72], [0, 0.06, 0]), black([1.46, 0.06, 0.66]), each([-1, 1], s => [white([1.5, 0.7, 0.06], [0, 0.16, s * 0.33]), white([0.06, 0.7, 0.6], [s * 0.72, 0.16, 0]), steel([1.5, 0.03, 0.06], [0, 0.858, s * 0.33]), steel([0.06, 0.03, 0.66], [s * 0.72, 0.858, 0]), panel('glass', [0.72, 0.6], [s * 0.345, 0.868 + s * 0.004, 0.3], { turn: [-90, 0, 0], tile: 0.6 }), steel([0.02, 0.012, 0.6], [s * 0.02, 0.866, 0])]), box('plastic_blue', [1.5, 0.1, 0.012], [0, 0.72, 0.362], { tile: 0.4 }), panel('sign_frozen_aisle', [0.84, 0.28], [0, 0.34, 0.363]), box('ice_frosted', [1.4, 0.02, 0.6], [0, 0.6, 0], { tile: 0.5 }),
+    range(0, 40).filter(i => i % 11 !== 4).flatMap(i => shift([((i % 10) - 4.5) * 0.135, 0.62 + (i % 10 < 8 && i % 3 === 0 ? 0.099 : 0), (Math.floor(i / 10) - 1.5) * 0.14], ice(ICES[Math.floor((i % 10) / 3.4)]))))
+
+  prop('cash_machine', steel([0.6, 1.62, 0.5], [0, 0, 0], { tile: 0.6 }), box('plastic_blue', [0.62, 0.21, 0.52], [0, 1.6, 0], { faces: { front: 'sign_cash' }, tile: 0.4 }), black([0.44, 0.24, 0.02], [0, 1.2, 0.25], { faces: { front: 'cash_machine_screen' } }), box('metal_plate_dark', [0.5, 0.03, 0.16], [0, 0.96, 0.32], { tile: 0.3 }), panel('till_keys', [0.26, 0.13], [-0.08, 0.992, 0.385], { turn: [-90, 0, 0] }), black([0.12, 0.03, 0.02], [0.16, 1.08, 0.25]), box('neon_green', [0.13, 0.008, 0.022], [0.16, 1.115, 0.25], { tile: 0.2 }), black([0.26, 0.035, 0.02], [0, 0.82, 0.25]))
+  const beaker = [tube('paper', 0.026, 0.09, [0, 0, 0], { top: 0.036, sides: 12, tile: 0.2 })], cup = [...beaker, tube('plastic_black', 0.038, 0.01, [0, 0.088, 0], { sides: 12, tile: 0.1 }), tube('cardboard', 0.0305, 0.034, [0, 0.026, 0], { top: 0.0345, sides: 12, open: 'both', tile: 0.2 })]
+  const brewer = [black([0.4, 0.6, 0.36], [0, 0, 0], { faces: { front: 'coffee_machine' } }), steel([0.24, 0.012, 0.08], [0, 0, 0.21]), ...shift([0, 0.012, 0.215], beaker)]
+  prop('coffee_cup', cup)
+  prop('coffee_machine', brewer)
+  prop('coffee_station', box('laminate_oak', [1.1, 0.86, 0.56], [0, 0, 0], { tile: 0.8 }), white([1.14, 0.04, 0.6], [0, 0.86, 0]), shift([-0.22, 0.9, -0.06], brewer), range(0, 3).flatMap(i => range(0, 5 - i).flatMap(j => shift([0.14 + i * 0.1, 0.9 + j * 0.022, 0], beaker))), shift([0.2, 0.9, 0.16], cup), shift([0.32, 0.9, 0.18], cup), white([1.14, 0.38, 0.03], [0, 1.62, -0.26]), each([-0.55, 0.55], x => white([0.03, 0.76, 0.03], [x, 0.88, -0.26])), panel('sign_coffee', [0.9, 0.3], [0, 1.66, -0.242]))
+  prop('microwave', white([0.48, 0.28, 0.34], [0, 0.01, 0]), black([0.32, 0.22, 0.004], [-0.06, 0.04, 0.17]), box('glass_smoked', [0.28, 0.17, 0.006], [-0.06, 0.065, 0.172], { tile: 0.3 }), panel('till_keys', [0.09, 0.12], [0.18, 0.08, 0.172]), steel([0.014, 0.2, 0.02], [0.115, 0.05, 0.184]))
+  prop('cabinet_hot_food', black([0.8, 0.86, 0.5]), steel([0.8, 0.04, 0.5], [0, 0.86, 0]), steel([0.8, 0.5, 0.02], [0, 0.9, -0.24]), each([-1, 1], s => [steel([0.02, 0.5, 0.02], [s * 0.39, 0.9, 0.23]), panel('glass', [0.48, 0.5], [s * 0.4, 0.9, 0], { turn: [0, s * 90, 0], tile: 0.5 })]), box('plastic_red', [0.82, 0.22, 0.5], [0, 1.4, 0], { tile: 0.4 }), panel('sign_hot_food', [0.6, 0.2], [0, 1.41, 0.252]), box('metal_grate', [0.76, 0.01, 0.42], [0, 1.14, 0], { tile: 0.3 }), box('light_panel', [0.7, 0.01, 0.06], [0, 1.385, 0.1], { tile: 0.3 }), panel('glass', [0.78, 0.5], [0, 0.9, 0.245], { tile: 0.5 }),
+    range(0, 16).filter(i => i % 7 !== 5).flatMap(i => shift([((i % 4) - 1.5) * 0.18, i > 7 ? 1.15 : 0.9, (i >> 2) % 2 ? 0.1 : -0.08], about((i * 31) % 30 - 15, i > 7 ? croissant : roll))))
+  // Two tubs of slush, always turning
+  prop('slush_machine', steel([0.5, 0.22, 0.4], [0, 0, -0.03]), black([0.46, 0.015, 0.14], [0, 0.02, 0.24]), panel('sign_chilled', [0.36, 0.12], [0, 0.06, 0.172]), each([['red', -0.12], ['blue', 0.12]], ([colour, x]) => [tube(`slush_${colour}`, 0.092, 0.3, [x, 0.33, -0.14], { turn: [90, 0, 0], sides: 14, tile: 0.2 }), tube('plastic_clear', 0.1, 0.31, [x, 0.33, -0.145], { turn: [90, 0, 0], sides: 14, tile: 0.2 }), black([0.05, 0.05, 0.05], [x, 0.24, 0.18]), black([0.016, 0.07, 0.016], [x, 0.28, 0.21], { turn: [20, 0, 0] }), white([0.2, 0.04, 0.32], [x, 0.43, 0])]))
+  // Glass over a bed of ice, for what is sold by weight
+  const rind = ['front', 'back', 'left', 'right'].map(side => [side, 'flesh_fat'])
+  prop('counter_deli', white([1.8, 0.78, 0.8], [0, 0, 0], { tile: 0.8 }), box('plastic_red', [1.82, 0.08, 0.01], [0, 0.66, 0.405], { tile: 0.5 }), panel('sign_meat', [0.9, 0.3], [0, 0.26, 0.402]), steel([1.8, 0.03, 0.8], [0, 0.78, 0]), box('ice_frosted', [1.72, 0.03, 0.6], [0, 0.81, 0.06], { tile: 0.5 }), steel([1.8, 0.03, 0.3], [0, 1.2, -0.25]), each([-0.88, 0.88], x => [steel([0.02, 0.4, 0.02], [x, 0.81, -0.38]), panel('glass', [0.5, 0.4], [x, 0.81, -0.15], { turn: [0, 90, 0], tile: 0.5, double: true })]), panel('glass', [1.8, 0.63], [0, 0.8, 0.39], { turn: [-50, 0, 0], tile: 0.6 }),
+    range(0, 6).map(i => box('cut_sirloin', [0.15, 0.022, 0.1], [-0.68 + (i % 3) * 0.2, 0.842, 0.02 + (i > 2 ? 0.16 : 0)], { faces: Object.fromEntries(rind) })), range(0, 10).map(i => lathe('sausage_raw', [[0, 0], [0.01, 0.004], [0.014, 0.014], [0.014, 0.136], [0.01, 0.146], [0, 0.15]], [-0.1 + i * 0.03, 0.856, 0.02], { turn: [90, 0, 0], sides: 8, tile: 0.06 })), range(0, 6).map(i => box(i % 2 ? 'food_bacon_smoked' : 'food_bacon_unsmoked', [0.2, 0.008, 0.07], [0.42 + (i % 2) * 0.24, 0.842, -0.02 + (i >> 1) * 0.1], { faces: Object.fromEntries(rind), crop: { top: [0, 0.22, 1, 0.5] } })))
+
+  for (const name of ['dairy', 'bakery', 'snacks', 'drinks', 'tins', 'cereal', 'household', 'pets', 'frozen_aisle', 'meat', 'produce', 'sweets', 'checkout']) prop(`sign_${name}`, black([1.24, 0.43, 0.03], [0, 0, 0], { faces: { front: `sign_${name}`, back: `sign_${name}` } }), each([-0.5, 0.5], x => tube('metal_brushed', 0.005, 0.5, [x, 0.43, 0], { sides: 6, tile: 0.2 })))
+  prop('sign_open', black([0.6, 0.3, 0.03], [0, 0, 0], { faces: { front: 'sign_open' } }))
+  for (const name of ['sale', 'two_for_one', 'half_price']) prop(`poster_${name}`, panel(`poster_${name}`, [0.5, 0.75], [0, 0, 0], { double: true }))
+  prop('poster_stand', each([1, -1], s => steel([0.6, 0.9, 0.02], [0, 0.02, s * 0.15], { turn: [s * -9, 0, 0], faces: { [s > 0 ? 'front' : 'back']: s > 0 ? 'poster_sale' : 'poster_two_for_one' } })), steel([0.62, 0.02, 0.04], [0, 0.9, 0]))
+  prop('sign_wet_floor', each([1, -1], s => box('plastic_yellow', [0.3, 0.6, 0.012], [0, 0, s * 0.11], { turn: [s * -10, 0, 0], tile: 0.2, faces: { [s > 0 ? 'front' : 'back']: 'sign_wet_floor' } })), box('plastic_yellow', [0.12, 0.03, 0.02], [0, 0.585, 0], { tile: 0.2 }))
+  prop('mop_bucket', box('plastic_yellow', [0.34, 0.3, 0.26], [0, 0.06, 0], { faces: { top: null }, double: true, taper: [1.14, 1.14], tile: 0.3 }), box('water_clear', [0.35, 0.01, 0.27], [0, 0.22, 0], { tile: 0.3 }), wheels(0.13, 0.09, 0.03), box('plastic_red', [0.14, 0.1, 0.28], [0.1, 0.33, 0], { tile: 0.2 }), tube('wood_pine', 0.013, 1.2, [-0.07, 0.2, 0], { turn: [-4, 0, 8], sides: 8, tile: 0.3 }), lathe('cotton_white', [[0.09, 0], [0.07, 0.08], [0.02, 0.15]], [-0.06, 0.13, 0], { sides: 9, tile: 0.1 }))
+  prop('security_gate', each([-0.75, 0.75], x => [box('plastic_grey', [0.08, 0.05, 0.5], [x, 0, 0], { tile: 0.3 }), box('plastic_clear', [0.03, 1.4, 0.36], [x, 0.05, 0], { tile: 0.4 }), each([-0.19, 0.19], z => box('plastic_grey', [0.05, 1.42, 0.04], [x, 0.04, z], { tile: 0.3 })), box('plastic_grey', [0.05, 0.05, 0.42], [x, 1.46, 0], { tile: 0.3 }), box('neon_blue', [0.052, 0.012, 0.3], [x, 1.505, 0], { tile: 0.3 })]))
+  // Sliding glass, part open
+  prop('door_automatic', steel([3, 0.22, 0.16], [0, 2.2, 0]), each([-1.47, 1.47], x => steel([0.06, 2.2, 0.16], [x, 0, 0])), black([0.14, 0.06, 0.06], [0, 2.22, 0.1]), each([-1, 1], s => [each([[1.08, 0.03], [0.76, -0.03]], ([x, z]) => [panel('glass', [0.72, 2.1], [s * x, 0.05, z], { tile: 0.8, double: true }), steel([0.74, 0.06, 0.03], [s * x, 0, z]), steel([0.74, 0.05, 0.03], [s * x, 2.15, z]), steel([0.04, 2.2, 0.03], [s * (x - 0.35), 0, z])]), panel('sticker_melfood', [0.3, 0.3], [s * 1.08, 1.2, 0.04], { double: true })]))
+  prop('security_camera', box('plastic_white', [0.08, 0.08, 0.02], [0, 0, 0], { tile: 0.1 }), tube('plastic_white', 0.012, 0.1, [0, 0.04, 0], { turn: [90, 0, 0], sides: 8, tile: 0.1 }), box('plastic_white', [0.07, 0.06, 0.18], [0, 0.01, 0.14], { turn: [16, 0, 0], tile: 0.2 }), tube('plastic_black', 0.022, 0.012, [0, 0.016, 0.224], { turn: [106, 0, 0], sides: 10, tile: 0.1 }))
+  prop('queue_barrier', each([-0.6, 0.6], x => [tube('metal_brushed', 0.15, 0.025, [x, 0, 0], { sides: 16, tile: 0.3 }), tube('metal_brushed', 0.025, 0.92, [x, 0.02, 0], { sides: 10, tile: 0.3 }), tube('plastic_black', 0.034, 0.07, [x, 0.91, 0], { sides: 10, tile: 0.2 })]), box('plastic_blue', [1.15, 0.05, 0.004], [0, 0.92, 0], { tile: 0.3 }))
+
+  const plank = (size, at) => box('wood_pine', size, at, { tile: 0.5 }), pallet = [...each([-0.45, 0, 0.45], x => plank([0.1, 0.1, 0.8], [x, 0.02, 0])), ...range(0, 6).map(i => plank([1.1, 0.02, 0.1], [0, 0.12, (i - 2.5) * 0.14])), ...each([-0.35, 0.35], z => plank([1.1, 0.02, 0.1], [0, 0, z]))]
+  const sealed = (x, y, z) => [box('cardboard', [0.36, 0.28, 0.38], [x, y, z], { tile: 0.5 }), box('paper', [0.1, 0.07, 0.002], [x + 0.08, y + 0.14, z + 0.191], { tile: 0.3 }), box('plastic_beige', [0.05, 0.002, 0.382], [x, y + 0.28, z], { tile: 0.3 })]
+  prop('pallet', pallet)
+  prop('pallet_stocked', pallet, range(0, 18).filter(i => i !== 14 && i !== 17).flatMap(i => sealed(((i % 3) - 1) * 0.365, 0.14 + Math.floor(i / 6) * 0.284, i % 6 > 2 ? 0.193 : -0.193)))
+  prop('roll_cage', steel([0.7, 0.03, 0.8], [0, 0.14, 0]), wheels(0.3, 0.35, 0.06), each([-1, 1], s => [panel('trolley_wire', [0.8, 1.45], [s * 0.34, 0.17, 0], { turn: [0, 90, 0], double: true, tile: 0.3 }), each([-0.39, 0.39], z => steel([0.025, 1.5, 0.025], [s * 0.34, 0.16, z]))]), panel('trolley_wire', [0.68, 1.45], [0, 0.17, -0.39], { double: true, tile: 0.3 }), range(0, 5).flatMap(i => sealed(0, 0.17 + (i >> 1) * 0.284, i % 2 ? 0.193 : -0.193)))
+  prop('crate_stack', range(0, 3).flatMap(i => shift([0, i * 0.18, 0], about(i * 3 - 3, crates.potatoes.filter(p => i === 2 || p.texture === 'wood_pine')))))
+}

@@ -5,14 +5,16 @@ import { OUTLINES } from '../scripts/lib/hull.js'
 
 const surfaces = JSON.parse(readFileSync(new URL('../src/textures/surfaces.json', import.meta.url), 'utf8'))
 const rounded = (v, k) => (typeof v === 'number' ? Math.round(v * k) / k + 0 : Array.isArray(v) ? v.map(n => rounded(n, k)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, n]) => n !== undefined).map(([key, n]) => [key, rounded(n, k)])) : v)
-// To the millimetre, and finer for what is alive
-const tidy = recipes => Object.fromEntries(Object.entries(recipes).map(([name, recipe]) => [name, rounded(recipe, recipe.rig ? 10000 : 1000)]))
+// To the millimetre, and finer for what is alive or fits in a hand
+const HELD = ['grocery', 'crisps', 'jars', 'cans', 'bottles', 'vorp', 'melfood', 'chilled', 'produce', 'sweets', 'bakery', 'everyday', 'store']
+const tidy = recipes => Object.fromEntries(Object.entries(recipes).map(([name, recipe]) => [name, rounded(recipe, recipe.rig || HELD.includes(recipe.group) ? 10000 : 1000)]))
 // Grain and strips follow the long side of a thing
 const grained = name => /^(wood_|laminate_|plywood$)/.test(name) || (surfaces[name]?.fit === 'strip' && !name.startsWith('curtain_'))
 const follow = (texture, size) => (grained(texture) ? { along: 'xyz'[size.indexOf(Math.max(...size))] } : {})
 const origin = [0, 0, 0]
 
 export const box = (texture, size, at = origin, extra) => ({ shape: 'box', texture, size, at, ...follow(texture, size), ...extra })
+export const pillow = (texture, size, at = origin, extra) => ({ shape: 'pillow', texture, size, at, ...extra })
 export const panel = (texture, size, at = origin, extra) => ({ shape: 'panel', texture, size, at, ...extra })
 export const lathe = (texture, profile, at = origin, extra) => ({ shape: 'lathe', texture, profile, at, ...extra })
 // Straight, or narrowing to another radius at the top
@@ -30,6 +32,7 @@ export const mirrored = parts => [parts].flat(9).filter(Boolean).map(p => {
   const [x, y, z] = p.at, out = { ...p, at: [-x, y, z], ...(p.turn && { turn: [p.turn[0], -p.turn[1], -p.turn[2]] }) }
   if (p.faces) out.faces = { ...p.faces, left: p.faces.right, right: p.faces.left }
   if (p.bone?.endsWith('_r')) out.bone = `${p.bone.slice(0, -1)}l`
+  if (p.shape === 'sheet') return { ...out, rows: p.rows.map(row => back(row).map(([a, b], i) => [a, b, row.at(-1 - i)[2]])) }
   if (p.shape !== 'hull') return out
   const shape = Array.isArray(p.outline) ? p.outline : OUTLINES[p.outline ?? 'block'](p.cut ?? 0.3), n = shape.length
   return { ...out, outline: back(shape), ribs: p.ribs.map(([a, w, h, u = 0, v = 0]) => [a, w, h, -u, v]), ...(p.bands && { bands: p.bands.map(b => ({ ...b, sides: b.sides.map(k => (n * 2 - 2 - k) % n) })) }) }
