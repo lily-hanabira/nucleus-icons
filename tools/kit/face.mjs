@@ -4,14 +4,14 @@
 // are shapes to cut out of a hair texture, written as hair_blonde@beard_full in a recipe, and eyes are shapes to cut out
 // of an iris
 import { ramps, ink, g1, g2, g3, g4, g5, g6, white, b1, b2, b3, b4, b5, b6, gr1, gr2, gr3, gr4, a1, a2, a3, a4, r1, r2, r3, r4, p1, p2, p3, p4, n1, n2, n3, n4, n5, k1, k2, k3 } from '../lib.mjs'
-import { clamp } from '../pixels.mjs'
-import { section, part, cells, field } from '../texture-lib.mjs'
+import { clamp, random } from '../pixels.mjs'
+import { section, part, cells, cracks, field } from '../texture-lib.mjs'
 import { tone, dome, up, soft, rough, fine } from './common.mjs'
 
 const [t1, t2, t3] = ramps.teal, clear = [[n3], 0, 0, { alpha: 0 }], EYE = 15.5, LID = 24
 const speck = cells(8001, 16, 16, { jitter: 1 }), wisp = field(8003, [20, 6], 2)
 // at gets u, how far out from the middle, and x on its own for what is on one side only
-const feature = (name, at, { alpha = 'cutout', rough: r = 0.5, depth = 0.6, ...opts } = {}) => part(name, [r, depth, { fit: 'face', alpha, lift: 0.2, ...opts }], (x, y) => at(Math.abs(x - 31.5), y, x) ?? clear)
+const feature = (name, at, { alpha = 'cutout', rough: r = 0.5, depth = 0.6, ...opts } = {}) => part(name, [r, depth, { fit: 'face', alpha, lift: 0.2, ...opts }], (x, y, [w, h] = opts.size ?? [64, 64]) => at(Math.abs((x + 0.5) * 64 / w - 32), (y + 0.5) * 64 / h - 0.5, x) ?? clear)
 
 section('eyes')
 {
@@ -76,6 +76,54 @@ section('eyes')
   iris('blind', [g3, g4, g5], { pupil: false })
   iris('red', [r1, r2, r3], { glow: 0.8 })
   iris('arcane', [t1, t2, t3], { glow: 1, pupil: false })
+}
+
+section('eyeball')
+{
+  // One eye from the front, as a picture four centimetres wide, for the balls that turn in the sockets of scripts/lib/visage.js.
+  // A dark ring round the iris, streaks toward the pupil, light pooling low and a white that is never quite white
+  const vein = cracks(8011, 4, 4, 0.04), streak = random(8012), fibres = Array.from({ length: 48 }, () => streak())
+  const ball = (name, ramp, { slit, pupil = true, deep = ink, ...opts } = {}) => part(`eyeball_${name}`, [0.12, 0.15, { fit: 'face', vary: 0, lift: 0, ...opts }], (x, y) => {
+    const u = x - 31.5, v = y - 31.5, d = Math.hypot(u, v), way = Math.floor(((Math.atan2(v, u) / Math.PI + 1) / 2) * 48) % 48
+    if (Math.hypot(u + 3, v + 4.2) < 1.5) return [[white], 0, 0.6]
+    if (pupil && (slit ? Math.abs(u) < 1.5 * Math.sqrt(Math.max(0, 1 - (v / 8) ** 2)) : d < 3.7)) return [[ink], 0, 0.6]
+    if (d < 9.2) return [d > 8 ? [deep, ramp[0]] : ramp, d > 8 ? 0.4 : 0.42 + (fibres[way] - 0.5) * 0.4 + (d < 5 ? 0.2 : 0) + v * 0.045, 0.6, opts.glow ? { glow: d > 8 ? ramp[0] : ramp.at(-1) } : {}]
+    const side = Math.abs(u) / 31.5
+    return [side > 0.55 && vein(x, y) > 0.35 ? [r4, n5] : [g5, n5, g6, white], 0.86 - side * 0.55 - Math.max(0, -v - 1) * 0.045, 0.5]
+  })
+  ball('blue', [b1, b2, b3, b4])
+  ball('grey', [g1, g2, g3, g4])
+  ball('green', [gr1, gr2, gr2, n3])
+  ball('hazel', [n1, a1, gr2, n3])
+  ball('brown', [ink, n1, n1, n2])
+  ball('dark', [ink, ink, n1, n1])
+  ball('violet', [p1, p2, p2, p3])
+  ball('amber', [n1, a1, a2, a3])
+  ball('cat', [gr1, gr2, gr3, a4], { slit: true })
+  ball('blind', [g3, g4, g5], { pupil: false, deep: g3 })
+  ball('red', [r1, r2, r3], { glow: 0.5 })
+  ball('arcane', [t1, t2, t3], { glow: 1, pupil: false })
+}
+
+section('lips')
+{
+  // A tint over the skin, so that lips suit every tone. The middle of the picture is where they meet
+  const line = field(8021, [26, 3], 2)
+  const lips = (name, ramp, strength, rough) => part(`lips_${name}`, [rough, 0.7, { fit: 'face', alpha: 'blend', lift: 0, soft: 1 }], (x, y) => {
+    const v = Math.abs(y - 31.5) / 31.5, u = Math.abs(x - 31.5) / 31.5, fold = line(x, y)
+    return [ramp, 0.5 + (y > 32 ? 0.22 * (1 - v) : -0.1) + (fold - 0.5) * 0.5, 0.6 + fold * 0.4, { alpha: clamp(strength * (1.12 - v ** 3 * 0.85) * (1 - u ** 6 * 0.6), 0, 1) }]
+  })
+  lips('bare', [r1, r1, k1, r3], 0.52, 0.42)
+  lips('red', [r1, r2, r2], 0.86, 0.26)
+  lips('pink', [k1, k2, k2], 0.74, 0.24)
+  lips('berry', [p1, r1, p2], 0.84, 0.26)
+  // What is behind them: a row of teeth from the left to the right, wide ones in the middle, with the biting edge at the bottom
+  const edges = [0, 3.4, 7.4, 11.6, 16, 20.6, 25.4, 31.5]
+  part('teeth_row', [0.16, 1.6, { fit: 'face', vary: 0 }], (x, y) => {
+    const u = Math.abs(x - 31.5), i = 7 - edges.findIndex(e => e > 31.5 - u), gap = Math.min(...edges.map(e => Math.abs(31.5 - e - u))), gum = 13 + Math.abs(Math.sin((31.5 - u) * 0.8)) * 5
+    if (y < gum) return [[r1, r3, k2], 0.5 + y * 0.02, 0.5]
+    return gap < 0.6 || (y > 60 && gap < 1.6) ? [[n1, n3], 0.5, 0] : [[n3, n4, n5, g6], 0.95 - i * 0.07 - (y < gum + 6 ? 0.25 : 0), 0.9]
+  })
 }
 
 section('feature')
@@ -188,8 +236,8 @@ section('feature')
 section('haircut')
 {
   // Beards, on the wide layout. The edge comes from the strands, and thins out
-  const beard = (name, at, dense = 1.5) => part(`beard_${name}`, [0.8, 1, { fit: 'face', alpha: dense < 1 ? 'blend' : 'cutout', lift: 0.2 }], (x, y) => {
-    const u = Math.abs(x - 31.5), a = clamp(at(u, y) * 0.5 + (wisp(x, y) - 0.5) * 1.1 + 0.35, 0, 1) * dense
+  const beard = (name, at, dense = 1.5) => part(`beard_${name}`, [0.8, 1, { fit: 'face', alpha: dense < 1 ? 'blend' : 'cutout', lift: 0.2, size: [128, 128] }], (i, j) => {
+    const x = (i - 0.5) / 2, y = (j - 0.5) / 2, u = Math.abs(x - 31.5), a = clamp(at(u, y) * 0.5 + (wisp(i % 64, j % 64) - 0.5) * 1.1 + 0.35, 0, 1) * dense
     return at(u, y) > -1.5 && a > (dense < 1 ? 0.12 : 0.5) ? [[ink, n1, n2], 0.5, 0.8, { alpha: dense < 1 ? clamp(a, 0, 1) : 1 }] : clear
   })
   // Each gives how far inside the beard a pixel is. The lips stay clear
@@ -210,15 +258,15 @@ section('haircut')
   }
   const cut = (name, stops, { top = () => 0, ragged = 3, short = 2 } = {}) => feature(`haircut_${name}`, (u, y, x) => {
     const a = (u / 32) * 180
-    return y < ramped(stops, a) - short * (a > 44 && a < 112 ? 4 : 1) + (wisp(x, 8) - 0.5) * ragged && y >= top(a, x) ? [[ink, n1, n2], 0.5, 0.6] : null
-  }, { depth: 1 })
+    return y < ramped(stops, a) - short * (a > 44 && a < 112 ? 4 : 1) + ((wisp(x % 64, 8) - 0.5) * 0.4 + ((Math.abs(Math.sin(x * 12.9898 + Math.round(y * 2) * 78.233)) * 43758.5453) % 1) - 0.5) * ragged * 1.3 && y >= top(a, x) ? [[ink, n1, n2], 0.5, 0.6] : null
+  }, { depth: 1, size: [256, 128] })
   cut('cropped', [[0, 17], [30, 16], [50, 19], [63, 28], [76, 37], [92, 37], [104, 38], [120, 47], [180, 50]], { ragged: 1.5 })
   cut('fringe', [[0, 23], [45, 24], [60, 32], [74, 40], [95, 39], [120, 50], [180, 53]], { ragged: 6 })
-  cut('parted', [[0, 13], [20, 13], [45, 18], [60, 30], [74, 39], [95, 38], [120, 50], [180, 53]])
-  cut('long', [[0, 13], [25, 14], [42, 19], [60, 30], [76, 48], [84, 64], [180, 64]])
+  cut('parted', [[0, 17], [20, 17], [45, 20], [60, 30], [74, 39], [95, 38], [120, 50], [180, 53]])
+  cut('long', [[0, 19], [12, 18], [25, 18], [42, 21], [60, 30], [76, 48], [84, 64], [180, 64]])
   cut('bob', [[0, 20], [40, 20], [60, 30], [76, 46], [90, 52], [180, 55]], { ragged: 4 })
   cut('receding', [[0, 15], [14, 13], [25, 8], [42, 12], [62, 27], [78, 37], [100, 37], [120, 48], [180, 51]], { ragged: 1.5 })
-  cut('balding', [[0, 0], [60, 0], [70, 34], [100, 36], [120, 48], [180, 50]], { top: a => (a > 60 ? 18 : 64), ragged: 2, short: 0 })
+  cut('balding', [[0, 0], [54, 0], [60, 34], [70, 35], [100, 36], [120, 48], [180, 50]], { top: a => (a > 56 ? Math.max(18, 38 - (a - 56) * 0.9) : 64), ragged: 2, short: 0 })
   cut('tonsure', [[0, 19], [50, 20], [66, 30], [78, 36], [100, 36], [120, 47], [180, 50]], { top: () => 9, ragged: 2, short: 0 })
   cut('undercut', [[0, 16], [45, 16], [60, 19], [180, 24]], { short: 0 })
   cut('widows_peak', [[0, 19], [9, 15], [30, 14], [50, 20], [64, 31], [78, 39], [95, 38], [120, 50], [180, 53]], { ragged: 1 })

@@ -11,7 +11,11 @@ import { shade } from './lib/material.js'
 import { build, needed, neededBy, scene, shown, whole } from './lib/mesh.js'
 import { portrait, stage } from './lib/stage.js'
 import { head, person } from './lib/person.js'
-import { ACTIONS, MOVES } from './lib/humanoid.js'
+import { ACTIONS, MOVES, measure } from './lib/humanoid.js'
+import { posed } from './lib/rig.js'
+import { perform, together, wound } from './lib/performer.js'
+import { handler } from './lib/handling.js'
+import { DEMOS, gathered, partsOf, standing } from './lib/demos.js'
 import { needs, view } from './lib/world.js'
 import { SIZE, compose as composeScene } from './lib/scene.js'
 import { listSprites, listTextures, loadArt, loadMaterial, loadScene, loadSprite, readIndexed } from './lib/sheet.js'
@@ -217,7 +221,7 @@ const looks = [
   { face: 'youth', skin: 'freckled', iris: 'green', eyes: 'lashes', hair: 'auburn', cut: 'pigtails', mouth: 'smile', nose: 'button' }, { face: 'masculine_sharp', skin: 'golden', iris: 'dark', eyes: 'narrow', hair: 'black', cut: 'topknot', brows: 'straight' },
   { face: 'elder_masculine', skin: 'olive', iris: 'brown', eyes: 'tired', hair: 'grey', cut: 'balding', beard: 'short', mouth: 'frown', marks: ['wrinkles_brow', 'wrinkles_eyes', 'wrinkles_mouth'] }, { face: 'feminine_soft', skin: 'tan', iris: 'blue', hair: 'blonde', cut: 'bob', worn: 'glasses_round', mouth: 'smile' },
   { face: 'feminine', skin: 'deep', iris: 'brown', eyes: 'lashes', hair: 'curly_black', cut: 'afro', mouth: 'grin', marks: ['dimples'] }, { face: 'masculine', skin: 'umber', iris: 'amber', hair: 'black', cut: 'cropped', beard: 'full', brows: 'thick' },
-  { face: 'feminine_sharp', skin: 'porcelain', iris: 'violet', eyes: 'upturned', hair: 'white', cut: 'long', ears: 'elf', mouth: 'smirk', nose: 'button' }, { face: 'masculine_heavy', skin: 'green', iris: 'red', eyes: 'narrow', brows: 'angry', hair: 'black', cut: 'mohawk', ears: 'pointed', mouth: 'fangs', nose: 'broad', marks: ['warpaint', 'scar_eye'] },
+  { face: 'feminine_sharp', skin: 'porcelain', iris: 'violet', eyes: 'upturned', hair: 'white', cut: 'long', ears: 'elf', mouth: 'smirk', nose: 'button' }, { face: { like: 'masculine_heavy', brute: 0.85, jaw: 0.3 }, skin: 'green', iris: 'red', eyes: 'narrow', eyed: 0.86, brows: 'heavy', lips: 'heavy_jaw', hair: 'black', cut: 'mohawk', ears: 'pointed', mouth: 'fangs', nose: 'bulbous', marks: ['warpaint', 'scar_eye'] },
   { face: 'gaunt', skin: 'undead', iris: 'blind', eyes: 'wide', hair: 'grey', cut: 'balding', mouth: 'teeth' }, { face: 'elder_feminine', skin: 'golden', iris: 'brown', hair: 'white', cut: 'bun', mouth: 'smile', marks: ['wrinkles_brow', 'wrinkles_eyes'] },
 ]
 const faces = looks.map(look => {
@@ -242,3 +246,56 @@ const hands = { hold: 'mug', carry: 'briefcase', staff: 'staff', guard: ['sword'
 const actor = (i, gear = []) => person({ face: i % 2 ? 'feminine' : 'masculine', cut: i % 2 ? 'ponytail' : 'swept', hair: ['brown', 'auburn', 'black', 'blonde'][i % 4], skin: ['fair', 'brown', 'golden', 'deep', 'tan'][i % 5], top: 'garment_tunic', sleeve: ['cotton_blue', 'homespun_green', 'cotton_red'][i % 3], legs: 'suede', feet: 'leather_brown', gear })
 const acts = [...Object.entries(MOVES).map(([move, { seconds }], i) => [actor(i), { move, seconds: seconds * 0.3 }]), ...Object.entries(ACTIONS).map(([action, { seconds, hit = 0.45 }], i) => [actor(i, [hands[action] ?? []].flat()), { action, seconds: seconds * hit }])]
 mosaic(acts.map(([who, play]) => still(who, play, { width: 144, height: 144, tall: 2.25, mid: 0.98 })), 144, 144, 12, 1, 'moves.png', true)
+
+// Instrument sampler: every way to have one, and most of what can be done with it
+const band = [
+  { who: { face: 'feminine', cut: 'afro', hair: 'black', skin: 'deep', top: 'garment_hoodie', sleeve: 'wool_grey', legs: 'denim' }, prop: 'piano_grand_digital', stool: 'piano_bench', play: { tune: 'waltz', seconds: 2 }, yaw: -120, tall: 2.5 },
+  { who: { face: 'masculine', cut: 'swept', hair: 'black', top: 'garment_shirt_flannel', sleeve: 'flannel_plaid', legs: 'denim' }, prop: 'piano_upright_parlour', stool: 'piano_stool', play: { act: 'chords', seconds: 1.4 }, yaw: -132, tall: 2.2 },
+  { who: { face: 'feminine', cut: 'bob', hair: 'auburn', skin: 'fair', top: 'garment_tshirt', sleeves: 'short', legs: 'denim', feet: 'shoe_canvas' }, prop: 'piano_electric_standing', play: { act: 'glide', seconds: 0.9 }, yaw: 58, tall: 2.2 },
+  { who: { species: 'child', cut: 'cropped', hair: 'brown', top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }, prop: 'piano_upright_spinet', stool: 'piano_stool', play: { act: 'scale', seconds: 1.2 }, yaw: -118, tall: 2 },
+  { who: { face: 'masculine', cut: 'topknot', hair: 'brown', skin: 'tan', beard: 'full', top: 'garment_shirt_flannel', sleeve: 'flannel_plaid', legs: 'denim' }, prop: 'guitar_dreadnought', stool: 'piano_stool', play: { act: 'pick', tune: 'folk', seconds: 1.6 }, yaw: 20, tall: 1.6, mid: 0.8 },
+  { who: { face: 'feminine', cut: 'ponytail', hair: 'blonde', top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }, prop: 'guitar_electric_double', play: { act: 'strum', tune: 'blues', seconds: 1.1 }, yaw: 16, tall: 1.6, mid: 1.05 },
+  { who: { face: 'masculine', cut: 'mohawk', hair: 'black', skin: 'brown', top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }, prop: 'guitar_electric_vee', play: { act: 'solo', seconds: 2.2 }, yaw: 30, tall: 1.6, mid: 1.05 },
+  { who: { species: 'ogre', top: 'garment_tunic', sleeve: 'linen_natural', legs: 'suede' }, prop: 'guitar_parlour', play: { way: 'strap', seconds: 0.8 }, yaw: 20, tall: 2.4, mid: 1.4 },
+  { who: { face: 'feminine', cut: 'long', hair: 'auburn', top: 'garment_hoodie', sleeve: 'wool_grey', legs: 'denim' }, prop: 'guitar_electric_carved', play: { act: 'take', seconds: 1.25 }, yaw: -50, tall: 2.1 },
+  { who: { face: 'masculine', cut: 'swept', hair: 'brown', top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }, prop: 'guitar_classical', play: { way: 'back', move: 'walk', seconds: 0.4 }, yaw: 150, tall: 2.1 },
+  { who: { face: 'feminine', cut: 'bob', hair: 'black', skin: 'golden', top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }, prop: 'guitar_jumbo', play: { way: 'carry', move: 'walk', seconds: 0.8 }, yaw: -50, tall: 2.1 },
+  { who: { face: 'masculine', cut: 'cropped', hair: 'black', skin: 'umber', top: 'garment_shirt_flannel', sleeve: 'flannel_plaid', legs: 'denim' }, prop: 'guitar_electric_hollow', play: { act: 'tune', seconds: 2 }, yaw: 30, tall: 1.6, mid: 1.05 },
+]
+const played = band.map(({ who: look, prop, stool, play, yaw, tall, mid = 0.85 }) => {
+  const who = person(look), made = props[prop], skin = build(who.parts, fits), a = (yaw * Math.PI) / 180, seat = stool ? props[stool].parts : []
+  const triangles = [...together(skin, who.rig, build(made.parts, fits), made.rig, perform(who.rig, made.rig, play)), ...(stool ? wound(build(seat, fits), skin, who.rig) : [])]
+  const art = loadArt(join(ROOT, 'src'), { textures: [...new Set([...needed(who.parts, who.rig), ...needed([...made.parts, ...seat])])], sprites: [] })
+  return color(stage(triangles, art, { width: 240, height: 240, fov: 24, eye: [Math.sin(a) * tall * 2.4, mid + tall * 0.4, Math.cos(a) * tall * 2.4], look: [0, mid, 0.15], sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [-0.5, 0.8, 0.6], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 }), 240)
+})
+mosaic(played, 240, 240, 6, 1, 'instruments.png', true)
+
+// Handling sampler: six moments of each job, one job to a row
+const jobs = [['shop', { face: 'feminine', cut: 'bob', hair: 'auburn', skin: 'fair' }], ['plug', { face: 'masculine', cut: 'swept', hair: 'black', skin: 'tan' }], ['sledgehammer', { species: 'dwarf', beard: 'full' }], ['sword', { face: 'feminine', cut: 'ponytail', hair: 'black', skin: 'brown' }], ['bat', { species: 'goblin' }]]
+const handled = jobs.flatMap(([job, look]) => {
+  const who = person({ top: 'garment_tshirt', sleeves: 'short', legs: 'denim', ...look }), foe = person({ species: 'orc', top: 'garment_tunic', sleeve: 'linen_natural', legs: 'suede' }), me = handler(who.rig), set = DEMOS[job].set(me, { rig: who.rig, foe, props }), still = set.still ?? [], frames = []
+  let met = null
+  while (me.busy && frames.length < 2400) {
+    const { stance, events } = me.step(1 / 60)
+    met ??= events.some(e => e.kind === 'hit') ? frames.length : null
+    frames.push({ stance, things: new Map([...me.things].map(([id, { at, axes }]) => [id, { id, at, axes }])) })
+  }
+  const names = [...new Set([...me.things.keys(), ...still.map(s => s.prop)])], skins = Object.fromEntries(names.map(name => [name, build(partsOf(name, props), fits)])), body = build(who.parts, fits), theirs = set.foe ? posed(build(foe.parts, fits), foe.rig, { stance: {} }) : []
+  const art = loadArt(join(ROOT, 'src'), { textures: [...new Set([...needed(who.parts, who.rig), ...(set.foe ? needed(foe.parts, foe.rig) : []), ...names.flatMap(name => needed(partsOf(name, props)))])], sprites: [] })
+  const moments = met === null ? [0.08, 0.25, 0.42, 0.58, 0.75, 0.92].map(t => Math.floor(t * frames.length)) : [-45, -24, -10, 0, 14, 34].map(n => Math.max(0, met + n)), tall = measure(who.rig).tall, mid = (set.foe ? 1.1 : 0.95) * tall, far = (set.foe ? 5.6 : 4.2) * tall, ahead = set.foe ? set.foe.at[2] / 2 : 0.35
+  return moments.map(n => color(stage([...gathered(posed(body, who.rig, { stance: frames[n].stance }), { where: me.where, things: frames[n].things }, still, name => skins[name]), ...(set.foe ? standing(theirs, set.foe) : [])], art, { width: 240, height: 240, fov: 28, eye: [-0.8 * far, mid + 0.18 * far, ahead + 0.6 * far], look: [0, mid, ahead], sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [-0.9, 1, 0.5], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 }), 240))
+})
+mosaic(handled, 240, 240, 6, 1, 'handling.png', true)
+
+// Wiring sampler: a cabinet from both sides, the same after its switch is torn out, and a lead on the floor
+const torn = w => {
+  w.take('switch')
+  w.move('switch', [-0.75, 0, 0.25], { force: 3000 })
+}
+const wiredUp = [['network_room', [-0.75, 1.2, 0.35], [-1.2, 0.72, -1.2]], ['network_room', [-1.65, 1.45, -2.2], [-1.25, 0.75, -1.3]], ['network_room', [0.1, 1.3, 1.5], [-1, 0.5, -0.8], torn], ['music_room', [0.5, 1.1, 0.2], [2.6, 0.5, -2.2]]].map(([name, eye, look, change]) => {
+  const place = places[name], at = scene(place, props, fits), art = loadArt(join(ROOT, 'src'), { textures: neededBy(place, props), sprites: [] })
+  at(1, eye)
+  change?.(at.wiring)
+  return color(stage(at(1, eye), art, { ...place, eye, look, seconds: 1, width: 480, height: 340 }), 480)
+})
+mosaic(wiredUp, 480, 340, 2, 1, 'wiring.png', true)

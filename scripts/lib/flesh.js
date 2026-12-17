@@ -12,10 +12,12 @@ const shaped = ({ at, profile, bumps = [], stretch: [sx, , sz] = [1, 1, 1] }) =>
     const i = profile.findIndex(([, h]) => h > y), [r0, y0] = profile[i > 0 ? i - 1 : i ? profile.length - 1 : 0], [r1, y1] = profile[i > 0 ? i : 0]
     return i > 0 ? mix(r0, r1, (y - y0) / (y1 - y0)) : r0
   }
-  // Where a point would be without the bumps
+  // Where a point would be without the bumps. It is worked out more closely near the neckline, which is cut to a line
+  const top = profile.at(-1)[1], tall = top > 1.5 * Math.max(...profile.map(([r]) => r))
   const inner = p => {
     const q = sub(p, at)
-    return sub(q, nudge(sub(q, nudge(q, bumps)), bumps))
+    const again = guess => sub(q, nudge(guess, bumps)), rough = again(again(q)), k = clamp((q[1] / top - 0.68) / 0.14, 0, 1)
+    return tall && k ? again(again(rough)).map((v, i) => mix(rough[i], v, k)) : rough
   }
   return { inner, wide, far: (x, y, z) => {
     const q = inner([x, y, z])
@@ -140,7 +142,7 @@ const laid = ({ path, tile = 0.4, round = 2, plane }) => {
 
 // Clothes are sewn: every line is a piece of cloth of its own, cut cleanly where it meets the next and at its ends, over one
 // skin without a break. A piece has follow: { from, way, stops }, the bones along it, and a piece round a body takes its
-// texture as a lathe does. ends are planes to cut at, as { at, way }, and give is how widely two pieces share a fold
+// texture as a lathe does. ends are planes to cut at, as { at, way }, or a height before the bumps as { level }, and give is how widely two pieces share a fold
 const along = ({ from, way, stops, split }) => p => {
   const c = dot(sub(p, from), way), i = stops.findIndex(([, at]) => at > c), k = i > 0 ? (c - stops[i - 1][1]) / (stops[i][1] - stops[i - 1][1]) : 0, left = split && clamp(0.5 + p[0] / split / 2, 0, 1)
   return (i > 0 ? [[stops[i - 1][0], 1 - k], [stops[i][0], k]] : [[stops.at(i)[0], 1]]).flatMap(([name, w]) => (name.endsWith('_') ? [[`${name}r`, w * (1 - left)], [`${name}l`, w * left]] : [[name, w]]))
@@ -149,9 +151,9 @@ const wrapped = ({ body, tile = 1, fit }) => {
   const { profile, stretch: [sx, , sz] = [1, 1, 1] } = body, { inner } = shaped(body), ups = [0]
   for (const [i, [r, y]] of profile.slice(1).entries()) ups.push(ups[i] + Math.hypot(r - profile[i][0], y - profile[i][1]))
   const long = ups.at(-1), whole = Math.max(...profile.map(([r]) => r)) * TAU, [ru, rv] = fit === 'face' || fit === 'globe' ? [1, 1] : fit === 'strip' ? [Math.max(1, Math.round(whole / long)), 1] : [Math.max(1, Math.round(whole / tile)), long / tile]
-  return { round: ru, lay: p => {
-    const [x, y, z] = inner(p), i = clamp(profile.findIndex(([, h]) => h > y), 1, profile.length - 1), t = y > profile.at(-1)[1] ? 1 : clamp((y - profile[i - 1][1]) / (profile[i][1] - profile[i - 1][1]), 0, 1)
-    return [(Math.atan2(x / sx, z / sz) / TAU + 0.5) * ru, (1 - mix(ups[i - 1], ups[i], t) / long) * rv]
+  return { round: ru, height: p => inner(p)[1], lay: p => {
+    const [x, y, z] = inner(p), over = profile.findIndex(([, h]) => h > y), i = over < 0 ? profile.length - 1 : Math.max(1, over), t = y > profile.at(-1)[1] ? 1 : clamp((y - profile[i - 1][1]) / (profile[i][1] - profile[i - 1][1]), 0, 1)
+    return [(Math.atan2(x / sx, z / sz) / TAU + 0.5) * ru, Math.max(0.008, 1 - mix(ups[i - 1], ups[i], t) / long) * rv]
   } }
 }
 // What is left of a shape with corners { p, n, d } where side is not below zero
@@ -172,11 +174,11 @@ function sewn(part, fits) {
     return [...shares]
   }
   const known = new Map(), held = c => known.get(c) ?? known.set(c, weights(c)).get(c)
-  return faces.flatMap(ids => pieces.flatMap(({ texture, ends, round, lay }, i) => {
+  return faces.flatMap(ids => pieces.flatMap(({ texture, ends, round, lay, height }, i) => {
     let shape = ids.map(k => spots[k])
     const others = pieces.map((_, k) => k).filter(k => k !== i)
     for (const k of others) if (shape.length) shape = shape.every(c => c.d[k] >= c.d[i]) ? shape : trim(shape, c => c.d[k] - c.d[i])
-    for (const { at, way } of ends) if (shape.length) shape = trim(shape, c => -dot(sub(c.p, at), way))
+    for (const { at, way, level } of ends) if (shape.length) shape = trim(shape, c => (level === undefined ? -dot(sub(c.p, at), way) : level - height(c.p)))
     if (shape.length < 3) return []
     const uv = shape.map(c => lay(c.p)), first = Math.max(...uv.map(([u]) => u)), t = uv.map(([u, v]) => [first - u > round / 2 ? u + round : u, v])
     return shape.slice(2).map((_, k) => [0, k + 1, k + 2]).map(list => ({ p: list.map(k => shape[k].p), n: list.map(k => shape[k].n), t: list.map(k => t[k]), texture, double: part.double, weights: list.map(k => held(shape[k])) }))
@@ -188,7 +190,11 @@ export function flesh(part, fits) {
   if (grownOnce.has(part.blobs)) return grownOnce.get(part.blobs)
   if (part.sewn) return grownOnce.set(part.blobs, sewn(part, fits)).get(part.blobs)
   const { blobs, lines, patches = [], texture, cell } = part, { points, faces } = grown(part), hold = held(blobs), solid = blobs.filter(b => !b.hollow), fars = solid.map(reach), lay = lines.map(laid), boned = blobs.some(b => b.bone)
-  const weights = boned && points.map(({ p }) => hold(p))
+  // A part of it that says follow is held along its length, as a sleeve is
+  const led = lines.map(l => l.follow && along(l.follow)), weights = boned && points.map(({ p }) => {
+    const near = led.some(Boolean) && fars.reduce((b, far, i) => (far(...p) < b.d ? { d: far(...p), i } : b), { d: Infinity }), lead = near && led[solid[near.i].line ?? 0]
+    return lead ? lead(p) : hold(p)
+  })
   const triangles = faces.map(ids => {
     const p = ids.map(i => points[i].p), middle = [0, 1, 2].map(k => (p[0][k] + p[1][k] + p[2][k]) / 3), near = fars.reduce((b, far, i) => {
       const d = far(...middle)

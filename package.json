@@ -7,11 +7,11 @@
   "license": "SEE LICENSE IN LICENSE",
   "scripts": {
     "build": "node scripts/build.js && node scripts/motion.js && node scripts/wallpapers.js && node scripts/scenes.js && node scripts/textures.js && node scripts/sprites.js && node scripts/kit.js",
-    "check": "node scripts/build.js --check && node scripts/motion.js --check && node scripts/wallpapers.js --check && node scripts/scenes.js --check && node scripts/textures.js --check && node scripts/sprites.js --check && node scripts/kit.js --check",
+    "check": "node scripts/build.js --check && node scripts/motion.js --check && node scripts/wallpapers.js --check && node scripts/scenes.js --check && node scripts/textures.js --check && node scripts/sprites.js --check && node scripts/kit.js --check && node scripts/acts.js",
     "draw": "node tools/draw.mjs",
     "preview": "node tools/preview.mjs",
     "contents": "node scripts/contents.js",
-    "showcase": "node scripts/showcase.js",
+    "showcase": "node --max-old-space-size=8192 scripts/showcase.js",
     "storybook": "node scripts/build.js && storybook dev -p 6006",
     "build-storybook": "node scripts/build.js && storybook build"
   },

@@ -3,16 +3,20 @@
 // walk, wave and fight with the same clips. Hands are given from the middle of the line between the shoulders and turn with the
 // chest. The right side comes first and is at -x, as everyone faces +z
 import { add, aimed, angles, axes, back, between, blended, clamp, deg, ease, inside, keys, limbed, mix, on, step, sub, through, times, unit, wave, along, dot } from './bones.js'
+import { features } from './visage.js'
+import { FLAT, handBones, spread, tipOf } from './hand.js'
+import { gripOf, heldAxes } from './grip.js'
 
 // How a body differs from a human one, as shares of it. tall is for all of it
 export const SPECIES = {
   human: {},
+  child: { tall: 0.76, legs: 0.92, torso: 0.96, shoulders: 0.9, girth: 0.9, limbs: 0.9, head: 1.22, neck: 0.85 },
   elf: { tall: 1.05, legs: 1.05, shoulders: 0.94, girth: 0.9, limbs: 0.88, head: 0.95, neck: 1.5 },
   dwarf: { tall: 0.84, legs: 0.7, torso: 0.98, arms: 0.92, shoulders: 1.2, hips: 1.2, girth: 1.28, limbs: 1.35, head: 1.34, hands: 1.25, feet: 1.25, neck: 0.4 },
   gnome: { tall: 0.62, legs: 0.74, torso: 0.9, arms: 0.95, shoulders: 1, hips: 1.1, girth: 1.12, limbs: 1.1, head: 1.65, hands: 1.35, feet: 1.4, neck: 0.5 },
   goblin: { tall: 0.7, legs: 0.85, torso: 0.85, arms: 1.22, shoulders: 0.95, girth: 0.92, limbs: 0.82, head: 1.4, hands: 1.35, feet: 1.4, neck: 0.8, stoop: 16 },
-  orc: { tall: 1.1, legs: 0.94, torso: 1.05, arms: 1.12, shoulders: 1.32, hips: 1.1, girth: 1.22, limbs: 1.35, head: 1.08, hands: 1.3, feet: 1.2, neck: 0.5, stoop: 9 },
-  ogre: { tall: 1.5, legs: 0.82, torso: 1.12, arms: 1.15, shoulders: 1.4, hips: 1.4, girth: 1.6, limbs: 1.55, head: 0.95, hands: 1.35, feet: 1.3, neck: 0.2, stoop: 11 },
+  orc: { tall: 1.1, legs: 0.94, torso: 1.05, arms: 1.12, shoulders: 1.32, hips: 1.1, girth: 1.22, limbs: 1.35, head: 1.18, hands: 1.3, feet: 1.2, neck: 0.5, stoop: 9 },
+  ogre: { tall: 1.5, legs: 0.82, torso: 1.12, arms: 1.15, shoulders: 1.4, hips: 1.4, girth: 1.6, limbs: 1.55, head: 1.36, hands: 1.35, feet: 1.3, neck: 0.2, stoop: 11 },
   troll: { tall: 1.22, legs: 1.05, arms: 1.26, shoulders: 1.12, girth: 0.95, limbs: 0.95, head: 1.05, hands: 1.35, feet: 1.45, neck: 1.1, stoop: 20 },
   giant: { tall: 2.3, shoulders: 1.15, girth: 1.1, limbs: 1.15, head: 0.85, hands: 1.1, feet: 1.1 },
   alien: { tall: 0.92, legs: 1.06, torso: 0.82, arms: 1.15, shoulders: 0.74, hips: 0.78, girth: 0.72, limbs: 0.62, head: 1.35, hands: 1.2, feet: 0.95, neck: 1.6 },
@@ -27,7 +31,7 @@ export function measure(rig) {
   const { tall = 1, legs = 1, torso = 1, arms = 1, shoulders = 1, hips = 1, girth = 1, limbs = 1, head = 1, hands = 1, feet = 1, neck = 1, stoop = 0, weight = 0, muscle = 0 } = rig, leg = tall * legs, t = tall * torso, arm = tall * arms, ankle = 0.09 * tall * feet, fat = Math.max(0, weight)
   const m = {
     tall, leg, torso: t, arm, stoop, ankle, hip: ankle + 0.81 * leg, hipWide: 0.085 * tall * hips * (1 + fat * 0.12), shoulder: [0.166 * tall * shoulders * (1 + muscle * 0.06 + fat * 0.04), 0.332 * t], thigh: 0.4065 * leg, shin: 0.4085 * leg,
-    upper: 0.28 * arm, fore: 0.225 * arm, palm: 0.055 * tall * hands, neck: 0.43 * t + (neck - 1) * 0.05 * tall, head: tall * head, hands: tall * hands, feet: tall * feet, seat: 0.1 * tall * girth, spare: fat * 0.075 * tall + (hips * girth - 1) * 0.05 * tall, saddle: 0.46, ...(rig.saddle && { saddle: rig.saddle }),
+    upper: 0.28 * arm, fore: 0.225 * arm, palm: 0.06 * tall * hands, neck: 0.43 * t + (neck - 1) * 0.05 * tall, head: tall * head, hands: tall * hands, feet: tall * feet, seat: 0.1 * tall * girth, spare: fat * 0.075 * tall + (hips * girth - 1) * 0.05 * tall, saddle: 0.46, ...(rig.saddle && { saddle: rig.saddle }),
     wide: { shoulders: tall * shoulders, hips: tall * hips, girth: tall * girth, limbs: tall * limbs },
   }
   known.set(rig, m)
@@ -35,18 +39,22 @@ export function measure(rig) {
 }
 
 export const STAND = {
-  hips: [0, 0, 0], seat: 0, loose: 0, pelvis: [0, 0, 0], lean: 0, twist: 0, roll: 0, head: [0, 0, 0], hands: [[-0.232, -0.515, 0.035], [0.232, -0.515, 0.035]], elbows: [0, 0], rolls: [0, 0], wrists: [0, 0], palms: [0, 0], grip: [0.3, 0.3], join: [0, -0.15],
-  feet: [[-0.1, 0, 0], [0.1, 0, 0]], tilt: [0, 0], toes: [9, 9], knees: 0, jaw: 0, brow: 0, frown: 0, smile: 0, eyes: [0, 0], flow: 0, sway: [0, 0], pour: 0,
+  hips: [0, 0, 0], seat: 0, loose: 0, pelvis: [0, 0, 0], lean: 0, twist: 0, roll: 0, head: [0, 0, 0], hands: [[-0.232, -0.515, 0.035], [0.232, -0.515, 0.035]], elbows: [0, 0], rolls: [0, 0], wrists: [0, 0], palms: [0, 0], grip: [0.3, 0.3], fingers: [FLAT, FLAT], shaped: [0, 0], join: [0, -0.15],
+  feet: [[-0.1, 0, 0], [0.1, 0, 0]], tilt: [0, 0], toes: [9, 9], knees: 0, jaw: 0, brow: 0, frown: 0, smile: 0, skew: 0, wide: 0, bare: 0, lid: 0, squint: 0, eyes: [0, 0], flow: 0, sway: [0, 0], pour: 0,
 }
 // How the skin is made: upright, with the arms half way out, so that a shoulder bends as far up as down, and the fingers straight
 const BIND = { ...STAND, hands: [[-0.58, -0.54, 0], [0.58, -0.54, 0]], grip: [0, 0], toes: [0, 0] }
 
+// What a hand is round, if there is a thing in it. A rig says so as holds: { r, l }, each a hold from grip.js
+const sizeOf = m => m.hands ** 0.5 * m.arm ** 0.5
+const holding = (rig, n, m) => rig.holds?.[n] && gripOf({ ...rig.holds[n], r: (rig.holds[n].r ?? 0.015) * sizeOf(m) }, m.hands)
 export function bones(rig, stance) {
   const m = measure(rig), s = { ...STAND, ...stance }, [hx, hy, hz] = s.hips, bent = s.lean + (s.bind ? 0 : m.stoop)
   const hips = { at: [hx * m.leg, mix(m.hip + hy * m.leg, m.saddle + m.seat, s.seat), hz * m.leg], axes: axes(...s.pelvis) }, chest = { at: on(hips, [0, 0.12 * m.torso, 0]), axes: inside(hips.axes, axes(bent, s.twist, s.roll)) }
+  // The bones of a face are given from the chin, which is a little up and in front of where the head turns
   const top = { at: on(chest, [0, m.neck, 0]), axes: inside(chest.axes, axes(s.head[0] - bent * 0.65, s.head[1] - s.twist * 0.6, s.head[2] - s.roll * 0.6)) }, h = m.head, out = { hips, chest, head: top }
-  const face = (at, turn = axes()) => ({ at: on(top, times(at, h)), axes: inside(top.axes, turn) })
-  out.jaw = face([0, 0.115, 0.028], axes(s.jaw * 14))
+  const face = ([x, y, z], turn) => ({ at: on(top, [x * h, y * h + 0.02 * m.tall, (z + 0.016) * h]), axes: inside(top.axes, turn) })
+  for (const [name, { at, axes: turn }] of Object.entries(features(s))) out[name] = face(at, turn)
   // Hair hangs. mane is where it leaves the head and lock its ends, crest is what stands up and only wobbles
   const heading = m => Math.atan2(-m[0][2], m[0][0]) * deg, [swing, side] = s.sway, hung = (share, loose) => {
     const [x, y, z] = back(top.axes, [0, -1, 0])
@@ -59,8 +67,6 @@ export function bones(rig, stance) {
   const palms = []
   for (const i of [0, 1]) {
     const n = SIDES[i], k = i ? 1 : -1, a = on(chest, [k * m.shoulder[0], m.shoulder[1], 0])
-    out[`brow_${n}`] = face([k * 0.031, 0.137 + s.brow * 0.005, 0.094], axes(0, 0, k * s.frown * -13))
-    out[`corner_${n}`] = face([k * (0.026 + Math.max(0, s.smile) * 0.0035), 0.052 + s.smile * 0.0045, 0.094 - Math.abs(s.smile) * 0.0015])
     // The palm goes to where the hand should be, or along what the other hand is holding
     const [x, y, z] = s.hands[i], clear = y < -0.15 ? m.spare * clamp((-0.15 - y) * 4, 0, 1) : 0, reachX = Math.abs(x) > 0.178 ? Math.sign(x) * (m.shoulder[0] + (Math.abs(x) - 0.178) * m.arm + clear * clamp((Math.abs(x) - 0.178) * 20, 0, 1)) : (x / 0.178) * m.shoulder[0]
     const own = on(chest, [reachX, m.shoulder[1] + y * m.arm, z * m.arm + m.spare * 0.8 * clamp(-y * 3, 0, 1) * clamp((0.198 - Math.abs(x)) * 20, 0, 1)]), goal = i && s.join[0] ? own.map((v, j) => mix(v, on(palms[0], [0, 0, s.join[1] * m.arm])[j], s.join[0])) : own
@@ -73,12 +79,16 @@ export function bones(rig, stance) {
     out[`upper_${n}`] = { at: a, axes: arm.upper }
     out[`fore_${n}`] = { at: arm.joint, axes: arm.lower }
     out[`twist_${n}`] = { at: arm.joint, axes: inside(arm.lower, axes(0, over * 0.6, 0)) }
-    const wrist = { at: arm.end, axes: hand }, curl = (at, a) => ({ at: on(wrist, times(at, m.hands)), axes: inside(hand, axes(0, 0, -k * a)) })
+    const wrist = { at: arm.end, axes: hand }
     out[`hand_${n}`] = wrist
-    out[`finger_${n}`] = curl([k * 0.002, 0.086, 0], s.grip[i] * 78)
-    out[`tip_${n}`] = { at: on(out[`finger_${n}`], [0, 0.026 * m.hands, 0]), axes: inside(hand, axes(0, 0, -k * s.grip[i] * 172)) }
-    out[`thumb_${n}`] = curl([k * 0.006, 0.035, 0.02], s.grip[i] * 42)
-    palms[i] = { at: on(wrist, [k * (0.012 + s.grip[i] * 0.016) * m.hands, m.palm, 0]), axes: hand }
+    const about = holding(rig, n, m)
+    Object.assign(out, handBones(wrist, { grip: s.grip[i], round: about?.fingers, fingers: s.fingers[i], shaped: s.shaped[i], flat: s.bind, k, size: m.hands }))
+    // The middle finger stands for all of them, for who only asks where the ends of the fingers are
+    const end = tipOf(out, 'middle', n, m.hands), last = out[`middle_3_${n}`].axes
+    out[`finger_${n}`] = out[`middle_1_${n}`]
+    out[`tip_${n}`] = { at: sub(end, times(last[1], 0.024 * m.hands)), axes: last }
+    out[`thumb_${n}`] = out[`thumb_1_${n}`]
+    palms[i] = { at: about ? spread(wrist, about.at, k, m.hands) : on(wrist, [k * (0.012 + s.grip[i] * 0.016) * m.hands, m.palm, 0]), axes: hand }
     out[`upright_${n}`] = { at: palms[i].at, axes: axes(i ? 0 : -s.pour, heading(chest.axes)) }
 
     const [fx, fy, fz] = s.feet[i], turn = axes(s.tilt[i], k * s.toes[i]), heel = Math.max(0, Math.sin(s.tilt[i] / deg)) * 0.14 * m.feet, spot = [Math.sign(fx) * Math.abs(fx) * m.hipWide / 0.085, fy * m.leg + m.ankle, fz * m.leg]
@@ -92,20 +102,28 @@ export const bind = rig => bones(rig, { ...BIND, bind: true })
 
 // Where things are worn and held. Each gives the bone it goes with, and where it is on it. What is held has its handle along y,
 // and upright keeps a thing level whatever the hand does. A hat, a mask and glasses start at the chin
-const swap = axesOf => [times(axesOf[0], -1), axesOf[2], axesOf[1]]
 export function mount(rig, name, b = bind(rig)) {
   const m = measure(rig), side = name.endsWith('_l') ? 1 : -1, n = name.slice(-1), put = (bone, at, size, turn = b[bone].axes) => ({ bone, at: on(b[bone], at), axes: turn, size })
-  if (/^hand_/.test(name)) return put(name, [side * 0.026 * m.hands, m.palm, 0], m.hands ** 0.5 * m.arm ** 0.5, swap(b[name].axes))
-  if (/^upright_/.test(name)) return put(name, [0, 0, 0], m.hands ** 0.5 * m.arm ** 0.5)
+  if (/^hand_/.test(name)) {
+    const about = holding(rig, n, m) ?? gripOf({}, m.hands)
+    return { bone: name, at: spread(b[name], about.at, side, m.hands), axes: heldAxes(b[name].axes, about, side), size: sizeOf(m) }
+  }
+  if (/^upright_/.test(name)) return put(name, [0, 0, 0], sizeOf(m))
   if (/^shoulder_/.test(name)) return put(`upper_${n}`, [0, 0, 0], m.wide.limbs, axes())
   if (/^hip_/.test(name)) return put('hips', [side * (0.17 * m.wide.hips + m.spare), 0.07 * m.torso, 0], m.tall)
+  // Where straps lie on top, and where bracers, watches and holsters sit on a limb. These keep the axes of the limb
+  if (/^strap_/.test(name)) return put('chest', [side * 0.095 * m.wide.shoulders, 0.385 * m.torso, 0.005 * m.tall], m.tall)
+  if (/^forearm_/.test(name)) return put(`fore_${n}`, [0, 0.55 * m.fore, 0], m.wide.limbs)
+  if (/^wrist_/.test(name)) return put(`fore_${n}`, [0, 0.9 * m.fore, 0], m.wide.limbs)
+  if (/^thigh_/.test(name)) return put(name, [0, 0.3 * m.thigh, 0], m.wide.limbs)
   if (/^foot_/.test(name)) return put(name, [0, -m.ankle, 0.02 * m.feet], m.feet)
   return {
     head: () => put('head', [0, 0.02 * m.tall, 0.016 * m.head], m.head), neck: () => put('chest', [0, 0.41 * m.torso, 0], m.tall), chest: () => put('chest', [0, 0.2 * m.torso, 0.125 * m.wide.girth], m.tall), back: () => put('chest', [0, 0.02 * m.torso, -0.115 * m.wide.girth], m.tall ** 0.5 * m.torso ** 0.5),
     cape: () => put('cape', [0, 0.02 * m.torso, 0.045 * m.tall], (m.tall + m.wide.shoulders) / 2), belt: () => put('hips', [0, 0.1 * m.torso, 0], m.wide.girth),
+    spine: () => put('chest', [0, 0.27 * m.torso, -0.115 * m.wide.girth - m.spare * 0.3], m.tall), waist_front: () => put('hips', [0, 0.1 * m.torso, 0.115 * m.wide.girth + m.spare], m.tall), waist_back: () => put('hips', [0, 0.1 * m.torso, -0.115 * m.wide.girth - m.spare * 0.3], m.tall),
   }[name]()
 }
-export const MOUNTS = ['head', 'neck', 'chest', 'back', 'cape', 'belt', ...['hand', 'upright', 'shoulder', 'hip', 'foot'].flatMap(n => [`${n}_r`, `${n}_l`])]
+export const MOUNTS = ['head', 'neck', 'chest', 'back', 'cape', 'belt', 'spine', 'waist_front', 'waist_back', ...['hand', 'upright', 'wrist', 'forearm', 'shoulder', 'strap', 'hip', 'thigh', 'foot'].flatMap(n => [`${n}_r`, `${n}_l`])]
 
 // ---- Moves are for the whole body: where it is and how it gets about
 const flip = ([a, b]) => [b, a]
@@ -317,7 +335,7 @@ export const layered = (stance, action, weight = 1) => {
 }
 
 // ---- Faces. brow lifts, frown pulls the brows together, or apart below 0, smile lifts the corners of the mouth. lids and
-// mouth are textures to wear for as long as the mood lasts
+// mouth are shapes from visage.js for as long as the mood lasts
 export const MOODS = {
   calm: {}, happy: { smile: 0.8, brow: 0.2 }, joyful: { smile: 1, brow: 0.5, jaw: 0.35, lids: 'closed_happy', mouth: 'grin' }, sad: { smile: -0.9, frown: -0.9, brow: 0.3, lids: 'downturned' }, angry: { smile: -0.6, frown: 1, brow: -0.7, lids: 'narrow' }, furious: { smile: -0.4, frown: 1.2, brow: -0.8, jaw: 0.3, lids: 'narrow', mouth: 'teeth' },
   afraid: { smile: -0.5, frown: -1, brow: 0.9, jaw: 0.25, lids: 'wide', mouth: 'teeth' }, surprised: { brow: 1.2, jaw: 0.6, lids: 'wide', mouth: 'say_oh' }, disgusted: { smile: -0.8, frown: 0.6, brow: -0.2, lids: 'narrow' }, smug: { smile: 0.5, brow: 0.4, lids: 'hooded', mouth: 'smirk' }, tired: { smile: -0.2, frown: -0.3, brow: -0.2, lids: 'tired' }, pained: { smile: -0.4, frown: 0.8, jaw: 0.15, lids: 'squeezed', mouth: 'teeth' }, focused: { frown: 0.6, brow: -0.4, lids: 'narrow' },

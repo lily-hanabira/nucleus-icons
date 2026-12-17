@@ -55,7 +55,7 @@ for (const { group, file, path } of listTextures(SRC)) {
   if (textures.some(t => t.name === name)) fail(`${name}: the name is used in two groups`)
   const { depth, metalness, glow, alpha, fit = 'tile', soft = 0, strand = 0, rim = 0, night = false, unlit = false, size = [CELL, CELL] } = surfaces[name] ?? {}
   if (width !== size[0] || height !== size[1]) fail(`${name}: must be ${size.join('x')}`)
-  if (!size.every(v => [16, 32, 64, 96, 128, 256, 512, 1024].includes(v))) fail(`${name}: sides must be 16, 32, 64, 96, 128, 256, 512 or 1024`)
+  if (!size.every(v => [16, 32, 64, 96, 128, 192, 256, 512, 1024].includes(v))) fail(`${name}: sides must be 16, 32, 64, 96, 128, 192, 256, 512 or 1024`)
   if (fit === 'globe' && size[0] !== size[1] * 2) fail(`${name}: a globe must be twice as wide as it is high`)
   const maps = {}
   const source = map => join(SRC, group, `${name}_${map}.png`)
