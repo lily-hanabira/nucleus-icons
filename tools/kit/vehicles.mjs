@@ -18,7 +18,7 @@ const sheet = (texture, rows, extra) => ({ shape: 'sheet', texture, rows, at: [0
 const on = (bone, parts) => flat(parts).map(p => ({ ...p, bone: p.bone ?? bone }))
 // A lining behind a panel, and the edge all round it
 const backed = (rows, [dx, dy, dz], texture, rim, extra) => {
-  const inner = rows.map(row => row.map(([x, y, z]) => [x + dx, y + dy, z + dz])), edge = (a, b) => sheet(rim, [a, b], { tile: 0.5, facet: true })
+  const inner = rows.map(row => row.map(([x, y, z]) => [x + dx, y + dy, z + dz])), edge = (a, b) => sheet(rim, [a, b], { tile: 0.5, facet: true, double: true })
   return [sheet(texture, inner.map(row => [...row].reverse()), extra), edge(inner[0], rows[0]), edge(rows.at(-1), inner.at(-1)), edge(inner.map(r => r[0]), rows.map(r => r[0])), edge(rows.map(r => r.at(-1)), inner.map(r => r.at(-1)))]
 }
 
@@ -51,8 +51,8 @@ const side = (S, texture, { from, to, top, foot, rows = 4, cols = 6, at = 0, sto
 }
 const still = z => () => z
 // Across the nose or the tail, from u0 to u1 of its width and y0 down to y1
-const front = (S, texture, u0, u1, y0, y1, { rows = 3, out = 0 } = {}, extra) => sheet(texture, steps(y0, y1, rows).map(y => within(u0, u1).map(u => [u * S.half(S.nose, y), y, S.nose + S.lead(y) + S.ends * (1 - Math.abs(u) ** 3.2) + out])), extra)
-const rear = (S, texture, u0, u1, y0, y1, { rows = 3, out = 0 } = {}, extra) => sheet(texture, steps(y0, y1, rows).map(y => within(u0, u1).map(u => [-u * S.half(S.tail, y), y, S.tail - S.trail(y) - S.ends * 0.7 * (1 - Math.abs(u) ** 3.2) - out])), extra)
+const front = (S, texture, u0, u1, y0, y1, { rows = 3, out = 0 } = {}, extra) => sheet(texture, steps(y0, y1, rows).map(y => within(u0, u1).map(u => [u * S.half(S.nose + S.lead(y), y), y, S.nose + S.lead(y) + S.ends * (1 - Math.abs(u) ** 3.2) + out])), extra)
+const rear = (S, texture, u0, u1, y0, y1, { rows = 3, out = 0 } = {}, extra) => sheet(texture, steps(y0, y1, rows).map(y => within(u0, u1).map(u => [-u * S.half(S.tail - S.trail(y), y), y, S.tail - S.trail(y) - S.ends * 0.7 * (1 - Math.abs(u) ** 3.2) - out])), extra)
 // A lid or a roof: rows from back to front, each across the body
 const over = (S, texture, zs, high, u0, u1, crown, extra) => sheet(texture, zs.map(z => within(u0, u1).map(u => [u * S.wide(z), high(z) + crown * (1 - u * u), z])), extra)
 
@@ -84,96 +84,118 @@ const puffs = (j, pipe, r) => range(0, 5).map(i => ({ ...ball('plume_exhaust', r
 // ---- Cars. Lengths in metres: nose and tail, cowl for the foot of the windscreen, brow for its top, crest and deck the same
 // at the back, sill, belt and roof for heights
 function car({ long, width, sill = 0.27, belt, roof, cowl, brow, crest, deck, axles, r, lip, doors, seats, lid, tailTop, noseTop, taste = {}, crown = 0.05, rake = 0.04, seatOf = 'car_seat', rim = 'wheel_alloy', mass = 1200, boot, tyre = 0.2, extra }) {
-  const paint = taste.paint ?? 'car_paint_red', trim = 'plastic_black', nose = long / 2 - 0.32, tail = -long / 2 + 0.26, half0 = width / 2, [zf, zr] = axles, half = half0 - tyre / 2 - 0.025
-  const hatch = lid.kind === 'hatch', top = line([[tail, tailTop], [deck, belt + 0.02], [deck + 0.3, belt], [cowl - 0.25, belt], [cowl, belt - 0.005], ...(taste.hump ? [[zf + 0.2, taste.hump]] : []), [nose, noseTop]]), gone = y => clamp((y - belt) / (roof - belt), 0, 1)
+  const paint = taste.paint ?? 'car_paint_red', trim = 'plastic_black', nose = long / 2 - 0.32, tail = -long / 2 + 0.26, half0 = width / 2, [zf, zr] = axles, half = half0 - tyre / 2 - 0.025, low = sill - 0.07
+  const lead = line([[low - 0.03, -0.06], [sill + 0.06, 0.03], [sill + 0.2, 0.04], [noseTop - 0.14, 0.0], [noseTop, -0.06]]), trail = line([[low - 0.03, -0.04], [sill + 0.1, 0.05], [sill + 0.28, 0.04], [tailTop - 0.1, 0], [tailTop, -0.03]])
+  // Where the corners of the nose and the tail are at the top, which is where the bonnet and the deck end too
+  const noseEnd = nose + lead(noseTop), tailEnd = tail - trail(tailTop)
+  const hatch = lid.kind === 'hatch', top = line([[tailEnd, tailTop], [deck, belt + 0.02], [deck + 0.3, belt], [cowl - 0.25, belt], [cowl, belt - 0.005], ...(taste.hump ? [[zf + 0.2, taste.hump]] : []), [noseEnd, noseTop]]), gone = y => clamp((y - belt) / (roof - belt), 0, 1)
   const glassFront = y => mix(cowl, brow, gone(y) ** 0.95), glassBack = y => mix(deck, crest, gone(y) ** 0.9), bulge = line([[sill - 0.1, 0.9], [sill, 0.955], [sill + 0.2, 0.995], [mix(sill, belt, 0.65), 1], [belt, 0.955]])
-  const S = {
-    nose, tail, ends: 0.3, half: (z, y) => half0 * (1 - 0.1 * clamp((Math.abs(z) - long * 0.28) / (long * 0.22), 0, 1) ** 2) * bulge(Math.min(y, belt)) * (y > belt ? mix(1, 0.735, gone(y) ** 1.25) : 1),
-    lead: line([[sill - 0.1, -0.06], [sill + 0.06, 0.03], [sill + 0.2, 0.04], [noseTop - 0.14, 0.0], [noseTop, -0.1]]), trail: line([[sill - 0.1, -0.04], [sill + 0.1, 0.05], [sill + 0.28, 0.04], [tailTop - 0.1, 0], [tailTop, -0.03]]),
-  }
+  const S = { nose, tail, ends: 0.3, lead, trail, half: (z, y) => half0 * (1 - 0.1 * clamp((Math.abs(z) - long * 0.28) / (long * 0.22), 0, 1) ** 2) * bulge(Math.min(y, belt)) * (y > belt ? mix(1, 0.735, gone(y) ** 1.25) : 1) }
   S.wide = z => S.half(z, Math.min(top(z), belt))
-  const arch = z => [zf, zr].reduce((y, c) => Math.max(y, Math.abs(z - c) < r + 0.07 ? r + Math.sqrt((r + 0.07) ** 2 - (z - c) ** 2) : 0), sill), ring = c => [...range(0, 9).map(i => c - Math.cos((i / 8) * Math.PI) * (r + 0.069))]
+  const reach = r + 0.07, arch = z => [zf, zr].reduce((y, c) => Math.max(y, Math.abs(z - c) < reach ? r + Math.sqrt(reach ** 2 - (z - c) ** 2) : 0), z > zf + reach || z < zr - reach ? low : sill)
+  const ring = c => [c - reach - 0.004, ...range(0, 9).map(i => c - Math.cos((i / 8) * Math.PI) * (reach - 0.001)), c + reach + 0.004], sorted = list => [...new Set(list.map(v => Math.round(v * 1e4) / 1e4))].sort((m, n) => m - n)
+  // Wherever two panels meet they share their corners, so nothing shows between them
+  const tailY = lid.foot, hoodZ = sorted([...steps(cowl, noseEnd, 6), ...ring(zf)]).filter(z => z >= cowl && z <= noseEnd), deckZ = sorted([...steps(tailEnd, deck, 4), ...ring(zr)]).filter(z => z >= tailEnd && z <= deck)
+  const noseY = steps(noseTop, low, 8), tailYs = [...steps(tailTop, tailY, 3), ...steps(tailY, low, 5).slice(1)]
   const wing = (a, b) => {
-    const zs = [...new Set([a, b, ...[zf, zr].flatMap(ring)].filter(z => z >= a - 1e-6 && z <= b + 1e-6))].sort((m, n) => m - n)
-    return side(S, paint, { from: still(a), to: still(b), top, foot: arch, rows: 4, stops: zs.map(z => (z - a) / (b - a)) })
+    const zs = sorted([a, b, ...hoodZ, ...deckZ, ...[zf, zr].flatMap(ring)].filter(z => z > a + 0.004 && z < b - 0.004).concat([a, b]))
+    const end = z => (b > zf && z === zs.at(-1) ? noseY.map(y => [y, nose + lead(y)]) : a < zr && z === zs[0] ? tailYs.map(y => [y, tail - trail(y)]) : steps(top(z), arch(z), 8).map(y => [y, z])), cols = zs.map(z => end(z).map(([y, at]) => [-S.half(at, y), y, at]))
+    return range(0, 9).map(i => cols.map(col => col[i]))
   }
-  const gap = 0.006, rail = roof - 0.015, bars = { tile: 0.4, double: true }
+  // A panel with a back to it and an edge all the way round
+  const thick = (rows, by, { back: inner = trim, rim: edge = paint, ...extra } = {}, texture = paint) => [sheet(texture, rows, extra), backed(rows, by, inner, edge, { tile: 0.5 })]
+  const gap = 0.006, rail = roof - 0.03, bars = { tile: 0.4, double: true }
   // Doors, from the front: where each one starts and ends. The window has a frame, and ends at the line of the screen
   const doorParts = doors.map(([z1, z0], i) => {
-    const name = `door_${i ? 'rear' : 'front'}_r`, a = z0 + gap, b = z1 - gap, opening = (y, inset) => Math.min(b, glassFront(y) - 0.06) - inset, back = (y, inset) => Math.max(a, glassBack(y) + (i || doors.length === 1 ? 0.1 : 0)) + inset
-    const own = side(S, paint, { from: still(a), to: still(b), top: belt - 0.002, foot: arch, rows: 4, stops: [...new Set([0, 0.25, 0.5, 0.75, 1, ...[zf, zr].flatMap(ring).filter(z => z > a && z < b).map(z => (z - a) / (b - a))])].sort((m, n) => m - n) }), f = 0.032
-    const frame = (from, to, y0, y1, rows = 4) => side(S, trim, { from, to, top: y0, foot: y1, rows, cols: 2, at: 0.004 }, bars)
+    const name = `door_${i ? 'rear' : 'front'}_r`, a = z0 + gap, b = z1 - gap, opening = (y, inset) => Math.min(b, glassFront(y) - 0.075) - inset, back = (y, inset) => Math.max(a, glassBack(y) + (i || doors.length === 1 ? 0.11 : 0)) + inset
+    const own = side(S, paint, { from: still(a), to: still(b), top: belt - 0.002, foot: arch, rows: 6, stops: sorted([0, 0.25, 0.5, 0.75, 1, ...[zf, zr].flatMap(ring).filter(z => z > a && z < b).map(z => (z - a) / (b - a))]) }), f = 0.036
+    const frame = (from, to, y0, y1, rows = 4) => thick(side(S, trim, { from, to, top: y0, foot: y1, rows, cols: 2, at: 0.002 }).rows, [0.04, 0, 0], { rim: trim, tile: 0.4 }, trim), inner = own.rows.map(row => row.map(([x, y, z]) => [x + 0.09, y, z]))
     return {
       name, hinge: { at: [-S.half(b, mix(sill, belt, 0.5)) + 0.03, sill, b], open: i ? 62 : 66 }, parts: on(name, [
-        own, backed(own.rows, [0.075, 0, 0], 'car_lining', trim, { fit: 'face' }), side(S, 'car_glass', { from: y => back(y, f), to: y => opening(y, f), top: rail - f, foot: belt, rows: 4, cols: 4, at: 0.012 }, { double: true, tile: 1.4, shadow: false }),
+        own, backed(own.rows, [0.09, 0, 0], 'car_lining', paint, { fit: 'face' }), side(S, 'car_glass', { from: y => back(y, f), to: y => opening(y, f), top: rail - f, foot: belt, rows: 4, cols: 4, at: 0.022 }, { double: true, tile: 1.4, shadow: false }),
         frame(y => back(y, 0), y => back(y, f), rail, belt), frame(y => opening(y, f), y => opening(y, 0), rail, belt), frame(y => back(y, 0), y => opening(y, 0), rail, rail - f, 1), side(S, trim, { from: still(a), to: still(b), top: belt + 0.012, foot: belt - 0.016, rows: 1, cols: 4, at: -0.004 }, bars),
-        box(taste.handle ?? paint, [0.03, 0.028, 0.15], [-S.half(a + 0.16, belt - 0.12) - 0.012, belt - 0.14, a + 0.15], { tile: 0.3 }),
+        // The top of the door, the arm rest with its pocket, and a seal round the edge
+        box(trim, [0.1, 0.02, b - a], [inner[0][0][0] - 0.045, belt - 0.016, (a + b) / 2], { tile: 0.4 }), box('car_seat', [0.07, 0.05, (b - a) * 0.5], [inner[0][0][0] + 0.03, belt - 0.26, mix(a, b, 0.42)], { tile: 0.4, taper: [0.8, 0.94] }), box(trim, [0.05, 0.1, (b - a) * 0.5], [inner[0][0][0] + 0.015, Math.max(arch(a), arch(b), sill) + 0.04, mix(a, b, 0.5)], { tile: 0.4 }),
+        box(taste.handle ?? trim, [0.03, 0.028, 0.15], [-S.half(a + 0.16, belt - 0.12) - 0.012, belt - 0.14, a + 0.15], { tile: 0.3 }), box('chrome', [0.03, 0.02, 0.07], [inner[0][0][0] + 0.01, belt - 0.12, b - 0.2]),
         !i && [box(paint, [0.17, 0.11, 0.07], [-S.half(b - 0.16, belt) - 0.1, belt + 0.02, b - 0.2], { taper: [0.85, 0.7], tile: 0.4 }), panel('chrome', [0.14, 0.085], [-S.half(b - 0.16, belt) - 0.1, belt + 0.032, b - 0.237], { turn: [0, 180, 0], fit: 'face' }), box(trim, [0.08, 0.03, 0.05], [-S.half(b - 0.16, belt) + 0.0, belt + 0.04, b - 0.19])],
       ]),
     }
   })
-  const [first, last] = [doors[0][0], doors.at(-1)[1]], pillar = y => [glassFront(y) - 0.07, glassFront(y)]
-  const screen = (texture, at, u0, u1, y0, y1, bow, extra) => sheet(texture, steps(y0, y1, 4).map(y => steps(u0, u1, 6).map(u => {
+  const [first, last] = [doors[0][0], doors.at(-1)[1]], postY = steps(roof - 0.012, belt - 0.02, 5), post = (from, to, foot = belt - 0.02) => steps(roof - 0.012, foot, 5).map(y => [from(y), to(y)].map(z => [-S.half(z, y), y, z]))
+  const spread = (at, ys, u0, u1, bow, n = 6) => ys.map(y => steps(u0, u1, n).map(u => {
     const k = at === glassFront ? 1 : -1, z = at(y)
     return [k * u * S.half(z, y), y, z + k * bow * (1 - u * u)]
-  })), extra)
+  })), screen = (texture, at, u0, u1, y0, y1, bow, extra) => sheet(texture, spread(at, steps(y0, y1, 4), u0, u1, bow), extra), posts = (at, u0, u1, bow) => thick(spread(at, postY, u0, u1, bow, 1), [0, 0, at === glassFront ? -0.045 : 0.045])
   // The roof bows out with the screens, so that it ends where they do
   const bowed = hatch ? 0.04 : 0.05, roofRow = k => CURVE.map(u => [u * S.half(mix(crest, brow, k), roof), roof + crown * (1 - Math.abs(u) ** 2.5) * (1 - 0.4 * Math.abs(k * 2 - 1) ** 2) - (Math.abs(u) === 1 ? 0.012 : 0), mix(crest - bowed * (1 - u * u), brow + 0.1 * (1 - u * u), k)])
-  const L = lid.inner, glassTop = roof - 0.005, clear = { double: true, tile: 1.4, shadow: false }, deckLow = belt + 0.02, plateY = lid.plate ?? mix(sill, tailTop, 0.5)
+  const L = lid.inner, glassTop = roof - 0.012, clear = { double: true, tile: 1.4, shadow: false }, deckLow = belt + 0.02, plateY = lid.plate ?? mix(sill, tailTop, 0.5), between = [zr + reach + 0.004, zf - reach - 0.004], middle = (between[0] + between[1]) / 2
+  const rows = { rear: wing(tail, last), front: wing(first, nose), nose: front(S, paint, -1, 1, noseTop, low, { rows: 8 }).rows }
   const shell = [
-    // Wings, the sill and the posts between the doors
-    wing(tail, last), wing(first, nose), doors.length > 1 && side(S, trim, { from: y => doors[1][0] - 0.05, to: y => doors[1][0] + 0.05, top: rail, foot: sill, rows: 5, cols: 1, at: 0.035 }, bars),
-    side(S, trim, { from: still(zr + r + 0.07), to: still(zf - r - 0.07), top: sill + 0.012, foot: sill - 0.1, rows: 2, cols: 3, at: 0.02 }, bars),
-    // The pillars at the front, and the one at the back, as wide as the roof line wants it
-    side(S, paint, { from: y => pillar(y)[0], to: y => pillar(y)[1], top: roof, foot: belt - 0.005, rows: 4, cols: 1 }, bars), side(S, paint, { from: y => glassBack(y), to: y => Math.max(last, glassBack(y) + 0.1), top: roof, foot: belt, rows: 4, cols: 2 }, bars),
-    side(S, paint, { from: y => glassBack(y), to: y => glassFront(y), top: roof - 0.01, foot: rail - 0.004, rows: 1, cols: 6 }, bars),
-    // Lips round the wheels, and a dark well behind each
+    // Wings with a jamb at the door, the rocker under the doors, the post between them, and the rail over them
+    thick(rows.rear, [0.09, 0, 0]), thick(rows.front, [0.09, 0, 0]), box(trim, [0.15, 0.17, between[1] - between[0]], [-half0 * 0.955 + 0.085, sill - 0.12, middle], { tile: 0.5, taper: [0.9, 1] }), box(paint, [0.12, 0.05, first - last], [-half0 * 0.955 + 0.13, sill + 0.005, (first + last) / 2], { tile: 0.5 }), box('metal_tread', [0.1, 0.006, (first - last) * 0.9], [-half0 * 0.955 + 0.13, sill + 0.055, (first + last) / 2], { tile: 0.3 }),
+    doors.length > 1 && [thick(side(S, trim, { from: still(doors[1][0] - 0.06), to: still(doors[1][0] + 0.06), top: roof - 0.02, foot: sill, rows: 5, cols: 1, at: 0.048 }).rows, [0.06, 0, 0], { rim: trim }, trim), box('car_seat', [0.012, 0.05, 0.05], [-S.half(doors[1][0], roof - 0.2) + 0.115, roof - 0.24, doors[1][0]])],
+    thick(post(y => glassFront(y) - 0.08, glassFront), [0.07, 0, 0]), thick(post(glassBack, y => Math.max(last, glassBack(y) + 0.1), belt), [0.08, 0, 0]),
+    thick(side(S, paint, { from: glassBack, to: glassFront, top: roof - 0.012, foot: rail + 0.002, rows: 1, cols: 6 }).rows, [0.1, 0, 0]),
+    // Belts, from the post over each seat
+    Object.entries(seats).filter(([name]) => name === 'driver').map(([, { at: [x, y, z] }]) => limbed([x - 0.21, y + 0.42, z - 0.24], [x - 0.22, y - 0.16, z + 0.02], 0.012, 'plastic_grey')),
+    // Lips round the wheels, and a dark well behind each with a wall to it
     each([zf, zr], z => [lip && sheet(trim, [1.11, 0.985].map(k => range(0, 13).map(i => {
-      const a = (i / 12) * Math.PI, y = r + Math.sin(a) * (r + 0.07) * k, d = z - Math.cos(a) * (r + 0.07) * k
+      const a = (i / 12) * Math.PI, y = r + Math.sin(a) * reach * k, d = z - Math.cos(a) * reach * k
       return [-S.half(d, y) - 0.012, y, d]
-    })), bars), lathe('rubber', [[r + 0.068, 0], [r + 0.068, 0.3]], [-half0 + 0.32, r, z], { turn: [-90, 90, 0], arc: 180, inside: true, open: 'both', double: true, sides: 8, shadow: false })]),
+    })), bars), lathe('rubber', [[reach - 0.002, 0], [reach - 0.002, 0.34]], [-half0 + 0.36, r, z], { turn: [-90, 90, 0], arc: 180, inside: true, open: 'both', double: true, sides: 8, shadow: false }), box('rubber', [0.02, reach, reach * 2], [-half0 + 0.37, r + 0.04, z], { shadow: false }), box('rubber', [0.2, 0.14, 0.03], [-half0 + 0.26, r - 0.1, z - reach - 0.02]), box('rubber', [0.2, 0.14, 0.03], [-half0 + 0.26, r - 0.1, z + reach + 0.02])]),
   ]
+  const across = (z, u0, u1, high, zAt = () => z) => within(u0, u1).map(u => [u * S.wide(z), top(z) + high * (1 - u * u), zAt(u)]), noseAt = u => noseEnd + S.ends * (1 - Math.abs(u) ** 3.2), tailAt = u => tailEnd - S.ends * 0.7 * (1 - Math.abs(u) ** 3.2)
+  // The last rows of the bonnet swell forward until they lie on the nose
+  const bonnet = [...hoodZ.slice(0, -1).map(z => across(z, -1, 1, crown * 1.3, u => z + ((z - cowl) / (noseEnd - cowl)) ** 2 * (noseAt(u) - noseEnd))), rows.nose[0]]
   const nosePieces = [
-    over(S, paint, [cowl - 0.02, ...steps(cowl, nose, 5).slice(1)].map(z => z), top, -1, 1, crown * 1.3), front(S, paint, -1, 1, noseTop, sill - 0.07, { rows: 8 }), sheet(paint, [0, 1].map(k => CURVE.map(u => [u * S.half(nose, noseTop), noseTop + (1 - k) * crown * 1.3 * (1 - u * u), nose + k * (S.lead(noseTop) + S.ends * (1 - Math.abs(u) ** 3.2))]))),
+    thick(bonnet, [0, -0.04, 0]), thick(rows.nose, [0, 0, -0.07]),
     front(S, trim, -0.62, 0.62, sill + 0.14, sill, { rows: 1, out: 0.006 }, { tile: 0.3 }), front(S, taste.grille ?? 'grille_chrome', -(taste.grin ?? 0.5), taste.grin ?? 0.5, noseTop - 0.1, noseTop - 0.21, { rows: 1, out: 0.007 }, { tile: 0.16 }),
     panel('number_plate_front', [0.5, 0.115], [0, sill + 0.12, nose + S.ends + S.lead(sill + 0.17) + 0.012]),
-    both([lamps('head', front(S, 'lamp_head', -0.97, -0.64, noseTop - (taste.squint ?? 0.06), noseTop - 0.2, { rows: 2, out: 0.008 }, { fit: 'face' })), lamps('turn', front(S, 'lamp_turn', -0.985, -0.82, noseTop - 0.225, noseTop - 0.28, { rows: 1, out: 0.008 }, { fit: 'face' }))]).map((p, i) => (p.lamp === 'turn' ? { ...p, lamp: p.rows[0][0][0] < 0 ? 'right' : 'left' } : p)),
+    both([lamps('head', front(S, 'lamp_head', -0.97, -0.64, noseTop - (taste.squint ?? 0.06), noseTop - 0.2, { rows: 2, out: 0.008 }, { fit: 'face' })), lamps('turn', front(S, 'lamp_turn', -0.985, -0.82, noseTop - 0.225, noseTop - 0.28, { rows: 1, out: 0.008 }, { fit: 'face' }))]).map(p => (p.lamp === 'turn' ? { ...p, lamp: p.rows[0][0][0] < 0 ? 'right' : 'left' } : p)),
   ]
-  const tailY = hatch ? lid.foot : lid.foot, lampTop = tailTop - (hatch ? 0.02 : 0.05), lampLow = lampTop - (taste.tail ?? 0.17), corner = [-1, -L - 0.004]
+  const lampTop = tailTop - (hatch ? 0.02 : 0.05), lampLow = lampTop - (taste.tail ?? 0.17), corner = [-1, -L - 0.004]
   const back = [
-    rear(S, paint, -1, 1, tailY - 0.004, sill - 0.07, { rows: 5 }), both(rear(S, paint, ...corner, tailTop, tailY - 0.004, { rows: 3 })), rear(S, trim, -0.66, 0.66, sill + 0.1, sill - 0.04, { rows: 1, out: 0.006 }, { tile: 0.3 }), box('plastic_black', [S.half(tail, 0.5) * 1.5, 0.02, 0.16], [0, tailY - 0.03, tail - 0.1]),
+    thick(rear(S, paint, -1, 1, tailY, low, { rows: 5 }).rows, [0, 0, 0.1]), both(thick(rear(S, paint, ...corner, tailTop, tailY, { rows: 3 }).rows, [0, 0, 0.1])), rear(S, trim, -0.66, 0.66, sill + 0.1, sill - 0.04, { rows: 1, out: 0.006 }, { tile: 0.3 }), box('metal_tread', [S.half(tail, 0.5) * 1.4, 0.012, 0.1], [0, tailY - 0.004, tail - S.ends * 0.7 + 0.11], { tile: 0.3 }),
     both([lamps('brake tail', rear(S, 'lamp_tail', -0.985, -L - 0.01, lampTop, lampLow + 0.05, { rows: 2, out: 0.008 }, { fit: 'face' })), lamps('turn', rear(S, 'lamp_turn', -0.985, -L - 0.01, lampLow + 0.05, lampLow, { rows: 1, out: 0.008 }, { fit: 'face' })), lamps('reverse', rear(S, 'lamp_reverse', -0.94, -L - 0.02, lampLow, lampLow - 0.05, { rows: 1, out: 0.008 }, { fit: 'face' }))]).map(p => (p.lamp === 'turn' ? { ...p, lamp: p.rows[0][0][0] > 0 ? 'left' : 'right' } : p)),
   ]
   // The lid: the whole back of a hatchback with its window, or the deck of a saloon
-  const M = 0.1, lidTail = rear(S, paint, -L, L, tailTop, tailY, { rows: 3 }), boots = hatch ? [
-    screen('car_glass', glassBack, -1 + M, 1 - M, glassTop - 0.05, belt + 0.07, 0.04, clear), each([[-1, -1 + M], [1 - M, 1]], ([a, b]) => screen(paint, glassBack, a, b, glassTop, belt, 0.04, bars)), screen(paint, glassBack, -1, 1, glassTop, glassTop - 0.05, 0.04, bars), screen(paint, glassBack, -1, 1, belt + 0.07, belt - 0.005, 0.04, bars),
-    sheet(paint, [0, 0.5, 1].map(k => within(-1, 1).map(u => {
-      const a = [-u * S.half(deck, belt), belt - 0.005, deck - 0.04 * (1 - u * u)], w = -u * S.half(tail, tailTop), b = [w, tailTop, tail - S.trail(tailTop) - S.ends * 0.7 * (1 - Math.abs(u) ** 3.2)]
-      return a.map((v, i) => mix(v, b[i], k))
-    })), bars), lidTail, backed(lidTail.rows, [0, 0, 0.05], trim, trim, { tile: 0.4 }), box(trim, [0.5, 0.02, 0.012], [0, glassTop - 0.46, glassBack(glassTop - 0.46) - 0.05], { turn: [-(crest - deck) * 40, 0, 12] }), box(paint, [S.half(crest, roof) * 1.8, 0.03, 0.16], [0, roof + crown * 0.4, crest - 0.05], { taper: [0.96, 0.7], tile: 0.4 }),
+  const M = 0.1, G = 0.012, lidTail = rear(S, paint, -L + G, L - G, tailTop, tailY + G, { rows: 3 }), deckRow = (u0, u1) => [...deckZ.slice(1).reverse().map(z => across(z, u0, u1, crown * 0.7, u => z + ((deck - z) / (deck - tailEnd)) ** 2 * (tailAt(u) - tailEnd)).reverse()), rear(S, paint, -u1, -u0, tailTop, tailTop - 0.1, { rows: 1 }).rows[0]]
+  const belly = k => within(-1 + G, 1 - G).map(u => {
+    const a = [-u * S.half(deck, belt), belt + 0.005, deck - 0.04 * (1 - u * u)], b = [-u * S.half(tailEnd, tailTop), tailTop, tailAt(u)]
+    return a.map((v, i) => mix(v, b[i], k) + (i === 2 ? Math.sin(k * Math.PI) * -0.02 : 0))
+  })
+  const boots = hatch ? [
+    screen('car_glass', glassBack, -1 + M, 1 - M, glassTop - 0.05, belt + 0.07, 0.04, clear), [[-1 + G, -1 + M], [1 - M, 1 - G]].map(([a, b]) => posts(glassBack, a, b, 0.04)), thick(spread(glassBack, [glassTop, glassTop - 0.06], -1 + G, 1 - G, 0.04), [0, 0, 0.045]), thick(spread(glassBack, [belt + 0.08, belt + 0.005], -1 + G, 1 - G, 0.04), [0, 0, 0.045]),
+    thick([0, 0.5, 1].map(belly), [0, 0, 0.07]), thick(lidTail.rows, [0, 0, 0.08]), panel('car_lining', [L * half0 * 1.5, tailTop - tailY - 0.06], [0, tailY + 0.04, tail - S.ends * 0.7 + 0.1], { fit: 'face' }), box(trim, [0.5, 0.02, 0.012], [0, glassTop - 0.46, glassBack(glassTop - 0.46) - 0.05], { turn: [-(crest - deck) * 40, 0, 12] }), box(paint, [S.half(crest, roof) * 1.8, 0.03, 0.16], [0, roof + crown * 0.4, crest - 0.05], { taper: [0.96, 0.7], tile: 0.4 }),
   ] : [
-    over(S, paint, steps(tail, deck, 4), z => top(z), -L, L, crown * 0.7), sheet(paint, [0, 1].map(k => within(-L, L).map(u => [-u * S.half(tail, tailTop), tailTop + (1 - k) * crown * 0.7 * (1 - u * u), tail - k * (S.trail(tailTop) + S.ends * 0.7 * (1 - Math.abs(u) ** 3.2))])), bars), lidTail, backed(lidTail.rows, [0, 0, 0.05], trim, trim, { tile: 0.4 }),
-    over(S, trim, [...steps(tail, deck, 4)].reverse(), z => top(z) - 0.03, -L, L, crown * 0.7, { tile: 0.4 }), taste.wing && [box(paint, [width * 0.84, 0.03, 0.22], [0, tailTop + 0.17, tail - 0.05], { taper: [0.98, 0.8], tile: 0.5 }), each([-0.5, 0.5], x => box(trim, [0.03, 0.16, 0.1], [x, tailTop + 0.03, tail - 0.02]))],
+    thick(deckRow(-L + G, L - G), [0, -0.035, 0]), thick(lidTail.rows, [0, 0, 0.07]), taste.wing && [box(paint, [width * 0.84, 0.03, 0.22], [0, tailTop + 0.17, tail - 0.05], { taper: [0.98, 0.8], tile: 0.5 }), each([-0.5, 0.5], x => box(trim, [0.03, 0.16, 0.1], [x, tailTop + 0.03, tail - 0.02]))],
   ]
   const plate = panel('number_plate_rear', [0.5, 0.115], [0, plateY, tail - S.trail(plateY) - S.ends * 0.7 - 0.012], { turn: [0, 180, 0] }), plateOnLid = plateY > tailY
-  const behind = hatch ? [] : [screen('car_glass', glassBack, -1 + M * 0.6, 1 - M * 0.6, glassTop - 0.03, deckLow + 0.02, 0.05, clear), each([[-1, -1 + M * 0.6], [1 - M * 0.6, 1]], ([a, b]) => screen(paint, glassBack, a, b, glassTop, belt, 0.05, bars)), sheet(paint, [[...roofRow(0)].reverse(), CURVE.map(u => [-u * S.half(crest, glassTop - 0.03), glassTop - 0.03, glassBack(glassTop - 0.03) - 0.05 * (1 - u * u)])], bars), screen(trim, glassBack, -1, 1, deckLow + 0.02, belt - 0.03, 0.05, bars), both([over(S, paint, steps(tail, deck, 4), z => top(z), -1, -L - 0.004, crown * 0.7), sheet(paint, [0, 1].map(k => within(L + 0.004, 1).map(u => [-u * S.half(tail, tailTop), tailTop + (1 - k) * crown * 0.7 * (1 - u * u), tail - k * (S.trail(tailTop) + S.ends * 0.7 * (1 - Math.abs(u) ** 3.2))])), bars)])]
-  const cabin = half0 - 0.16, seatAt = seats.driver.at, floor = seatAt[1] - 0.35, dashZ = seatAt[2] + 0.66, rearZ = lid.wall
-  const inside = [
-    box('carpet_office', [cabin * 2, 0.03, cowl - rearZ + 0.1], [0, floor - 0.03, (cowl + rearZ) / 2], { tile: 0.6 }), box('rubber', [half0 * 2 - 0.5, 0.04, long - 0.4], [0, sill - 0.08, 0], { tile: 0.6 }), box('plastic_black', [half0 * 2 - 0.62, noseTop - sill - 0.06, nose - cowl], [0, sill - 0.04, (nose + cowl) / 2]),
-    box('plastic_black', [cabin * 2 - 0.02, belt - floor - 0.08, 0.06], [0, floor, cowl - 0.02]), box('plastic_black', [cabin * 2 + 0.06, 0.12, cowl - dashZ + 0.1], [0, belt - 0.16, (cowl + dashZ) / 2], { tile: 0.6, taper: [0.98, 0.9] }), box('plastic_black', [cabin * 2 + 0.02, 0.2, 0.14], [0, belt - 0.36, dashZ + 0.08], { tile: 0.5 }),
-    panel('car_dash', [0.36, 0.16], [seatAt[0], belt - 0.18, dashZ - 0.012], { turn: [12, 180, 0] }), box('plastic_black', [0.4, 0.03, 0.12], [seatAt[0], belt - 0.035, dashZ + 0.03], { taper: [0.8, 0.9] }), panel('car_console', [0.22, 0.2], [0, belt - 0.27, dashZ - 0.004], { turn: [4, 180, 0] }),
-    box('plastic_black', [0.2, 0.14, 0.62], [0, floor, dashZ - 0.36], { tile: 0.4 }), limbed([0, floor + 0.13, dashZ - 0.22], [0, floor + 0.26, dashZ - 0.25], 0.01, 'chrome'), ball('rubber', 0.026, [0, floor + 0.25, dashZ - 0.25], { sides: 8, rings: 4 }), each([-0.1, 0.06], x => box('rubber', [0.06, 0.1, 0.02], [seatAt[0] + x, floor + 0.02, dashZ + 0.2], { turn: [-30, 0, 0] })),
-    Object.values(seats).map(s => seat(seatOf, s.at, s.low ? { high: 0.5, tilt: 14 } : {})), steering(seatAt), panel('mirror', [0.2, 0.05], [0, roof - 0.12, brow - 0.02], { turn: [0, 180, 0], fit: 'face' }),
-    // The boot, open at the top and the back
-    box('carpet_office', [boot.w, 0.03, rearZ - tail + 0.12], [0, boot.y - 0.03, (rearZ + tail) / 2 - 0.06], { tile: 0.6 }), both(box(trim, [0.03, boot.high, rearZ - tail + 0.06], [-boot.w / 2 - 0.015, boot.y - 0.02, (rearZ + tail) / 2 - 0.03])), box(trim, [boot.w, boot.high, 0.03], [0, boot.y - 0.02, rearZ]),
-    sheet('plaster', steps(brow - 0.02, crest + 0.02, 3).map(z => within(-0.97, 0.97).map(u => [u * S.half(z, roof), roof - 0.03, z])), { tile: 1, shadow: false }),
+  const behind = hatch ? [
+    // A frame for the hatch to shut on: the edge of the roof, and down each side
+    thick([[...roofRow(0)].reverse(), spread(glassBack, [glassTop - 0.02], -1, 1, 0, CURVE.length - 1)[0].map(([x, y, z]) => [x, y, z + 0.05])], [0, 0, 0.05], { rim: trim }, trim), both([thick(steps(roof - 0.02, belt, 5).map(y => [-1, -0.88].map(u => [u * S.half(glassBack(y), y), y, glassBack(y) + 0.06])), [0, 0, 0.04], { rim: trim, double: true }, trim), thick(steps(belt + 0.005, tailY, 4).map(y => [1, 0.84].map(u => [-u * S.half(tail, y) + 0.012, y, mix(tail + 0.08, deck + 0.06, clamp((y - tailTop) / (belt - tailTop), 0, 1))])), [0, 0, 0.05], { rim: trim, double: true }, trim)]),
+  ] : [
+    screen('car_glass', glassBack, -1 + M * 0.6, 1 - M * 0.6, glassTop - 0.03, deckLow + 0.02, 0.05, clear), [[-1, -1 + M * 0.6], [1 - M * 0.6, 1]].map(([a, b]) => posts(glassBack, a, b, 0.05)), thick([[...roofRow(0)].reverse(), CURVE.map(u => [-u * S.half(crest, glassTop - 0.03), glassTop - 0.03, glassBack(glassTop - 0.03) - 0.05 * (1 - u * u)])], [0, 0, 0.04]), screen(trim, glassBack, -1, 1, deckLow + 0.03, belt - 0.05, 0.05, bars),
+    both(thick(deckRow(L, 1), [0, -0.05, 0])), box(trim, [S.half(deck, belt) * 1.86, 0.05, 0.2], [0, belt - 0.05, deck + 0.04], { tile: 0.5 }),
   ]
-  const pipe = [-0.46, sill - 0.04, tail - S.ends * 0.7 + 0.03], seam = box(trim, [S.half(nose, noseTop) * 1.4, 0.004, 0.01], [0, top(cowl) + crown * 1.2, cowl])
+  const cabin = half0 - 0.16, seatAt = seats.driver.at, floor = seatAt[1] - 0.35, dashZ = seatAt[2] + 0.66, rearZ = lid.wall, mat = 'car_carpet'
+  const inside = [
+    box(mat, [cabin * 2 + 0.08, 0.03, cowl - rearZ + 0.1], [0, floor - 0.03, (cowl + rearZ) / 2], { tile: 0.6 }), box('rubber', [half0 * 2 - 0.5, 0.04, long - 0.4], [0, sill - 0.08, 0], { tile: 0.6 }), box('rubber', [half0 * 1.8, Math.max(0.04, floor - sill + 0.05), between[1] - between[0]], [0, sill - 0.08, middle], { tile: 0.6 }), box('plastic_black', [half0 * 2 - 0.74, noseTop - sill - 0.06, nose - cowl], [0, sill - 0.04, (nose + cowl) / 2]),
+    both([box(mat, [0.02, belt - floor - 0.04, 0.5], [-cabin - 0.02, floor, cowl - 0.2], { tile: 0.5 })]),
+    box('plastic_black', [cabin * 2 + 0.1, belt - floor - 0.08, 0.06], [0, floor, cowl - 0.02]), box('plastic_black', [cabin * 2 + 0.12, 0.12, cowl - dashZ + 0.1], [0, belt - 0.16, (cowl + dashZ) / 2], { tile: 0.6, taper: [0.98, 0.9] }), box('plastic_black', [cabin * 2 + 0.02, 0.2, 0.14], [0, belt - 0.36, dashZ + 0.08], { tile: 0.5 }),
+    panel('car_dash', [0.36, 0.16], [seatAt[0], belt - 0.18, dashZ - 0.012], { turn: [12, 180, 0] }), box('plastic_black', [0.4, 0.03, 0.12], [seatAt[0], belt - 0.035, dashZ + 0.03], { taper: [0.8, 0.9] }), panel('car_console', [0.22, 0.2], [0, belt - 0.27, dashZ - 0.004], { turn: [4, 180, 0] }), each([-cabin + 0.08, cabin - 0.08], x => panel('vent_grille', [0.12, 0.07], [x, belt - 0.14, dashZ - 0.06], { turn: [4, 180, 0] })), box('plastic_grey', [0.34, 0.012, 0.006], [-seatAt[0], belt - 0.24, dashZ + 0.004]),
+    box('plastic_black', [0.2, 0.14, 0.62], [0, floor, dashZ - 0.36], { tile: 0.4 }), limbed([0, floor + 0.13, dashZ - 0.22], [0, floor + 0.26, dashZ - 0.25], 0.01, 'chrome'), ball('rubber', 0.026, [0, floor + 0.25, dashZ - 0.25], { sides: 8, rings: 4 }), each([-0.1, 0.06], x => box('rubber', [0.06, 0.1, 0.02], [seatAt[0] + x, floor + 0.02, dashZ + 0.2], { turn: [-30, 0, 0] })),
+    Object.values(seats).map(s => seat(seatOf, s.at, s.low ? { high: 0.5, tilt: 14 } : {})), steering(seatAt), panel('mirror', [0.2, 0.05], [0, roof - 0.12, brow - 0.02], { turn: [0, 180, 0], fit: 'face' }), each([-0.36, 0.36], x => box('plaster', [0.36, 0.014, 0.14], [x, roof - 0.05, brow - 0.1], { turn: [14, 0, 0], tile: 0.5 })), box('light_panel', [0.12, 0.012, 0.07], [0, roof - 0.04, mix(crest, brow, 0.6)]),
+    // The boot is a tub, open at the top and the back, with a trim over the wheels
+    box(mat, [boot.w + 0.06, 0.03, rearZ - tail + 0.22], [0, boot.y - 0.03, (rearZ + tail) / 2 - 0.1], { tile: 0.6 }), both([box(mat, [half0 - boot.w / 2 - 0.12, boot.high, rearZ - tail + 0.06], [-(half0 + boot.w / 2) / 2 + 0.06, boot.y - 0.02, (rearZ + tail) / 2 - 0.03], { tile: 0.6 }), box('lamp_reverse', [0.012, 0.04, 0.09], [-boot.w / 2 + 0.005, boot.y + boot.high - 0.1, mix(rearZ, tail, 0.6)], { fit: 'face' })]), box(mat, [boot.w + 0.1, boot.high, 0.03], [0, boot.y - 0.02, rearZ]), box('rubber', [half0 * 1.3, Math.max(0.05, boot.y - sill), rearZ - tail + 0.2], [0, sill - 0.04, (rearZ + tail) / 2 - 0.06]),
+    box(mat, [cabin * 2 + 0.06, boot.y + boot.high - floor, 0.04], [0, floor, rearZ + 0.03], { tile: 0.6 }), sheet('plaster', steps(brow - 0.02, crest + 0.02, 3).map(z => within(-0.97, 0.97).map(u => [u * S.half(z, roof), roof - 0.03, z])), { tile: 1, shadow: false }),
+  ]
+  const pipe = [-0.46, sill - 0.04, tail - S.ends * 0.7 + 0.03], flap = [-S.half(zr + 0.1, belt - 0.16) - 0.002, belt - 0.22, zr - 0.06]
   const base = axleBase([{ z: zf, half, r, w: tyre, rim, steer: 1 }, { z: zr, half, r, w: tyre, rim }])
   const body = on('body', [
-    both(shell), nosePieces, back, behind, inside, sheet(paint, steps(0, 1, 5).map(roofRow)), screen('car_glass', glassFront, -1 + 0.05, 1 - 0.05, glassTop - 0.04, belt + 0.02, 0.1, clear), each([[-1, -0.95], [0.95, 1]], ([a, b]) => screen(paint, glassFront, a, b, glassTop, belt - 0.02, 0.1, bars)), sheet(paint, [roofRow(1), CURVE.map(u => [u * S.half(brow, glassTop - 0.04), glassTop - 0.04, glassFront(glassTop - 0.04) + 0.1 * (1 - u * u)])], bars), screen(trim, glassFront, -1, 1, belt + 0.02, belt - 0.03, 0.1, bars),
-    seam, each([0.1, -0.5], x => box(trim, [0.5, 0.012, 0.016], [x + 0.2, belt + 0.045, cowl + 0.065], { turn: [0, 0, 4] })), tube('chrome', 0.035, 0.12, [pipe[0], pipe[1], pipe[2] + 0.1], { turn: [-90, 0, 0], sides: 10, open: 'both', double: true }), !plateOnLid && plate,
-    beams([-half0 * 0.72, noseTop - 0.13, nose + S.ends * 0.7], 1.1), horn([0, noseTop + 0.15, nose + S.ends + 0.3]), extra?.({ S, top, roof: roof + crown, brow, crest, trim, half0, nose }),
+    both(shell), nosePieces, back, behind, inside, sheet(paint, steps(0, 1, 5).map(roofRow)), screen('car_glass', glassFront, -1 + 0.05, 1 - 0.05, glassTop - 0.04, belt + 0.02, 0.1, clear), [[-1, -0.95], [0.95, 1]].map(([a, b]) => posts(glassFront, a, b, 0.1)), thick([roofRow(1), CURVE.map(u => [u * S.half(brow, glassTop - 0.04), glassTop - 0.04, glassFront(glassTop - 0.04) + 0.1 * (1 - u * u)])], [0, 0, -0.05]), screen(trim, glassFront, -1, 1, belt + 0.03, belt - 0.05, 0.1, bars),
+    each([0.1, -0.5], x => box(trim, [0.5, 0.012, 0.016], [x + 0.2, belt + 0.045, cowl + 0.065], { turn: [0, 0, 4] })), tube('chrome', 0.035, 0.12, [pipe[0], pipe[1], pipe[2] + 0.1], { turn: [-90, 0, 0], sides: 10, open: 'both', double: true }), !plateOnLid && plate, flap[1] > r + reach && [box(trim, [0.004, 0.13, 0.15], flap), box(paint, [0.006, 0.12, 0.14], [flap[0] - 0.001, flap[1] + 0.005, flap[2]], { tile: 0.4 })],
+    beams([-half0 * 0.72, noseTop - 0.13, nose + S.ends * 0.7], 1.1), horn([0, noseTop + 0.15, nose + S.ends + 0.3]), extra?.({ S, top, roof: roof + crown, brow, crest, trim, half0, nose: noseEnd }),
   ])
   const hingeAt = hatch ? [0, roof - 0.01, crest + 0.02] : [0, deckLow, deck]
   return {

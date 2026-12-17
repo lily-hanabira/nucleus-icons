@@ -5,7 +5,8 @@
 import { existsSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
-import { needed, neededBy, plain, shown, worn } from './lib/mesh.js'
+import { needed, neededBy, plain, shown, whole, worn } from './lib/mesh.js'
+import { WHEN } from './lib/daylight.js'
 import { ACTIONS, BUILDS, MOODS, MOUNTS, SPECIES, actionsOf, bonesAt, moodAt, movesOf, mountOf, KINDS } from './lib/rig.js'
 import { ITEMS } from './lib/gear.js'
 import { OUTLINES } from './lib/hull.js'
@@ -28,7 +29,9 @@ function checkParts(name, parts) {
   if (!parts?.length) return fail(`${name}: has no parts`)
   for (const [i, part] of parts.entries()) {
     const { shape, size, profile, path, at, turn } = part, spot = `${name}: part ${i + 1}`
-    if (!['box', 'pillow', 'panel', 'lathe', 'lock', 'flesh', 'hull', 'sheet'].includes(shape)) fail(`${spot}: unknown shape ${shape}`)
+    if (!['box', 'pillow', 'panel', 'lathe', 'lock', 'flesh', 'hull', 'sheet', 'wall'].includes(shape)) fail(`${spot}: unknown shape ${shape}`)
+    if (shape === 'wall' && !(part.holes ?? []).every(h => h.length === 4 && h.every(Number.isFinite))) fail(`${spot}: a hole is x, y, width and height`)
+    if (part.when && !WHEN[part.when]) fail(`${spot}: no hours called ${part.when}`)
     if (shape === 'lock') (path?.length > 1 && path.every(p => p.length === 4 && p.every(Number.isFinite))) || fail(`${spot}: needs a path of points with a width`)
     else if (shape === 'sheet') (part.rows?.length > 1 && part.rows.every(row => row.length > 1 && row.length === part.rows[0].length && row.every(isPoint))) || fail(`${spot}: needs two rows or more of as many points each`)
     else if (shape === 'hull') (part.ribs?.length > 1 && part.ribs.every(r => r.length >= 3 && r.every(Number.isFinite)) && (Array.isArray(part.outline ?? []) || OUTLINES[part.outline])) || fail(`${spot}: needs two ribs or more and an outline`)
@@ -58,16 +61,26 @@ function checkRig(name, parts, rig) {
   for (const [seat, { at, door }] of Object.entries(rig.seats ?? {})) if (!isPoint(at) || !rig.hinges?.[door]) fail(`${name}: the seat ${seat} needs a point and a door`)
   for (const [mount, { at }] of Object.entries(rig.mounts ?? {})) if (!isPoint(at)) fail(`${name}: the mount ${mount} needs a point`)
 }
-for (const [name, { group, parts, rig }] of Object.entries(props)) {
+const checkLamps = (name, lamps = []) => {
+  for (const { color, at, power, reach, when } of lamps) if (!isColor(color) || !isPoint(at) || !(power >= 0) || !(reach > 0) || (when && !WHEN[when])) fail(`${name}: a lamp needs a colour, a point, power, reach and hours it keeps`)
+}
+for (const [name, { group, parts, lamps, rig }] of Object.entries(props)) {
   if (!/^[a-z0-9_]+$/.test(name)) fail(`${name}: prop names are lowercase snake case`)
   if (!group) fail(`${name}: has no group`)
   checkParts(name, parts)
+  checkLamps(name, lamps)
   if (rig) checkRig(name, parts, rig)
 }
 for (const [name, place] of Object.entries(places)) {
   checkParts(name, place.parts)
   if (!isPoint(place.eye) || !isPoint(place.look)) fail(`${name}: needs eye and look points`)
-  for (const { prop, at, play, path, riding, paint, livery, seats, cargo } of place.props) {
+  for (const { prop, place: inner, at, play, path, riding, paint, livery, seats, cargo, wear, damage } of place.props) {
+    for (const texture of Object.values(wear ?? {})) if (!surfaces[texture]) fail(`${name}: no texture called ${texture}`)
+    if (damage && !Object.entries(damage).every(([side, v]) => ['front', 'rear', 'left', 'right'].includes(side) && v >= 0 && v <= 1)) fail(`${name}: damage is from 0 to 1 on the front, rear, left or right`)
+    if (inner) {
+      if (!places[inner] || inner === name || !isPoint(at)) fail(`${name}: cannot place ${inner}`)
+      continue
+    }
     if (!props[prop] || !isPoint(at) || (path && !(path.length > 1 && path.flat().every(Number.isFinite)))) fail(`${name}: cannot place ${prop}`)
     else if ((play || path) && !props[prop].rig) fail(`${name}: ${prop} has no bones to move`)
     else if (play) checkPlay(`${name}: ${prop}`, props[prop].rig, play)
@@ -82,7 +95,8 @@ for (const [name, place] of Object.entries(places)) {
   }
   for (const { sprite, at } of place.sprites) if (!sprites.has(sprite) || !isPoint(at)) fail(`${name}: cannot place the sprite ${sprite}`)
   for (const [cube, power = 1] of place.sky?.cubes ?? []) if (surfaces[cube]?.fit !== 'cube' || !(power >= 0)) fail(`${name}: no sky called ${cube}`)
-  for (const { color, at } of place.lamps) if (!isColor(color) || !isPoint(at)) fail(`${name}: a lamp needs a colour and a point`)
+  checkLamps(name, place.lamps)
+  if (place.hour !== undefined && !(place.hour >= 0 && place.hour <= 24)) fail(`${name}: an hour is from 0 to 24`)
 }
 // What can be picked for a person, by the argument it goes to
 const choices = { skin: person.SKINS, eyes: person.EYES, iris: person.IRISES, brows: person.BROWS, mouth: person.MOUTHS, marks: person.MARKS, hair: person.HAIRS, cut: person.HAIRCUTS, beard: person.BEARDS, worn: person.WORN, ears: person.EARS, nose: person.NOSES, face: Object.keys(person.FACES), species: Object.keys(SPECIES), build: Object.keys(BUILDS), gear: ITEMS }
@@ -128,11 +142,11 @@ function wavefront(name, triangles) {
 if (!process.argv.includes('--check')) {
   mkdirSync(DIST, { recursive: true })
   const manifest = { units: 'metres', up: 'y', front: '+z', materials: 'nucleus-kit.mtl', people: choices, plays: { ...plays, mood: Object.keys(MOODS) }, mounts: MOUNTS, props: {} }
-  for (const [name, { group, parts, rig }] of Object.entries(props)) {
+  for (const [name, { group, parts, lamps, rig }] of Object.entries(props)) {
     const triangles = shown({ parts, rig }, fits), points = triangles.flatMap(t => t.p), file = `nucleus-prop-${name}.obj`
     const edge = pick => [0, 1, 2].map(k => Number(points.reduce((m, p) => pick(m, p[k]), points[0][k]).toFixed(3)))
     writeFileSync(join(DIST, file), wavefront(name, triangles))
-    manifest.props[name] = { group, file, low: edge(Math.min), high: edge(Math.max), triangles: triangles.length, textures: needed(parts, rig), rig, parts }
+    manifest.props[name] = { group, file, low: edge(Math.min), high: edge(Math.max), triangles: triangles.length, textures: needed(parts, rig), rig, lamps, parts }
   }
   const used = [...new Set(Object.values(props).flatMap(p => worn(p.parts)))].sort()
   writeFileSync(join(DIST, 'nucleus-kit.mtl'), used.map(name => {
@@ -140,7 +154,7 @@ if (!process.argv.includes('--check')) {
     return [`newmtl ${name}`, 'Kd 1 1 1', `map_Kd ${file('')}`, `map_Pr ${file('_roughness')}`, metal ? `map_Pm ${file('_metalness')}` : `Pm ${metalness}`, `map_Bump ${file('_height')}`, glow && `map_Ke ${file('_emissive')}`, alpha && `map_d ${file('_alpha', shape)}`].filter(Boolean).join('\n')
   }).join('\n\n') + '\n')
   writeFileSync(join(DIST, 'nucleus-props.json'), JSON.stringify(manifest) + '\n')
-  const whole = Object.fromEntries(Object.entries(places).map(([name, place]) => [name, { ...place, textures: neededBy(place, props) }]))
-  writeFileSync(join(DIST, 'nucleus-places.json'), JSON.stringify(whole) + '\n')
+  const all = Object.fromEntries(Object.entries(places).map(([name, place]) => [name, { ...place, textures: neededBy(whole(place, places), props) }]))
+  writeFileSync(join(DIST, 'nucleus-places.json'), JSON.stringify(all) + '\n')
   console.log('wrote a model for each prop, nucleus-kit.mtl, nucleus-props.json and nucleus-places.json to dist/')
 }

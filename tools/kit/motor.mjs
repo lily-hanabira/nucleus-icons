@@ -39,6 +39,7 @@ section('vehicle')
   seat('car_seat', [g1, g2, g3], [ink, g1, g2], [ink])
   seat('car_seat_sport', [r1, r2, r3], [ink, ink, g1], [g4])
   seat('car_seat_tan', [n2, n3, n4], [n1, n2, n3], [n5])
+  part('car_carpet', [0.98, 0.8], (x, y) => [[ink, g1, g2], 0.42 + (fine(x, y) - 0.5) * 0.7 + (rough(x, y) - 0.5) * 0.2, fine(y, x)])
   part('car_lining', [0.8, 1.2, face], (x, y) => {
     const pocket = box(x, y, 6, 44, 50, 58), rest = box(x, y, 14, 26, 56, 33), pull = box(x, y, 8, 12, 18, 17)
     return pull > 0 ? [tone.chrome, 0.7, 1, { metal: 1, rough: 0.2 }] : rest > 0 ? [[g1, g2, g3], 0.8, 1] : pocket > 0 ? [[ink, g1], 0.2, 0.1] : [[ink, g1, g2], 0.6 + (fine(x, y) - 0.5) * 0.3, 0.6]
