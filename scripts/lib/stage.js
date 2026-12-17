@@ -97,25 +97,33 @@ const spotOf = (u, v, [w, h]) => texel(v, h) * w + texel(u, w)
 // eye and look are points, key is { from, color, power } for the light that casts shadows, and sky is { zenith, horizon, cubes, turn }:
 // two colours, or a list of [name, power] to lay over each other, with turn in degrees round the upright axis.
 // Lamps are { at, color, power, reach }. Things made of light and smoke are sprites: { sprite, at, size }.
+// What scene gives has its own lamps with it, and its own light if it knows the hour. Lamps of a room light that room alone.
 // shadows is the size of the map they are drawn on, and a small view needs less
-export function stage(triangles, art, { width = 320, height = 200, eye, look, fov = 62, lamps = [], key, ambient = '#8a8fa0', fill = 0.35, sky, fog, sprites = [], seconds = 0, dither = true, shadows = SHADOW } = {}) {
+export function stage(triangles, art, options = {}) {
+  const { width = 320, height = 200, eye, look, fov = 62, lamps = [], key, ambient = '#8a8fa0', fill = 0.35, sky, fog, sprites = [], seconds = 0, dither = true, shadows = SHADOW } = { ...options, ...triangles.light, lamps: triangles.lamps ?? options.lamps }
   const W = width, H = height, focal = W / 2 / Math.tan((fov * Math.PI) / 360)
   const ahead = unit(sub(look, eye)), side = unit(cross(ahead, [0, 1, 0])), rise = cross(side, ahead)
   const out = new Float32Array(W * H * 3), depth = new Float32Array(W * H).fill(Infinity), owner = new Int32Array(W * H).fill(-1), across = new Float32Array(W * H), down = new Float32Array(W * H)
   const tone = rgb(ambient).map(v => v * fill), upper = sky ? rgb(sky.zenith) : tone.map(v => v * 1.6), lower = sky ? rgb(sky.horizon) : tone.map(v => v * 1.2)
   const glowing = lamps.map(l => ({ ...l, color: rgb(l.color).map(v => v * l.power * (l.flicker ? 1 + Math.sin(seconds * 11 + l.at[0] * 5) * 0.06 + Math.sin(seconds * 6.7 + l.at[2] * 3) * 0.06 : 1)) }))
-  const cubes = (sky?.cubes ?? []).map(([name, power = 1]) => [domed(art.textures[name]), power]), [tc, ts] = [Math.cos((sky?.turn ?? 0) / 57.2958), Math.sin((sky?.turn ?? 0) / 57.2958)]
-  const beyond = ([x, y, z], to, gas = 1) => { for (const [at, power] of cubes) at([x * tc - z * ts, y, x * ts + z * tc], to, power * gas) }
+  const cubes = (sky?.cubes ?? []).map(([name, power = 1, turn = sky.turn ?? 0]) => [domed(art.textures[name]), power, Math.cos(turn / 57.2958), Math.sin(turn / 57.2958)])
+  const beyond = ([x, y, z], to, gas = 1) => { for (const [at, power, tc, ts] of cubes) at([x * tc - z * ts, y, x * ts + z * tc], to, power * gas) }
+  // Lamps by the room they are in
+  const rooms = new Map()
+  for (const l of glowing) rooms.set(l.room, [...(rooms.get(l.room) ?? []), l])
   const mist = fog && { ...fog, color: rgb(fog.color) }
 
   const textures = wardrobe(art.textures), faces = trimmed(triangles, textures).map(t => {
     const { surface, maps } = textures[t.texture], [a, b, c] = t.p
-    return { p: t.p, n: t.n, t: t.t, texture: t.texture, double: t.double, shadow: t.shadow, flat: unit(cross(sub(b, a), sub(c, a))), surface, size: sizeOf(surface), maps, levels: null, slope: null, right: null, along: null, scale: 0 }
+    return { p: t.p, n: t.n, t: t.t, texture: t.texture, double: t.double, shadow: t.shadow, room: t.room, glow: t.glow ?? 1, near: null, flat: unit(cross(sub(b, a), sub(c, a))), surface, size: sizeOf(surface), maps, levels: null, slope: null, right: null, along: null, scale: 0 }
   })
   // How the texture lies on a face, worked out once a pixel of it shows
   const laid = face => {
     if (face.levels) return face
     const [a, b, c] = face.p, [ta, tb, tc] = face.t, e1 = sub(b, a), e2 = sub(c, a), u1 = tb[0] - ta[0], v1 = tb[1] - ta[1], u2 = tc[0] - ta[0], v2 = tc[1] - ta[1], det = u1 * v2 - u2 * v1 || 1e-9
+    // Only lamps that reach it count
+    const mid = [0, 1, 2].map(i => (a[i] + b[i] + c[i]) / 3), wide = Math.max(...face.p.map(v => Math.hypot(...sub(v, mid))))
+    face.near = (rooms.get(face.room) ?? []).filter(l => Math.hypot(...sub(l.at, mid)) < l.reach * 3 + wide)
     const right = [0, 1, 2].map(i => (e1[i] * v2 - e2[i] * v1) / det), along = [0, 1, 2].map(i => (e2[i] * u1 - e1[i] * u2) / det)
     return Object.assign(face, { right: unit(right), along: unit(along), scale: Math.max(face.size[0] / Math.max(1e-4, Math.hypot(...right)), face.size[1] / Math.max(1e-4, Math.hypot(...along))) }, prepare(textures[face.texture]))
   }
@@ -222,7 +230,7 @@ export function stage(triangles, art, { width = 320, height = 200, eye, look, fo
     const { w: cols, h: rows, color, glow } = face.levels[level], m = texel(v, rows) * cols + texel(u, cols), f = mist ? 1 - Math.exp(-((z / mist.reach) ** 2)) : 0
     result[3] = clamp(dot(smooth, to), 0, 1)
     if (surface.unlit) {
-      for (const c of RGB) result[c] = mix(glow[m * 3 + c] * 1.5, mist?.color[c] ?? 0, f)
+      for (const c of RGB) result[c] = mix(glow[m * 3 + c] * 1.5 * face.glow, mist?.color[c] ?? 0, f)
       return result
     }
     const rough = Math.max(0.12, maps.roughness[q] / 255), metal = maps.metalness ? maps.metalness[q] / 255 : surface.metalness, a2 = rough ** 4
@@ -246,14 +254,14 @@ export function stage(triangles, art, { width = 320, height = 200, eye, look, fo
       }
     }
     if (beam && dot(n, beam.to) > (soft ? -0.5 : 0)) add(beam.to, beam.color, 1, shade(p[0] + face.flat[0] * 0.03, p[1] + face.flat[1] * 0.03, p[2] + face.flat[2] * 0.03))
-    for (const l of glowing) {
+    for (const l of face.near) {
       const d = sub(l.at, p), far = Math.hypot(d[0], d[1], d[2])
       if (far < l.reach * 3) add([d[0] / far, d[1] / far, d[2] / far], l.color, (1 / (1 + (far / l.reach) ** 2 * 3)) * (1 - far / (l.reach * 3)))
     }
-    const dark = surface.night ? clamp(1 - (diffuse[0] + diffuse[1] + diffuse[2]) * 2, 0, 1) : 1
+    const within = face.room ? 0.42 : 1, dark = (surface.night ? clamp(1 - (diffuse[0] + diffuse[1] + diffuse[2]) * 2, 0, 1) : 1) * face.glow
     for (const c of RGB) {
-      const base = color[m * 3 + c], f0 = mix(0.04, base, metal), all = mix(tone[c], lower[c] * fill, 0.4) * (0.55 + up * 0.65) * (soft ? INSIDE[c] : 1)
-      const around = mix(lower[c], upper[c], clamp(bounce, 0, 1)) * mirror * (sky ? 0.6 : 1) * (soft || strand ? 0.4 : 1) + diffuse[c] * 0.12
+      const base = color[m * 3 + c], f0 = mix(0.04, base, metal), all = mix(tone[c], lower[c] * fill, 0.4) * (0.55 + up * 0.65) * within * (soft ? INSIDE[c] : 1)
+      const around = mix(lower[c], upper[c], clamp(bounce, 0, 1)) * mirror * within * (sky ? 0.6 : 1) * (soft || strand ? 0.4 : 1) + diffuse[c] * 0.12
       const value = base * (1 - metal) * (diffuse[c] + all) + f0 * shine[c] + (f0 + (1 - f0) * fresnel * 0.5) * around * (1 + metal) + glow[m * 3 + c] * 1.5 * dark
       result[c] = mix(value, mist?.color[c] ?? 0, f)
     }
@@ -293,6 +301,8 @@ export function stage(triangles, art, { width = 320, height = 200, eye, look, fo
     out[i * 3 + 1] = c[1]
     out[i * 3 + 2] = c[2]
   }
+  // Sprites are flat pictures, so the hour only makes them darker
+  const dimmed = triangles.light ? clamp(fill + key.power * 0.3, 0.1, 1) : 1
   const away = p => dot(sub(p, eye), ahead), layers = [
     ...thin.map(face => ({ far: (away(face.p[0]) + away(face.p[1]) + away(face.p[2])) / 3, face })),
     ...sprites.map(s => ({ far: away(s.at), s })),
@@ -318,7 +328,7 @@ export function stage(triangles, art, { width = 320, height = 200, eye, look, fo
       const a = (image.data[q + 3] / 255) * (s.alpha ?? 1)
       if (a) for (const k of RGB) {
         const v = linear[image.data[q + k]]
-        out[i * 3 + k] = image.blend === 'add' ? out[i * 3 + k] + v * a : mix(out[i * 3 + k], v * (s.lit ?? 1), a)
+        out[i * 3 + k] = image.blend === 'add' ? out[i * 3 + k] + v * a : mix(out[i * 3 + k], v * (s.lit ?? dimmed), a)
       }
     }
   }

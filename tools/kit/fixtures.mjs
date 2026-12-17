@@ -66,7 +66,7 @@ section('window')
 {
   const glass = (x, y, lit, seed = 1) => {
     const on = lit && random(seed)() < lit
-    return on ? [[a2, a3, a4, n5], 0.45 + (y % 16) / 32 + (soft(x, y) - 0.5) * 0.4, 0, { rough: 0.1, glow: [a1, a2, a3][Math.floor(random(seed + 9)() * 3)] }] : [[b1, b2, b3, b5], 0.15 + (mod(x + y, 32) < 9 ? 0.4 : 0) + soft(x, y) * 0.2, 0, { rough: 0.06 }]
+    return on ? [[b1, b2, b3, b5], 0.3 + soft(x, y) * 0.2, 0, { rough: 0.1, glow: [a1, a2, a3][Math.floor(random(seed + 9)() * 3)] }] : [[b1, b2, b3, b5], 0.15 + (mod(x + y, 32) < 9 ? 0.4 : 0) + soft(x, y) * 0.2, 0, { rough: 0.06 }]
   }
   part('window_sash', [0.5, 4, face], (x, y) => {
     const e = Math.min(x, 63 - x, y, 60 - y), sill = y > 57, pane = box(x, y, 7, 7, 56, 28), low = box(x, y, 7, 33, 56, 54)
@@ -102,8 +102,8 @@ section('window')
   })
   front('facade_curtain_wall', (x, y) => {
     const bar = mod(x, 16) === 0 || mod(y, 32) === 0
-    return bar ? [tone.steel, 0.6, 1, { metal: 1, rough: 0.35 }] : mod(y, 32) > 25 ? [[ink, b1, b2], 0.5, 0.2, { rough: 0.1 }] : [[b1, b2, b3, b4, b5], 0.25 + (soft(x + y, y) - 0.3) * 0.9, 0, { rough: 0.04 }]
-  }, { glow: 0 })
+    return bar ? [tone.steel, 0.6, 1, { metal: 1, rough: 0.35 }] : mod(y, 32) > 25 ? [[ink, b1, b2], 0.5, 0.2, { rough: 0.1 }] : [[b1, b2, b3, b4, b5], 0.25 + (soft(x + y, y) - 0.3) * 0.9, 0, { rough: 0.04, ...(random(Math.floor(x / 16) * 7 + Math.floor(y / 32) * 29 + 3)() < 0.34 && { glow: mod(y, 32) < 4 ? n5 : a2 }) }]
+  })
   front('facade_panel', (x, y) => {
     const u = mod(x, 32), v = mod(y, 32), w = box(u, v, 6, 8, 25, 22)
     return u === 0 || v === 0 ? [tone.stone, 0.1, 0] : w > 1 ? (u === 17 ? [tone.pale, 0.6, 0.4] : glass(x, y, 0.35, Math.floor(x / 32) * 7 + Math.floor(y / 32) * 3 + 2)) : [tone.sand, 0.5 + (soft(x, y) - 0.5) * 0.6 - (w < 0 && v > 22 && mod(x, 7) === 3 ? 0.12 : 0), w > 0 ? 0.5 : 0.9]

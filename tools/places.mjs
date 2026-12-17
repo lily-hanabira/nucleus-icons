@@ -2,7 +2,8 @@
 // eye and look are the first view. key is the one light that casts shadows, lamps light what is near them
 import { range } from './pixels.mjs'
 import { box, panel, lathe, tube, each, room, ground, hull, writeRecipes } from './prop-lib.mjs'
-import { downtown, moveTo } from './kit/downtown.mjs'
+import { buildings } from './kit/buildings.mjs'
+import { downtown } from './kit/downtown.mjs'
 
 const put = (prop, x, z, turn = 0, y = 0, scale) => ({ prop, at: [x, y, z], ...(turn && { turn: [0, turn, 0] }), ...(scale && { scale }) })
 const lamp = (at, color, power, reach, flicker) => ({ at, color, power, reach, ...(flicker && { flicker }) })
@@ -15,7 +16,7 @@ const flat = list => list.flat(9)
 
 const places = {
   street: {
-    title: 'City street', eye: [-1.6, 1.7, 9], look: [1.2, 2.5, -8], fov: 68,
+    title: 'City street', hour: 14.5, eye: [-1.6, 1.7, 9], look: [1.2, 2.5, -8], fov: 68,
     key: { from: [-0.5, 0.75, 0.6], color: '#fbe08a', power: 1.5 }, ambient: '#9ad3fa', fill: 0.5, sky: under('skybox_fair', [-0.5, 0.75, 0.6], '#2f86e0', '#d6eefc'), fog: { color: '#d6eefc', reach: 70 },
     lamps: [lamp([-4.2, 2.4, -1.4], '#fbe08a', 0.7, 2)],
     sprites: [],
@@ -228,7 +229,7 @@ const places = {
   },
 
   farmyard: {
-    title: 'Farmyard', eye: [2.6, 1.7, 8.2], look: [-0.6, 1.1, -2], fov: 64,
+    title: 'Farmyard', hour: 10, eye: [2.6, 1.7, 8.2], look: [-0.6, 1.1, -2], fov: 64,
     key: { from: [0.6, 0.65, 0.6], color: '#fbe08a', power: 1.6 }, ambient: '#9ad3fa', fill: 0.5, sky: under('skybox_summer', [0.6, 0.65, 0.6], '#2f86e0', '#d6eefc'), fog: { color: '#d6eefc', reach: 70 }, lamps: [],
     sprites: [glow('tree_oak', [7.4, 3.4, -6], 7), glow('tree_oak', [-12, 3.6, -14], 8), glow('tree_birch', [3.6, 2.7, -13], 5.6), glow('bush', [5.4, 0.5, 0.8], 1.2), glow('flowers_meadow', [3.4, 0.3, 4.3], 0.7), glow('grass_tuft', [-2.6, 0.3, 5], 0.6), glow('smoke_grey', [-6.2, 7.2, -6.5], 1.4, 0.3)],
     parts: flat([
@@ -304,6 +305,10 @@ for (const [name, { props }] of Object.entries(places)) {
 }
 places.reef.props.find(s => s.prop === 'merfolk').play = { move: 'undulate', mood: 'happy', look: 'eye' }
 
-const city = downtown({ put, lamp, under, market: moveTo([-14, 0.15, -12.6], places.supermarket) })
+// The street goes dark at night like the rest of town
+for (const part of places.street.parts) if (/^(facade_|shopfront)/.test(part.texture)) part.when = 'dark'
+for (const l of places.street.lamps) l.when = 'dark'
 
-writeRecipes('places', Object.fromEntries(Object.entries(places).flatMap(([name, place]) => (name === 'street' ? [[name, place], ['city', city]] : [[name, place]]))))
+const city = downtown({ put })
+
+writeRecipes('places', Object.fromEntries([...Object.entries(places).flatMap(([name, place]) => (name === 'street' ? [[name, place], ['city', city]] : [[name, place]])), ...Object.entries(buildings())]))

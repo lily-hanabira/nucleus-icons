@@ -12,6 +12,7 @@ import { freshGoods } from './kit/fresh.mjs'
 import { larder } from './kit/larder.mjs'
 import { shopFloor } from './kit/shop.mjs'
 import { streets } from './kit/streets.mjs'
+import { structures } from './kit/structures.mjs'
 import { vehicles } from './kit/vehicles.mjs'
 
 const props = {}
@@ -215,6 +216,7 @@ prop('alien_fungus', tube('alien_bone', 0.07, 0.7, [0, 0, 0], { top: 0.05, sides
 
 beasts({ kind, prop, rigged })
 streets({ kind, prop, props })
+structures({ kind, prop, props })
 vehicles({ kind, rigged })
 living({ kind, prop, rigged, props })
 worlds({ kind, prop, rigged })

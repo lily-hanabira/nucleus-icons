@@ -209,7 +209,7 @@ repeats a texture, and the page where you copy cells yourself.
 | assyria | bronze_gate_band, cuneiform, cuneiform_clay, glazed_brick_blue, glazed_brick_gold, glazed_rosettes, mudbrick, paving_processional, relief_curls, relief_feathers, relief_procession, relief_rosette, relief_sacred_tree, relief_winged_disc, ruin_wall, trim_rosette |
 | bathroom | basin, drain, mirror, radiator, sink_steel |
 | bone | antler, bone, bone_aged, bone_cracked, bone_marrow, bone_spongy, bone_wall, fossil, horn, ivory, teeth, teeth_sharp |
-| building | asphalt, asphalt_cracked, brick_brown, brick_old, brick_red, brick_white, concrete, paving_stone, plaster, roof_shingles, roof_slate, roof_tiles_red, stone_blocks_sand, stone_bricks, stone_bricks_mossy, stucco, tile_bathroom, tile_floor, tile_terracotta |
+| building | aluminium, asphalt, asphalt_cracked, blind_venetian, brick_brown, brick_old, brick_red, brick_white, concrete, doorbells, letter_boxes, paving_stone, plaster, puddle, roof_felt, roof_shingles, roof_slate, roof_tiles_red, sign_deliveries, sign_fire_exit, sign_keep_clear, sign_reception, sticker_waste, stone_blocks_sand, stone_bricks, stone_bricks_mossy, stucco, tile_bathroom, tile_floor, tile_terracotta, window_clear, window_tower |
 | can | can_apple_juice, can_cherry, can_cola, can_energy, can_ginger_beer, can_grape, can_iced_tea, can_lemon_lime, can_lid, can_orange, can_water |
 | cereal | cereal_bran_flakes, cereal_chocolate_puffs, cereal_frosted_flakes, cereal_granola, cereal_malted_wheats, cereal_muesli, cereal_rainbow_mix, cereal_strawberry_rice_flakes, cereal_sugary_puffs, cereal_wheat_biscuits |
 | chilled | cut_sirloin, dessert_custard, dessert_trifle, food_bacon_smoked, food_bacon_unsmoked, food_mince, pancake, pancake_edge, pot_custard, pot_lid_custard, pot_lid_trifle, pot_trifle, sausage_raw, sign_chilled, yoghurt_cherry, yoghurt_greek_honey, yoghurt_lid_cherry, yoghurt_lid_greek_honey, yoghurt_lid_mango, yoghurt_lid_peach, yoghurt_lid_strawberry, yoghurt_lid_vanilla, yoghurt_mango, yoghurt_peach, yoghurt_sleeve_greek_honey, yoghurt_sleeve_mixed, yoghurt_sleeve_vanilla, yoghurt_strawberry, yoghurt_tub_lid_plain, yoghurt_tub_lid_vanilla, yoghurt_tub_plain, yoghurt_tub_vanilla, yoghurt_vanilla |
@@ -276,7 +276,7 @@ repeats a texture, and the page where you copy cells yourself.
 | timber | chipboard, cork, laminate_oak, laminate_walnut, plywood, plywood_edge, wood_bamboo_panel, wood_beam, wood_beam_banded, wood_beam_dark, wood_cherry, wood_driftwood, wood_ebony, wood_hinoki, wood_lacquer_black, wood_lacquer_red, wood_maple, wood_oak, wood_pine, wood_vermilion, wood_walnut |
 | tin | tin_baked_beans, tin_chicken_soup, tin_chickpeas, tin_chilli, tin_coconut_milk, tin_condensed_milk, tin_fruit_cocktail, tin_hot_dogs, tin_kidney_beans, tin_lentils, tin_lid, tin_lid_pull, tin_lid_tuna, tin_mushroom_soup, tin_peaches, tin_rice_pudding, tin_side, tin_sweetcorn, tin_tomato_soup, tin_tomatoes, tin_tuna |
 | translucent | bubble_film, crystal_clear, crystal_clear_citrine, crystal_clear_emerald, crystal_clear_rose, crystal_clear_ruby, crystal_clear_violet, force_field, glass, glass_amber, glass_blocks, glass_blue, glass_cracked, glass_dirty, glass_frosted, glass_green, glass_red, glass_smoked, glass_stained, glass_wired, hologram, ice_clear, ice_clear_cracked, ice_frosted, resin_amber, slime_clear, slime_clear_blue, slime_clear_pink, slime_clear_toxic, water_clear, window_leaded, window_pane |
-| vehicle | aircraft_skin, beam_head, beam_horn, bus_side, car_console, car_dash, car_door, car_glass, car_lining, car_paint_black, car_paint_blue, car_paint_bronze, car_paint_cream, car_paint_green, car_paint_gunmetal, car_paint_navy, car_paint_orange, car_paint_pink, car_paint_plum, car_paint_purple, car_paint_racing, car_paint_red, car_paint_silver, car_paint_sky, car_paint_teal, car_paint_white, car_paint_yellow, car_seat, car_seat_sport, car_seat_tan, chrome, container_side, dashboard, grille_chrome, headlight, indicator, lamp_head, lamp_head_on, lamp_reverse, lamp_reverse_on, lamp_tail, lamp_tail_on, lamp_turn, lamp_turn_on, number_plate_front, number_plate_rear, plume_exhaust, reflective_tape, sign_taxi, taillight, truck_doors, truck_grille, truck_wall, tyre_tread, wheel_alloy, wheel_sport, wheel_steel, wheel_truck |
+| vehicle | aircraft_skin, beam_head, beam_horn, bus_side, car_carpet, car_console, car_dash, car_door, car_glass, car_lining, car_paint_black, car_paint_blue, car_paint_bronze, car_paint_cream, car_paint_green, car_paint_gunmetal, car_paint_navy, car_paint_orange, car_paint_pink, car_paint_plum, car_paint_purple, car_paint_racing, car_paint_red, car_paint_silver, car_paint_sky, car_paint_teal, car_paint_white, car_paint_yellow, car_seat, car_seat_sport, car_seat_tan, chrome, container_side, dashboard, grille_chrome, headlight, indicator, lamp_head, lamp_head_on, lamp_reverse, lamp_reverse_on, lamp_tail, lamp_tail_on, lamp_turn, lamp_turn_on, number_plate_front, number_plate_rear, plume_exhaust, reflective_tape, sign_taxi, taillight, truck_doors, truck_grille, truck_wall, tyre_tread, wheel_alloy, wheel_sport, wheel_steel, wheel_truck |
 | vorp | can_buzz_original, can_buzz_white, crisps_feros, crisps_vorps, drink_buzz_original, drink_buzz_white, drink_label_buzz_original, drink_label_buzz_white, jar_vorps, vorps_flavours, vorps_heap |
 | wall | acoustic_panel, ceiling_coffered, ceiling_tile, concrete_board, paint_peeling, paint_two_tone, paint_white, panel_beadboard, panel_oak, panel_walnut, panel_white, plaster_cracked, shoji, tile_metro, timber_frame, wallpaper_damask_gold, wallpaper_damask_green, wallpaper_damask_red, wallpaper_floral, wallpaper_retro, wallpaper_space, wallpaper_stripe |
 | window | facade_brick, facade_curtain_wall, facade_office, facade_panel, lattice_kumiko, shopfront, window_arched, window_lattice_stone, window_porthole, window_sash |
@@ -467,6 +467,7 @@ apart, copied and changed.
 | monument | column, altar_table, organ, torii, bell_temple, obelisk, tablet, guardian |
 | alien | alien_pod, alien_obelisk, alien_console, alien_arch, alien_pylon, alien_fungus |
 | animal | dog, dog_black, dog_dalmatian, dog_collie, husky, fox, cat_tabby, cat_ginger, cat_black, cat_calico, cat_siamese, cat_tabby_asleep, cat_ginger_asleep, cat_black_asleep, dog_asleep, cow, cow_brown, cow_highland, horse, horse_chestnut, horse_black, horse_palomino, horse_dapple, horse_pinto, horse_white, horse_draught, pig, sheep, sheep_white, rat, hen, rooster, chick, pigeon, crow, gull, owl, toad |
+| building | window_sash, window_sash_open, window_boxed, window_shutters, window_casement, window_office, window_tall, window_bathroom, window_barred, window_bay, balcony_iron, balcony_glass, balcony_washing, door_front, door_back, door_fire, door_loading, door_lobby, room_living, room_bedroom, room_kitchen, room_study, room_drawn, room_office, room_meeting, room_stairs, lobby_office, lobby_flats, drainpipe, drainpipe_foot, air_conditioner, satellite_dish, extractor, meter_box, wall_lamp, fire_escape, fire_escape_ladder, roof_tank, roof_plant, roof_stairs, chimney, bin_commercial_green, bin_commercial_blue, bin_commercial_open, bin_wheelie_black, bin_wheelie_blue, bin_wheelie_green, dustbin, rubbish_bags, cardboard_stack, skip, fence_boards, fence_broken, fence_wire, fence_wire_gate, wall_yard, railings, puddle, bicycle_stand, gas_bottles |
 | vehicle | car_city, car_family, car_saloon, car_sports, car_taxi, truck_box, truck_chilled, truck_haulage, truck_flatbed, axles_car, axles_truck |
 | people | knight, knight_captain, guard, mage, witch, elf, priest, bishop, monk, monk_temple, farmer, innkeeper, villager, beggar, monarch, peasant, ranger, person_casual, person_tshirt, person_suit, person_flannel, person_dress, person_puffer, person_jogger, scientist, operator, worker, shopkeeper, reader, drinker, diner, astronaut, pilot, ship_captain, trooper, gnome, goblin, orc, ogre, troll, undead, merfolk, explorer, visitor, acolyte, bust |
 | reef | fish_clown, fish_tang, fish_angel, fish_gold, fish_koi, fish_tuna, fish_salmon, fish_trout, fish_mackerel, fish_parrot, fish_piranha, fish_rainbow, shark, fish_puffer, coral_red, coral_orange, coral_violet, coral_bleached, coral_brain, coral_fan, coral_tube, anemone, kelp, starfish, urchin, crab, jellyfish, turtle, octopus, shell_scallop, shell_conch |
@@ -509,6 +510,9 @@ is in `nucleus-props.json`, in metres with y up and the front toward +z:
   film showing, `_open` has only the food in its tray, and `_sleeve` is the card by itself.
 - `sheet` is a skin drawn through `rows` of points, each row as long as the others, for car
   bodies and anything else that curves both ways.
+- `wall` has a `size` and `holes`, each as x, y, width and height from the middle of its
+  foot. `thick` is how deep the sides of a hole are, and `reveal` what they are made of.
+- `room` says which room a part is in, and `when` what hours it burns. See Buildings.
 - `lamp` names the lamp a part belongs to. While it is lit the part wears the texture of
   its own name with `_on`, and a beam is only there at all while its lamp is lit.
 - `crop` on a `lathe` is one area for the whole way round. On a box it gives a side one area of a texture as `[left, top, right, bottom]` from 0 to 1, so
@@ -568,9 +572,61 @@ Ships and stations are made of hulls:
 - A rig of the kind `machine` turns and swings its bones for ever, for antennas, radar and
   whole worlds. `still` stops it and puts its engines out, for a ship that is parked.
 
-### Vehicles
+### Buildings
 
-![The city block, with the supermarket, traffic and people](docs/city.png)
+![Shops and buildings by day and after dark](docs/buildings.png)
+
+A building is walls with real holes in them, and everything that fills a hole is a prop: a
+window with its frame and sill, a balcony with the door that leads to it, or a back door
+with a lamp over it. Behind each window stands a room with furniture and a lamp of its own.
+
+| Pieces | Props |
+| ------ | ----- |
+| windows | window_sash, window_sash_open, window_boxed, window_shutters, window_casement, window_office, window_tall, window_bay, window_bathroom, window_barred |
+| balconies | balcony_iron, balcony_glass, balcony_washing |
+| doors | door_front, door_back, door_fire, door_loading, door_lobby |
+| rooms | room_living, room_bedroom, room_kitchen, room_study, room_drawn, room_office, room_meeting, room_stairs, lobby_office, lobby_flats |
+| on a wall | drainpipe, drainpipe_foot, fire_escape, fire_escape_ladder, air_conditioner, extractor, satellite_dish, meter_box, wall_lamp |
+| on a roof | roof_tank, roof_plant, roof_stairs, chimney |
+| round the back | bins for shops and homes, dustbin, rubbish_bags, skip, cardboard_stack, gas_bottles, puddle, bicycle_stand |
+| fences | fence_boards, fence_broken, fence_wire, fence_wire_gate, wall_yard, railings |
+
+`HOLES` in `tools/kit/structures.mjs` gives the width and height of the hole each one wants.
+The front of a wall is at z 0, a piece stands on the middle of the foot of its hole, and a
+storey is 3.2 metres.
+
+Whole buildings and shops are places, named `building_` and `shop_`, and a place can be set
+down in another place. `whole(place, places)` takes them apart into one before `scene`:
+
+```json
+{ "place": "building_corner", "at": [14.7, 0.14, -6.5], "turn": [0, 90, 0], "wear": { "brick_red": "brick_white" } }
+```
+
+- `wear` swaps textures, so one building does for a whole street. Props take it as well.
+- `room` on the spot makes one room of all of it, and `bright` turns its lamps up.
+- Parts with `alone` are the ground a building shows itself on, and stay behind.
+
+The `city` is made this way, with alleys between the buildings and a yard behind them.
+
+![The city block: the main street, the crossing, an alley and the yard](docs/city.png)
+
+### Day and night
+
+![One street corner from before sunrise until the night](docs/daylight.png)
+
+Textures hold no light and no shadow, so anything can be seen at any time of day. A place
+with an `hour` from 0 to 24 gets its sun or moon, its sky and its haze from
+`scripts/lib/daylight.js`, and `scene(...)(seconds, eye, hour)` gives it at any other hour.
+
+- Lamps belong to the prop they are in, such as `street_lamp`, and `when` says what hours
+  they and the parts that glow keep: `dark`, `home`, `office`, `shop`, `late` or `always`.
+- Every home has hours of its own, so windows light up and go out one at a time.
+- What is in a `room` is lit by the lamps of that room, and by the sun through its windows.
+- Whoever drives after dark has the headlamps on.
+
+The Places story in Storybook has an hour to set and a cycle that goes through a whole day.
+
+### Vehicles
 
 Every vehicle is a body on the same axles, so a new one only needs a body. `axles_car` and
 `axles_truck` are those axles by themselves.
@@ -601,6 +657,8 @@ In a place, a vehicle takes people by seat and cargo by mount:
 - The driver keeps both hands on the wheel and turns it with the front wheels. The people
   have the actions steer_left, steer_right and honk, and the moves get_in and get_out, which
   open and shut the door of their own seat as they go.
+- `damage` crumples a body, as in `{ "front": 1, "left": 0.4 }`. Panels fold together so no gap
+  opens between them, and lamps that are hit break.
 - Weight counts. The body sinks toward whoever and whatever is aboard. Give cargo `kilos`,
   as in `{ "prop": "container", "kilos": 4000 }`.
 - Each axle follows the ground under it and the body follows its axles. `groundUnder` works
@@ -740,9 +798,11 @@ scripts/
   showcase.js           renders the sampler images in docs/
 tools/                  pixel generators that draw the SVG sources, one file per group
   kit/                  textures for home, fixtures, city, places, alien,
-                        life, face, sea, dress, cosmos, weather, hulls, grocery, brands, shops and vehicles.
+                        life, face, sea, dress, cosmos, weather, hulls, grocery, brands, shops,
+                        vehicles and facades.
                         Props: living, beasts, worlds, ships, stations,
-                        shop, vehicles and streets. downtown is the city
+                        shop, vehicles, streets and structures. buildings has the
+                        shops and houses, and downtown the city
 docs/                   sampler images for this readme, made by scripts/showcase.js
 stories/                Storybook, one stories file per domain
 .storybook/             Storybook configuration

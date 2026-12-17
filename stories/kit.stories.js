@@ -1,5 +1,5 @@
 // The world kit: props made of simple shapes and textures, and whole places made of props
-import { build, crewed, lean, needed, neededBy, scene, shown, wardrobe } from '../scripts/lib/mesh.js'
+import { build, crewed, lean, needed, neededBy, scene, shown, wardrobe, whole } from '../scripts/lib/mesh.js'
 import { portrait, stage } from '../scripts/lib/stage.js'
 import { BEARDS, BROWS, EARS, EYES, FACES, HAIRCUTS, HAIRS, IRISES, MARKS, NOSES, SKINS, WORN, person } from '../scripts/lib/person.js'
 import { ITEMS } from '../scripts/lib/gear.js'
@@ -175,10 +175,10 @@ People.argTypes = {
 // A vehicle with people in it and things to carry. The buttons start what plays once, and a person can be asked to get in or out
 const vehicles = alive.filter(name => props[name].rig.kind === 'vehicle'), paints = Object.keys(surfaces).filter(name => name.startsWith('car_paint_')).map(name => name.slice(10)), liveries = Object.keys(surfaces).filter(name => name.startsWith('livery_')).map(name => name.slice(7)), folk = ['person_tshirt', 'person_dress', 'person_suit', 'person_flannel']
 const wheeled = { kind: 'vehicle' }
-export const Vehicles = ({ prop, paint, livery, people, cargo, move, lights, steer, scale, yaw, pitch, close }) => {
+export const Vehicles = ({ prop, paint, livery, people, cargo, damage, side, move, lights, steer, scale, yaw, pitch, close }) => {
   const width = 320, height = 220, { canvas, show } = picture(width, height, scale), wrap = el('div'), bar = el('div', { display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: `${width * scale}px`, marginTop: '8px' }), { rig } = props[prop]
-  const seats = Object.keys(rig.seats ?? {}).slice(0, people), mounts = cargo === 'none' ? [] : Object.keys(rig.mounts ?? {}).filter(name => name !== 'roof'), spot = { prop, paint: optional(paint), livery: optional(livery) }, names = [prop, ...folk, ...(mounts.length ? [cargo] : [])]
-  const worn = [...names.flatMap(name => needed(props[name].parts, props[name].rig)), ...(spot.paint ? [`car_paint_${paint}`] : []), ...(spot.livery ? [`livery_${livery}`] : [])]
+  const seats = Object.keys(rig.seats ?? {}).slice(0, people), mounts = cargo === 'none' ? [] : Object.keys(rig.mounts ?? {}).filter(name => name !== 'roof'), spot = { prop, paint: optional(paint), livery: optional(livery), damage: damage ? { [side]: damage } : undefined }, names = [prop, ...folk, ...(mounts.length ? [cargo] : [])]
+  const worn = [...names.flatMap(name => needed(props[name].parts, props[name].rig)), ...(spot.paint ? [`car_paint_${paint}`] : []), ...(spot.livery ? [`livery_${livery}`] : []), ...(damage ? ['glass_cracked'] : [])]
   wrap.append(canvas, bar)
   gather(worn, texture).then(textures => {
     const skins = Object.fromEntries(names.map(name => [name, lean(build(props[name].parts, fits), wardrobe(textures))])), view = edges(skins[prop].filter(t => !/^(beam|plume)_/.test(t.texture)))
@@ -207,31 +207,33 @@ export const Vehicles = ({ prop, paint, livery, people, cargo, move, lights, ste
   })
   return wrap
 }
-Vehicles.args = { prop: 'car_city', paint: 'teal', livery: 'none', people: 2, cargo: 'none', move: 'idle', lights: [], steer: 0, scale: 2, yaw: -40, pitch: 14, close: false }
+Vehicles.args = { prop: 'car_city', paint: 'teal', livery: 'none', people: 2, cargo: 'none', damage: 0, side: 'front', move: 'idle', lights: [], steer: 0, scale: 2, yaw: -40, pitch: 14, close: false }
 Vehicles.argTypes = {
-  prop: pick(vehicles), paint: pick(['none', ...paints]), livery: pick(['none', ...liveries]), people: { control: { type: 'range', min: 0, max: 4, step: 1 } }, cargo: pick(['none', 'crate', 'crate_stack', 'pallet_stocked', 'roll_cage', 'container', 'backpack']), move: pick(movesOf(wheeled)),
+  prop: pick(vehicles), paint: pick(['none', ...paints]), livery: pick(['none', ...liveries]), people: { control: { type: 'range', min: 0, max: 4, step: 1 } }, cargo: pick(['none', 'crate', 'crate_stack', 'pallet_stocked', 'roll_cage', 'container', 'backpack']), damage: { control: { type: 'range', min: 0, max: 1, step: 0.1 } }, side: pick(['front', 'rear', 'left', 'right']), move: pick(movesOf(wheeled)),
   lights: many(['head', 'beam', 'tail', 'brake', 'left', 'right', 'reverse', 'horn']), steer: { control: { type: 'range', min: -30, max: 30, step: 2 } }, scale: { control: { type: 'radio' }, options: [1, 2, 3] }, yaw: { control: { type: 'range', min: -180, max: 180, step: 5 } }, pitch: { control: { type: 'range', min: -5, max: 80, step: 1 } },
 }
 
-export const Places = ({ place, scale, yaw, step, play }) => {
-  const { canvas, show } = picture(320, 200, scale), chosen = places[place]
+// Places that have an hour can be seen at any other, and cycle goes through a whole day in a minute
+export const Places = ({ place, scale, yaw, step, hour, cycle, play }) => {
+  const { canvas, show } = picture(320, 200, scale), chosen = whole(places[place], places), timed = chosen.hour !== undefined
   // Turn the view on the spot and walk along it
   const { eye, look } = chosen, a = (-yaw * Math.PI) / 180, dx = look[0] - eye[0], dz = look[2] - eye[2], far = Math.hypot(dx, dz)
   const tx = dx * Math.cos(a) + dz * Math.sin(a), tz = dz * Math.cos(a) - dx * Math.sin(a), walk = [(tx / far) * step, 0, (tz / far) * step]
   const view = { ...chosen, eye: eye.map((v, i) => v + walk[i]), look: [eye[0] + tx + walk[0], look[1], eye[2] + tz + walk[2]] }
   Promise.all([gather(neededBy(chosen, props), texture), gather(chosen.sprites.map(s => s.sprite), sprite)]).then(([textures, sprites]) => {
-    const at = scene(chosen, props, fits, wardrobe(textures)), draw = seconds => show(stage(at(seconds, view.eye), { textures, sprites }, { ...view, seconds }))
-    if (play) animate(canvas, draw)
+    const at = scene(chosen, props, fits, wardrobe(textures)), draw = seconds => show(stage(at(play ? seconds : 0, view.eye, timed ? (cycle ? (hour + seconds * 0.4) % 24 : hour) : undefined), { textures, sprites }, { ...view, seconds }))
+    if (play || (cycle && timed)) animate(canvas, draw)
     else draw(0)
   })
   return canvas
 }
-Places.args = { place: 'tavern', scale: 3, yaw: 0, step: 0, play: false }
+Places.args = { place: 'building_corner', scale: 3, yaw: 0, step: 0, hour: 14, cycle: false, play: false }
 Places.argTypes = {
   place: { control: { type: 'select' }, options: Object.keys(places) },
   scale: { control: { type: 'radio' }, options: [1, 2, 3] },
   yaw: { control: { type: 'range', min: -180, max: 180, step: 5 } },
   step: { control: { type: 'range', min: -2, max: 6, step: 0.25 } },
+  hour: { control: { type: 'range', min: 0, max: 24, step: 0.25 } },
 }
 
 // What is behind everything: one sky of gas or weather and one of stars, each as strong as it needs to be

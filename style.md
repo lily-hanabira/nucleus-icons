@@ -220,6 +220,13 @@ Props live in `src/props.json` and places in `src/places.json`, written by
 - Vehicles share their axles. Draw a new body over them, hang doors and boots on hinges, and
   give it seats, mounts and lamps by the names the others use.
 - A driver can reach the wheel and a head clears the roof. Try every seat with a person in it.
+- A panel of a car has a back and an edge, and shares its corners with the ones beside it.
+  Open every door and look in before it is done.
+- A building is never a box with a picture of windows on it, unless it is far down the street.
+  Cut holes, set frames back in them, and put a room behind the glass.
+- Buildings have a back as well: a yard, bins, pipes, a fire escape and a door nobody looks at.
+- Never paint light or shadow into a texture. Windows are dark glass that glows when somebody
+  is in, and every lamp says what hours it keeps. Look at a new place at noon and at midnight.
 - Shops are stocked from the same packs a person can pick up, never from a painted shelf.
 - Every place shows signs of life: someone busy, an animal, something half finished.
 

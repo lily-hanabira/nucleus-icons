@@ -8,7 +8,7 @@ import { Resvg } from '@resvg/resvg-js'
 import { atlas } from './lib/palette.js'
 import { encodeIndexedPng, encodeRgbPng } from './lib/png.js'
 import { shade } from './lib/material.js'
-import { build, needed, neededBy, scene, shown } from './lib/mesh.js'
+import { build, needed, neededBy, scene, shown, whole } from './lib/mesh.js'
 import { portrait, stage } from './lib/stage.js'
 import { head, person } from './lib/person.js'
 import { ACTIONS, MOVES } from './lib/humanoid.js'
@@ -166,19 +166,27 @@ const models = Object.values(props).map(prop => {
   return color(portrait(shown(prop, fits, { blink: false }), art, { sky: { zenith: '#7c8296', horizon: '#c3c8d4' } }), 128)
 })
 mosaic(models, 128, 128, 12, 1, 'props.png', true)
-const rooms = Object.values(places).map(place => {
-  const art = loadArt(join(ROOT, 'src'), { textures: neededBy(place, props), sprites: [...new Set(place.sprites.map(s => s.sprite))] })
-  return color(stage(scene(place, props, fits)(2.6), art, { ...place, width: 480, height: 300, seconds: 1 }), 480)
-})
+// A place from its first view, at the hours given
+const visit = (place, width, height, hours = [place.hour]) => {
+  const all = whole(place, places), art = loadArt(join(ROOT, 'src'), { textures: neededBy(all, props), sprites: [...new Set(all.sprites.map(s => s.sprite))] }), at = scene(all, props, fits)
+  return hours.map(hour => color(stage(at(2.6, all.eye, hour), art, { ...all, width, height, seconds: 1 }), width))
+}
+const rooms = Object.values(places).filter(place => !place.kind).flatMap(place => visit(place, 480, 300))
 mosaic(rooms, 480, 300, 2, 1, 'places.png', true)
 
-// City sampler: the whole block, then closer by the crossing, the shop front and the cafe
-const { city } = places, town = loadArt(join(ROOT, 'src'), { textures: neededBy(city, props), sprites: [] }), block = scene(city, props, fits)
-const corners = [{}, { eye: [-0.5, 1.9, -1.2], look: [0.8, 1.1, -9] }, { eye: [-11.5, 1.8, 0.5], look: [-13.5, 1.4, -12] }, { eye: [3.6, 2, -1.5], look: [12.5, 1.3, -6.5] }].map(from => {
+// Building sampler: each shop and building by day and after dark
+mosaic(Object.values(places).filter(place => place.kind).flatMap(place => visit(place, 320, 320, [14, 20])), 320, 320, 6, 1, 'buildings.png', true)
+
+// City sampler: the whole block, then the crossing, an alley and the yard behind
+const city = whole(places.city, places), town = loadArt(join(ROOT, 'src'), { textures: neededBy(city, props), sprites: [] }), block = scene(city, props, fits)
+const corners = [{}, { eye: [-0.5, 1.9, -1.2], look: [0.8, 1.1, -9] }, { eye: [-6.9, 1.75, -20.9], look: [-30, 1.5, -21.6] }, { eye: [-20, 6, -21], look: [-28, 0, -32] }].map(from => {
   const seen = { ...city, ...from }
   return color(stage(block(2.6, seen.eye), town, { ...seen, width: 640, height: 400, seconds: 1 }), 640)
 })
 mosaic(corners, 640, 400, 2, 1, 'city.png', true)
+// Daylight sampler: one corner of it from before sunrise until the night. Nothing changes but the hour
+const corner = { ...city, eye: [-4, 2, 2], look: [12, 3, -10] }
+mosaic([6.2, 9, 13, 17.6, 19, 22].map(hour => color(stage(block(2.6, corner.eye, hour), town, { ...corner, width: 560, height: 350, seconds: 1 }), 560)), 560, 350, 2, 1, 'daylight.png', true)
 
 // Sky samplers: space with stars over it, then weather, and after them worlds, ships and stations against the dark
 const gases = Object.keys(surfaces).filter(name => name.startsWith('sky_'))
