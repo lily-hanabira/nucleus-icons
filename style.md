@@ -227,12 +227,31 @@ Props live in `src/props.json` and places in `src/places.json`, written by
 - Buildings have a back as well: a yard, bins, pipes, a fire escape and a door nobody looks at.
 - Never paint light or shadow into a texture. Windows are dark glass that glows when somebody
   is in, and every lamp says what hours it keeps. Look at a new place at noon and at midnight.
+- No two shops are alike. Change the width, the front, the kind of door and what the floor and
+  walls are made of, before changing what is sold.
+- No wall inside is left bare. Give it a dado, a colour for the back wall, pictures, prices and
+  the shop's own posters. Show a door to the staff room with something behind it.
+- A shop has what it needs to sell things: a till, a card reader, baskets by the door, bags with
+  its name on them, and somebody carrying one.
+- Large rooms need rugs, plants and people near the windows as well, or they feel deserted.
+- A poster of a person is a photograph of one of ours, with light from the side, a backdrop and
+  the lettering partly behind them. Never a flat shape in one colour.
 - Shops are stocked from the same packs a person can pick up, never from a painted shelf.
 - Every place shows signs of life: someone busy, an animal, something half finished.
 
 ## People and faces
 
-- Faces are layers in the `eyes`, `feature` and `haircut` groups, never one picture.
+- A head is one skin with its neck. Nothing is pushed into a skull from below.
+- Eyes are balls in sockets, lids close over them, lashes and brows are hairs, nostrils go in,
+  and a mouth opens on teeth and a tongue. Never paint what has to move.
+- Look at a face from the front, the side, behind and below, with a hat on, in the middle of
+  a blink and in the middle of a word.
+- Lips and chin stand nearly under the brow. The mouth is a third of the way from the chin to
+  the eyes, and the jaw is about four fifths as wide as the cheekbones.
+- A neck leans forward and widens into the shoulders. A neckline goes round it, low in front.
+- Hair grows out of the skin. A lock starts on the scalp and only then lifts off.
+- Another species has another skull, not a human one in another colour.
+- Marks are layers in the `feature` and `haircut` groups, never one picture of a face.
   The middle is at x 32, the eyes at y 24, the end of the nose at y 40 and the mouth
   at y 50. Beards and masks reach from ear to ear, with the mouth at y 46.
 - Bones belong to the shape. Noses, cheeks, jaws and brows are bumps, and the layers
@@ -246,6 +265,11 @@ Props live in `src/props.json` and places in `src/places.json`, written by
 - Every move and action works for every species and build. Say where hands and feet
   go in lengths of the limb, never in metres.
 - Movement eases in and out. Nothing may jump from one frame to the next.
+- A hand is one skin that bends at its joints. Never build fingers out of separate pieces.
+- Nothing floats. What is worn touches the body or hangs from a strap, and what is held has fingers round it
+  and the thumb on the other side.
+- What is solid stops what hits it, and the arm behind it. No tool, basket or hand goes through anything.
+- Joints keep to what joints can do. Move the body before bending a wrist further.
 - Offer a range of faces, builds, skin tones, ages and hair textures wherever people appear.
 - Meat, bone and skulls are fine. Keep them storybook, without wounds or cruelty.
 

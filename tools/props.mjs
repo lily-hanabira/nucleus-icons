@@ -13,7 +13,12 @@ import { larder } from './kit/larder.mjs'
 import { shopFloor } from './kit/shop.mjs'
 import { streets } from './kit/streets.mjs'
 import { structures } from './kit/structures.mjs'
+import { fronts } from './kit/fronts.mjs'
+import { fittings } from './kit/fittings.mjs'
 import { vehicles } from './kit/vehicles.mjs'
+import { instruments } from './kit/instruments.mjs'
+import { weighed } from './kit/weights.mjs'
+import { wiring } from './kit/wiring.mjs'
 
 const props = {}
 let group = ''
@@ -222,5 +227,10 @@ living({ kind, prop, rigged, props })
 worlds({ kind, prop, rigged })
 ships({ kind, prop, rigged })
 stations({ kind, prop, rigged })
+fronts({ kind, prop, props })
+fittings({ kind, prop, props })
+instruments({ kind, prop, rigged })
+wiring({ kind, prop, props })
 
+weighed(props)
 writeRecipes('props', props)

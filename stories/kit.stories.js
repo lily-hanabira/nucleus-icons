@@ -1,9 +1,14 @@
 // The world kit: props made of simple shapes and textures, and whole places made of props
 import { build, crewed, lean, needed, neededBy, scene, shown, wardrobe, whole } from '../scripts/lib/mesh.js'
 import { portrait, stage } from '../scripts/lib/stage.js'
-import { BEARDS, BROWS, EARS, EYES, FACES, HAIRCUTS, HAIRS, IRISES, MARKS, NOSES, SKINS, WORN, person } from '../scripts/lib/person.js'
+import { BEARDS, BROWS, EARS, EYES, FACES, HAIRCUTS, HAIRS, IRISES, LIPS, MARKS, NOSES, SKINS, WORN, person } from '../scripts/lib/person.js'
 import { ITEMS } from '../scripts/lib/gear.js'
 import { ACTIONS, BUILDS, MOODS, SPECIES, actionsOf, bonesAt, movesOf, player, posed } from '../scripts/lib/rig.js'
+import { Instrument } from '../scripts/lib/instrument.js'
+import { TUNES } from '../scripts/lib/music.js'
+import { performer, together, wound } from '../scripts/lib/performer.js'
+import { handler } from '../scripts/lib/handling.js'
+import { DEMOS, gathered, partsOf, standing } from '../scripts/lib/demos.js'
 import props from '../src/props.json'
 import places from '../src/places.json'
 import surfaces from '../src/textures/surfaces.json'
@@ -94,9 +99,9 @@ const actor = ({ parts, rig }, textures, opts) => {
   } }
 }
 // The same view of a thing for as long as it moves, with the eye going round it
-const around = (triangles, textures, { size, yaw, pitch, mid, far }) => {
+const around = (triangles, textures, { size, yaw, pitch, mid, far, ahead = 0 }) => {
   const a = (yaw * Math.PI) / 180, b = (pitch * Math.PI) / 180
-  return stage(triangles, { textures, sprites: {} }, { width: size, height: size, shadows: 192, fov: 30, look: [0, mid, 0], eye: [Math.sin(a) * Math.cos(b) * far, mid + Math.sin(b) * far, Math.cos(a) * Math.cos(b) * far], sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [-0.5, 0.8, 0.6], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 })
+  return stage(triangles, { textures, sprites: {} }, { width: size, height: size, shadows: 192, fov: 30, look: [0, mid, ahead], eye: [Math.sin(a) * Math.cos(b) * far, mid + Math.sin(b) * far, ahead + Math.cos(a) * Math.cos(b) * far], sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [-0.5, 0.8, 0.6], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 })
 }
 const edges = triangles => {
   const points = triangles.flatMap(t => t.p), low = [0, 1, 2].map(k => points.reduce((m, p) => Math.min(m, p[k]), Infinity)), high = [0, 1, 2].map(k => points.reduce((m, p) => Math.max(m, p[k]), -Infinity))
@@ -133,8 +138,10 @@ Turntable.argTypes = {
 const garments = Object.keys(surfaces).filter(name => name.startsWith('garment_') && !/robe|habit|vestment|kesa|cassock|kimono/.test(name)), robes = Object.keys(surfaces).filter(name => /^garment_(robe|habit|vestment|kesa|cassock|kimono)/.test(name))
 const cloth = Object.entries(surfaces).filter(([, { group }]) => ['textile', 'fabric', 'armour', 'pelt'].includes(group)).map(([name]) => name)
 const optional = value => (value === 'none' ? undefined : value)
+// A species keeps its own features until others are picked
+const own = look => (look.species === 'human' ? look : Object.fromEntries(Object.entries(look).filter(([key, value]) => !(['eyes', 'iris', 'brows', 'lips', 'ears', 'nose', 'marks'].includes(key) && String(value) === String(People.args[key])))))
 export const People = ({ view, scale, yaw, follow, wind, move, action, mood, beard, worn: wears, robe, skirt, tone, cut, ...look }) => {
-  const size = 224, { canvas, show } = picture(size, size, scale), wrap = el('div'), made = person({ ...look, ...(look.species === 'human' && { skin: tone }), cut, beard: optional(beard), worn: optional(wears), robe: optional(robe), skirt: optional(skirt) })
+  const size = 224, { canvas, show } = picture(size, size, scale), wrap = el('div'), made = person({ ...own(look), ...(look.species === 'human' && { skin: tone }), cut, beard: optional(beard), worn: optional(wears), robe: optional(robe), skirt: optional(skirt) })
   const bar = el('div', { display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: `${size * scale}px`, marginTop: '8px' })
   wrap.append(canvas, bar)
   gather(needed(made.parts, made.rig), texture).then(textures => {
@@ -158,17 +165,17 @@ export const People = ({ view, scale, yaw, follow, wind, move, action, mood, bea
       const { triangles, now: felt } = at(Math.min(0.1, last ? now - last : 0)), head = bonesAt(rig, felt.stance).head.at
       mid = last ? mid + (head[1] - mid) * 0.2 : head[1]
       last = now
-      show(around(triangles, textures, view === 'head' ? { size, yaw, pitch: 4, mid: mid + 0.1, far: 1 } : { size, yaw, pitch: 10, mid: Math.max(0.55, mid * 0.6), far: 4 }))
+      show(around(triangles, textures, view === 'head' ? { size, yaw, pitch: 4, mid: mid + 0.1 * Math.max(1, mid / 1.5), far: Math.max(0.9, (mid / 1.5) ** 2) } : { size, yaw, pitch: 10, mid: Math.max(0.55, mid * 0.6), far: 4 }))
     })
   })
   return wrap
 }
-People.args = { view: 'body', scale: 2, yaw: 25, follow: true, wind: 0, species: 'human', build: 'average', face: 'feminine', move: 'stand', action: 'none', mood: 'calm', tone: 'brown', eyes: 'almond', iris: 'hazel', brows: 'soft', marks: ['freckles'], hair: 'auburn', cut: 'long', beard: 'none', worn: 'none', ears: 'round', nose: 'straight', top: 'garment_hoodie', robe: 'none', sleeve: 'wool_grey', skirt: 'none', legs: 'denim', feet: 'shoe_canvas', gear: [] }
+People.args = { view: 'body', scale: 2, yaw: 25, follow: true, wind: 0, species: 'human', build: 'average', face: 'feminine', move: 'stand', action: 'none', mood: 'calm', tone: 'brown', eyes: 'almond', iris: 'hazel', brows: 'soft', marks: ['freckles'], hair: 'auburn', cut: 'long', beard: 'none', worn: 'none', lips: 'even', ears: 'round', nose: 'straight', top: 'garment_hoodie', robe: 'none', sleeve: 'wool_grey', skirt: 'none', legs: 'denim', feet: 'shoe_canvas', gear: [] }
 const pick = options => ({ control: { type: 'select' }, options }), many = options => ({ control: { type: 'multi-select' }, options })
 People.argTypes = {
   view: { control: { type: 'radio' }, options: ['head', 'body'] }, scale: { control: { type: 'radio' }, options: [1, 2, 3, 4] }, yaw: { control: { type: 'range', min: -180, max: 180, step: 5 } }, wind: { control: { type: 'range', min: -45, max: 45, step: 5 } },
   species: pick(Object.keys(SPECIES)), build: pick(Object.keys(BUILDS)), face: pick(Object.keys(FACES)), move: pick(movesOf({ kind: 'biped' })), action: pick(['none', ...Object.keys(ACTIONS)]), mood: pick(Object.keys(MOODS)),
-  tone: pick(SKINS), eyes: pick(EYES), iris: pick(IRISES), brows: pick(BROWS), marks: many(MARKS), hair: pick(HAIRS), cut: pick(HAIRCUTS), beard: pick(['none', ...BEARDS]), worn: pick(['none', ...WORN]), ears: pick(EARS), nose: pick(NOSES),
+  tone: pick(SKINS), eyes: pick(EYES), iris: pick(IRISES), brows: pick(BROWS), marks: many(MARKS), hair: pick(HAIRS), cut: pick(HAIRCUTS), beard: pick(['none', ...BEARDS]), worn: pick(['none', ...WORN]), lips: pick(LIPS), ears: pick(EARS), nose: pick(NOSES),
   top: pick(garments), robe: pick(['none', ...robes]), sleeve: pick(cloth), skirt: pick(['none', ...cloth]), legs: pick(cloth), feet: pick([...cloth, 'shoe_canvas']), gear: many(ITEMS),
 }
 
@@ -212,6 +219,129 @@ Vehicles.argTypes = {
   prop: pick(vehicles), paint: pick(['none', ...paints]), livery: pick(['none', ...liveries]), people: { control: { type: 'range', min: 0, max: 4, step: 1 } }, cargo: pick(['none', 'crate', 'crate_stack', 'pallet_stocked', 'roll_cage', 'container', 'backpack']), damage: { control: { type: 'range', min: 0, max: 1, step: 0.1 } }, side: pick(['front', 'rear', 'left', 'right']), move: pick(movesOf(wheeled)),
   lights: many(['head', 'beam', 'tail', 'brake', 'left', 'right', 'reverse', 'horn']), steer: { control: { type: 'range', min: -30, max: 30, step: 2 } }, scale: { control: { type: 'radio' }, options: [1, 2, 3] }, yaw: { control: { type: 'range', min: -180, max: 180, step: 5 } }, pitch: { control: { type: 'range', min: -5, max: 80, step: 1 } },
 }
+
+// Someone and an instrument. The buttons pick it up, put it down, and go from one thing to the next
+const instruments = alive.filter(name => ['guitar', 'piano'].includes(props[name].rig.kind)), seats = ['piano_stool', 'piano_bench']
+export const Instruments = ({ prop, way, tune, tempo, seat, scale, yaw, pitch, close, ...look }) => {
+  const size = 256, { canvas, show } = picture(size, size, scale), wrap = el('div'), bar = el('div', { display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: `${size * scale}px`, marginTop: '8px' })
+  const { parts, rig } = props[prop], who = person(look), made = Instrument.of(rig), has = made.ways.includes(way) ? way : made.ways[0]
+  wrap.append(canvas, bar)
+  gather([...needed(who.parts, who.rig), ...needed(parts, rig), ...needed(props[seat].parts)], texture).then(textures => {
+    const worn = wardrobe(textures), skin = lean(build(who.parts, fits), worn), own = lean(build(parts, fits), worn), stool = wound(build(props[seat].parts, fits), skin, who.rig), me = performer(who.rig, rig, { way: has, act: 'play', tune, tempo: tempo || undefined })
+    const button = (text, click) => {
+      const b = el('button', null, text)
+      b.addEventListener('click', click)
+      bar.append(b)
+    }
+    button('pick up', () => me.take())
+    button('put down', () => me.putDown())
+    for (const act of Object.keys(made.acts).filter(name => !['take', 'put'].includes(name))) button(act, () => me.play(act))
+    for (const next of made.ways) button(`have it: ${next}`, () => me.have(next))
+    let last = 0
+    animate(canvas, now => {
+      const { stance, own: played, place, worn: hung } = me.step(Math.min(0.1, last ? now - last : 0))
+      last = now
+      show(around([...together(skin, who.rig, own, rig, { stance, own: played, place, worn: hung }), ...(['sit', 'lap'].includes(me.way) ? stool : [])], textures, { size, yaw, pitch, mid: close ? 1.05 : 0.85, far: close ? 2.2 : 4.4 }))
+    })
+  })
+  return wrap
+}
+Instruments.args = { prop: 'guitar_electric_double', way: 'as made', tune: 'ballad', tempo: 0, seat: 'piano_stool', scale: 2, yaw: 20, pitch: 10, close: false, species: 'human', build: 'average', face: 'feminine', skin: 'brown', hair: 'auburn', cut: 'bob', top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }
+Instruments.argTypes = {
+  prop: pick(instruments), way: pick(['as made', ...new Set(instruments.flatMap(name => Instrument.of(props[name].rig).ways))]), tune: pick(Object.keys(TUNES)), tempo: { control: { type: 'range', min: 0, max: 200, step: 5 } }, seat: pick(seats),
+  scale: { control: { type: 'radio' }, options: [1, 2, 3] }, yaw: { control: { type: 'range', min: -180, max: 180, step: 5 } }, pitch: { control: { type: 'range', min: -10, max: 80, step: 2 } },
+  species: pick(Object.keys(SPECIES)), build: pick(Object.keys(BUILDS)), face: pick(Object.keys(FACES)), skin: pick(SKINS), hair: pick(HAIRS), cut: pick(HAIRCUTS), top: pick(garments), sleeves: pick(['long', 'short', 'none']), legs: pick(cloth),
+}
+
+// Someone with a job to do. What happens is written under the picture, with the force of every blow and what it did
+const told = e => (e.kind === 'hit' ? `hit ${[e.id, e.part].filter(Boolean).join(', ')}: ${e.result}, ${e.joules.toFixed(0)} J, ${(e.newtons / 1000).toFixed(1)} kN` : [e.kind, e.id, e.kind === 'stowed' ? `${Math.round(e.full * 100)}% full` : ''].filter(Boolean).join(' ').replaceAll('_', ' '))
+export const Handling = ({ demo, foe, slow, scale, yaw, pitch, close, ...look }) => {
+  const size = 256, { canvas, show } = picture(size, size, scale), wrap = el('div'), note = el('pre', { font: '12px monospace', margin: '8px 0', minHeight: '7em' }), who = person(look), other = DEMOS[demo].foe && person({ species: foe, sleeves: 'short' })
+  wrap.append(canvas, note)
+  const start = () => {
+    const me = handler(who.rig), set = DEMOS[demo].set(me, { rig: who.rig, foe: other, props })
+    return { me, still: set.still ?? [], them: set.foe && handler(other.rig, { where: set.foe, seed: 3 }) }
+  }
+  let now = start(), said = []
+  const names = [...new Set([...now.me.things.keys(), ...now.still.map(s => s.prop)])]
+  gather([...needed(who.parts, who.rig), ...(other ? needed(other.parts, other.rig) : []), ...names.flatMap(name => needed(partsOf(name, props)))], texture).then(textures => {
+    const worn = wardrobe(textures), skin = parts => lean(build(parts, fits), worn), body = skin(who.parts), theirs = other && skin(other.parts), skins = Object.fromEntries(names.map(name => [name, skin(partsOf(name, props))]))
+    let last = 0, over = 0
+    animate(canvas, seconds => {
+      const dt = Math.min(0.05, last ? seconds - last : 0) * (slow ? 0.25 : 1), { me, still, them } = now, frame = me.step(dt)
+      last = seconds
+      for (const e of frame.events) {
+        said = [...said, told(e)].slice(-7)
+        if (e.kind === 'hit') them?.shove(e.momentum)
+      }
+      note.textContent = [...said, `ground carries ${frame.ground.newtons.toFixed(0)} N`].join('\n')
+      const all = [...gathered(posed(body, who.rig, { stance: frame.stance }), { where: me.where, things: me.things }, still, id => skins[id]), ...(them ? standing(posed(theirs, other.rig, { stance: them.step(dt).stance }), them.where) : [])]
+      show(around(all, textures, { size, yaw, pitch, mid: 0.95, far: close ? 2.8 : 5, ahead: them ? them.where.at[2] / 2 : 0.25 }))
+      over = me.busy ? 0 : over + dt
+      if (over > 1) {
+        now = start()
+        said = []
+        over = 0
+      }
+    })
+  })
+  return wrap
+}
+Handling.args = { demo: 'shop', foe: 'orc', slow: false, scale: 2, yaw: -50, pitch: 12, close: false, species: 'human', build: 'average', face: 'feminine', skin: 'brown', hair: 'auburn', cut: 'bob', top: 'garment_tshirt', sleeves: 'short', legs: 'denim' }
+Handling.argTypes = {
+  demo: pick(Object.keys(DEMOS)), foe: pick(Object.keys(SPECIES)), scale: { control: { type: 'radio' }, options: [1, 2, 3] }, yaw: { control: { type: 'range', min: -180, max: 180, step: 5 } }, pitch: { control: { type: 'range', min: -10, max: 80, step: 2 } },
+  species: pick(Object.keys(SPECIES)), build: pick(Object.keys(BUILDS)), face: pick(Object.keys(FACES)), skin: pick(SKINS), hair: pick(HAIRS), cut: pick(HAIRCUTS), top: pick(garments), sleeves: pick(['long', 'short', 'none']), legs: pick(cloth),
+}
+
+// Pull, cut and unplug things, and see what still has power and a way out
+export const Wiring = ({ place, force, yaw, high, far, scale }) => {
+  const { canvas, show } = picture(320, 220, scale), wrap = el('div'), bar = el('div', { display: 'flex', flexWrap: 'wrap', gap: '4px', maxWidth: `${320 * scale}px`, margin: '8px 0' }), said = el('pre', { font: '12px monospace', whiteSpace: 'pre-wrap', maxWidth: `${320 * scale}px` })
+  wrap.append(canvas, bar, said)
+  const chosen = places[place]
+  gather(neededBy(chosen, props), texture).then(textures => {
+    const worn = wardrobe(textures), network = place === 'network_room', mid = network ? [-0.9, 0.8, -1.1] : [0.6, 0.7, -0.9], a = (yaw * Math.PI) / 180, eye = [mid[0] + Math.sin(a) * far, high, mid[2] + Math.cos(a) * far], log = []
+    let at = scene(chosen, props, fits, worn)
+    const button = (text, act) => {
+      const b = el('button', null, text)
+      b.addEventListener('click', () => {
+        for (const line of [act(at.wiring)].flat().filter(Boolean)) log.unshift(line)
+        log.length = Math.min(log.length, 7)
+      })
+      bar.append(b)
+    }
+    const told = (id, { arrived, held, events }) => [`${id} ${arrived ? 'moved' : `is held by ${held}`}`, ...events.map(e => `  ${e.what.replace('_', ' ')}: ${e.item ?? e.link} at ${Math.round(e.pull)} N`)].join('\n'), pull = (id, by) => w => told(id, w.move(id, w.item(id).at.map((v, i) => v + by[i]), { force }))
+    const watched = network ? ['switch', 'pc', 'router', 'server_12'] : ['amp', 'grand', 'lamp', 'guitar'], pairs = network ? [['pc', 'server_12'], ['pc', 'wall'], ['switch', 'power']] : [['guitar', 'amp'], ['amp', 'socket'], ['guitar', 'socket']]
+    if (network) {
+      button('take the switch out', w => {
+        w.take('switch')
+        return told('switch', w.move('switch', [-0.75, 0, -0.1], { force }))
+      })
+      button('pull the rack', pull('rack', [0.2, 0, 0.4]))
+      button('pull the computer', pull('pc', [0.3, 0, 0.5]))
+      button('cut the uplink', w => (w.cut('uplink'), 'uplink is cut'))
+      button('rack power off', w => (w.turn('power', false), 'power is off'))
+      button('and on', w => (w.turn('power', true), 'power is on'))
+    } else {
+      button('pull the amplifier', pull('amp', [0.4, 0, 0.6]))
+      button('pull the piano', pull('grand', [0.3, 0, 0.3]))
+      button('unplug the guitar', w => w.linksOf('guitar').map(l => (w.unplug(l.id, 0), `${l.id} is out`)))
+      button('sockets off', w => (w.turn('socket', false), w.turn('socket_left', false), 'sockets are off'))
+      button('and on', w => (w.turn('socket', true), w.turn('socket_left', true), 'sockets are on'))
+    }
+    button('start again', () => {
+      at = scene(chosen, props, fits, worn)
+      log.length = 0
+    })
+    animate(canvas, seconds => {
+      show(stage(at(seconds, eye), { textures, sprites: {} }, { ...chosen, width: 320, height: 220, eye, look: mid, seconds }))
+      const w = at.wiring, { links, faults } = w.load(), drawn = Object.values(links).reduce((m, l) => Math.max(m, l.amps), 0)
+      said.textContent = [`power: ${watched.map(id => `${id} ${w.live(id) ? 'on' : 'off'}`).join(', ')}`, ...pairs.map(([a, b]) => `${a} and ${b}: ${w.between(a, b).state}, ${w.route(a, b) ? `${w.route(a, b).length} cables apart` : 'no route'}`), `most in one lead: ${drawn.toFixed(1)} A${faults.length ? `, ${faults.length} faults` : ''}`, '', ...log].join('\n')
+    })
+  })
+  return wrap
+}
+Wiring.args = { place: 'network_room', force: 400, yaw: 20, high: 1.6, far: 3.2, scale: 2 }
+Wiring.argTypes = { place: { control: { type: 'radio' }, options: ['network_room', 'music_room'] }, force: { control: { type: 'range', min: 10, max: 3000, step: 10 } }, yaw: { control: { type: 'range', min: -60, max: 80, step: 5 } }, high: { control: { type: 'range', min: 0.4, max: 2.4, step: 0.1 } }, far: { control: { type: 'range', min: 1.2, max: 4, step: 0.1 } }, scale: { control: { type: 'radio' }, options: [1, 2, 3] } }
 
 // Places that have an hour can be seen at any other, and cycle goes through a whole day in a minute
 export const Places = ({ place, scale, yaw, step, hour, cycle, play }) => {

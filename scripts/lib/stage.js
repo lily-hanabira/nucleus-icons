@@ -17,7 +17,7 @@ const linear = Float32Array.from({ length: 256 }, (_, i) => (i / 255) ** 2.2)
 const rgb = hex => [1, 3, 5].map(i => linear[parseInt(hex.slice(i, i + 2), 16)])
 const expose = v => (v < 0.6 ? Math.max(0, v) : 1 - 0.4 * Math.exp((0.6 - v) / 0.4)) ** (1 / 2.2)
 // Whole numbers from a up to but not including b
-const COUNT = Int32Array.from({ length: 4096 }, (_, i) => i), span = (a, b) => COUNT.subarray(Math.max(0, a), Math.max(0, a, b)), RGB = [0, 1, 2]
+const COUNT = Int32Array.from({ length: 4096 }, (_, i) => i), span = (a, b) => COUNT.subarray(Math.max(0, a), Math.max(0, a, b)), RGB = [0, 1, 2], AROUND = [-1, 0, 1, 2]
 // How far light carries on past the edge of shadow inside skin, and what is left of it: red goes furthest
 const WRAP = [0.42, 0.2, 0.13], INSIDE = [1.1, 0.97, 0.9]
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
@@ -173,7 +173,7 @@ export function stage(triangles, art, options = {}) {
   }
 
   // What the casting light sees, looking along it without perspective
-  let shade = () => 1
+  let shade = () => 1, clear = 0
   const beam = key && { to: unit(key.from), color: rgb(key.color ?? '#ffffff').map(v => v * key.power) }
   if (key) {
     const view = beam.to, sx = unit(cross([0.01, 1, 0.02], view)), sy = cross(view, sx), solid = faces.filter(f => f.shadow !== false && f.surface.alpha !== 'blend')
@@ -186,7 +186,10 @@ export function stage(triangles, art, options = {}) {
       }
       return [low, high]
     }
-    const [ax, bx] = spread(sx), [ay, by] = spread(sy), kx = shadows / (bx - ax + 0.1), ky = shadows / (by - ay + 0.1), map = new Float32Array(shadows * shadows).fill(-Infinity)
+    const [ax, bx] = spread(sx), [ay, by] = spread(sy), kx = shadows / (bx - ax + 0.1), ky = shadows / (by - ay + 0.1), map = new Float32Array(shadows * shadows).fill(-Infinity), texel = Math.max(1 / kx, 1 / ky), near = Math.min(0.035, texel * 1.2)
+    // A surface must not shade itself, so light is asked for a little way off it. How far goes by the size of a pixel of
+    // the map: any more, and the shadow of a brim would start below the forehead
+    clear = Math.min(0.03, texel * 1.4)
     // 1 in place of 1 / depth turns perspective off, so the height toward the light travels as u
     for (const f of solid) {
       const holes = f.surface.alpha === 'cutout' && f.maps.alpha, spots = f.p.map(p => [(dot(p, sx) - ax) * kx, (dot(p, sy) - ay) * ky, 1, dot(p, view), 0])
@@ -200,13 +203,14 @@ export function stage(triangles, art, options = {}) {
       }
     }
     shade = (x, y, z) => {
-      const p = [x, y, z], mx = (dot(p, sx) - ax) * kx - 0.5, my = (dot(p, sy) - ay) * ky - 0.5, high = dot(p, view) + 0.035
+      const p = [x, y, z], mx = (dot(p, sx) - ax) * kx - 0.5, my = (dot(p, sy) - ay) * ky - 0.5, high = dot(p, view) + near, ix = Math.floor(mx), iy = Math.floor(my), fx = mx - ix, fy = my - iy
       let open = 0
-      for (const [dx, dy] of [[0, 0], [1, 0], [0, 1], [1, 1]]) {
-        const ix = Math.floor(mx) + dx, iy = Math.floor(my) + dy
-        open += ix < 0 || iy < 0 || ix >= shadows || iy >= shadows || map[iy * shadows + ix] <= high ? 0.25 : 0
+      // A soft edge three pixels wide, without steps
+      for (const dy of AROUND) for (const dx of AROUND) {
+        const cx = ix + dx, cy = iy + dy, share = (dx < 0 ? 1 - fx : dx > 1 ? fx : 1) * (dy < 0 ? 1 - fy : dy > 1 ? fy : 1)
+        open += cx < 0 || cy < 0 || cx >= shadows || cy >= shadows || map[cy * shadows + cx] <= high ? share : 0
       }
-      return open
+      return open / 9
     }
   }
 
@@ -240,8 +244,7 @@ export function stage(triangles, art, options = {}) {
     const add = (dir, tint, power, open) => {
       const facing = dot(n, dir)
       if (soft) {
-        const lit = 1 - (1 - (open ?? 1)) * clamp(facing * 4, 0, 1)
-        for (const c of RGB) diffuse[c] += tint[c] * power * Math.max(0, (facing + WRAP[c] * soft) / (1 + WRAP[c] * soft)) * lit ** (1 - WRAP[c] * soft)
+        for (const c of RGB) diffuse[c] += tint[c] * power * Math.max(0, (facing + WRAP[c] * soft) / (1 + WRAP[c] * soft)) * (open ?? 1) ** (1 - WRAP[c] * soft)
       }
       const nl = facing * power * (open ?? 1)
       if (nl <= 0) return
@@ -253,7 +256,11 @@ export function stage(triangles, art, options = {}) {
         shine[c] += tint[c] * nl * spec
       }
     }
-    if (beam && dot(n, beam.to) > (soft ? -0.5 : 0)) add(beam.to, beam.color, 1, shade(p[0] + face.flat[0] * 0.03, p[1] + face.flat[1] * 0.03, p[2] + face.flat[2] * 0.03))
+    // Light goes on inside skin a little past where the surface turns away from it. To know if something else is in the way
+    // there, like the brim of a hat, look from just above the curve
+    const turned = beam && soft ? dot(n, beam.to) : 1, lift = turned < 0.25 ? clear + 0.003 * (1 - clamp(turned * 4, 0, 1)) + 0.07 * Math.min(0, turned) ** 2 : clear
+    const way = dot(face.flat, beam?.to ?? face.flat) < 0 && face.double ? -lift : lift, off = [face.flat[0] * way, face.flat[1] * way, face.flat[2] * way]
+    if (beam && dot(n, beam.to) > (soft ? -0.5 : 0)) add(beam.to, beam.color, 1, shade(p[0] + off[0], p[1] + off[1], p[2] + off[2]))
     for (const l of face.near) {
       const d = sub(l.at, p), far = Math.hypot(d[0], d[1], d[2])
       if (far < l.reach * 3) add([d[0] / far, d[1] / far, d[2] / far], l.color, (1 / (1 + (far / l.reach) ** 2 * 3)) * (1 - far / (l.reach * 3)))

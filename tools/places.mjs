@@ -1,10 +1,16 @@
 // Whole interiors and streets put together from the kit. Writes src/places.json
 // eye and look are the first view. key is the one light that casts shadows, lamps light what is near them
+import { readFileSync } from 'node:fs'
+import { wired } from '../scripts/lib/mesh.js'
 import { range } from './pixels.mjs'
 import { box, panel, lathe, tube, each, room, ground, hull, writeRecipes } from './prop-lib.mjs'
 import { buildings } from './kit/buildings.mjs'
 import { downtown } from './kit/downtown.mjs'
+import { highstreet } from './kit/highstreet.mjs'
+import { musicRoom } from './kit/music.mjs'
+import { networkRoom } from './kit/network.mjs'
 
+const props = JSON.parse(readFileSync(new URL('../src/props.json', import.meta.url)))
 const put = (prop, x, z, turn = 0, y = 0, scale) => ({ prop, at: [x, y, z], ...(turn && { turn: [0, turn, 0] }), ...(scale && { scale }) })
 const lamp = (at, color, power, reach, flicker) => ({ at, color, power, reach, ...(flicker && { flicker }) })
 const glow = (sprite, at, size, alpha) => ({ sprite, at, size, ...(alpha && { alpha }) })
@@ -49,6 +55,9 @@ const places = {
     props: [put('sofa', -0.5, -1.95), put('armchair', -2.2, 0.5, 80), put('table_low', -0.5, -0.3, 0, 0, 0.9), put('lamp_floor', -2.5, -1.95), put('bookcase', 2.5, -2.2), put('drawers', 1.5, -2.2, 0, 0, 0.9), put('lamp_table', 1.6, -2.15, 0, 0.83), put('window_ledge', -3.16, 0.2, 90, 0.8), put('fruit_bowl', -0.3, -0.35, 20, 0.33), put('mug', -0.85, -0.15, 120, 0.33), put('speaker', 0.85, -2.2, 0, 0, 0.8),
       put('reader', -2.13, 0.51, 80), put('cat_ginger_asleep', 0, -1.8, -20, 0.5), put('slippers', -1.2, 1.05, 160), put('teapot', -0.55, -0.2, 30, 0.33), put('book_open', -0.1, -0.1, 15, 0.33, 0.8), put('fish_bowl', 1.3, -2.1, 0, 0.83, 0.8), put('flowers_vase', 0.85, -2.2, 0, 0.82), put('coat_stand', 2.85, -0.9, -60), put('dog_asleep', 0.95, 0.6, 40), put('pet_bowl', 1.9, -0.6), put('person_casual', 1.35, -1.2, -30), put('backpack', 2.5, 0.9, -70), put('boots', 2.2, -1.35, -20)],
   },
+
+  ...musicRoom({ put, lamp, glow }),
+  ...networkRoom({ put, lamp }),
 
   supermarket: {
     title: 'Small supermarket', eye: [-3.7, 1.85, 6.3], look: [0.7, 0.95, -1.6], fov: 70, detail: 0.5,
@@ -311,4 +320,12 @@ for (const l of places.street.lamps) l.when = 'dark'
 
 const city = downtown({ put })
 
-writeRecipes('places', Object.fromEntries([...Object.entries(places).flatMap(([name, place]) => (name === 'street' ? [[name, place], ['city', city]] : [[name, place]])), ...Object.entries(buildings())]))
+// What sits in something has its place from that
+for (const place of Object.values(places)) {
+  if (!place.props?.some(s => s.in)) continue
+  const { wiring, problems } = wired(place, props)
+  if (problems.length) throw new Error(problems.join('\n'))
+  const near = v => v.map(n => +n.toFixed(5))
+  place.props = place.props.map(s => (s.in ? { prop: s.prop, at: near(wiring.item(s.id).at), turn: near(wiring.item(s.id).turn ?? [0, 0, 0]), ...s } : s))
+}
+writeRecipes('places', Object.fromEntries([...Object.entries(places).flatMap(([name, place]) => (name === 'street' ? [[name, place], ['city', city], ['highstreet', highstreet()]] : [[name, place]])), ...Object.entries(buildings())]))

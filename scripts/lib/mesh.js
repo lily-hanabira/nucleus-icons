@@ -4,8 +4,14 @@
 import { add, nudge } from './bones.js'
 import { flesh, holder } from './flesh.js'
 import { hull } from './hull.js'
+import { ear } from './ear.js'
+import { visage } from './visage.js'
 import { SKIES, atHour, burning, darkness, seedOf } from './daylight.js'
-import { FACE_TEXTURES, aboard, boardingOf, doorAt, groundUnder, moodAt, momentOf, placeOf, posed, seatOn, settled, speedOf } from './rig.js'
+import { drawn } from './cable.js'
+import { accompanied, arranged } from './performer.js'
+import { CABLES, PLUGS } from './ports.js'
+import { wiringOf } from './wiring.js'
+import { aboard, boardingOf, doorAt, groundUnder, moodAt, momentOf, placeOf, posed, seatOn, settled, speedOf } from './rig.js'
 
 const rad = Math.PI / 180
 const sub = (a, b) => [a[0] - b[0], a[1] - b[1], a[2] - b[2]]
@@ -30,17 +36,20 @@ export const moved = (triangles, { at = [0, 0, 0], turn = [0, 0, 0], scale = 1 }
 
 // hair_blonde@beard_full is the first texture cut to the shape of the second
 export const plain = name => name.split('@')
-const shifted = (maps, x, y) => Object.fromEntries(Object.entries(maps).map(([name, data]) => [name, data.map((_, i) => {
-  const n = data.length / 4096, at = Math.floor(i / n), from = Math.max(0, Math.min(63, (at >> 6) - y)) * 64 + Math.max(0, Math.min(63, (at & 63) - x))
-  return data[from * n + (i % n)]
-})]))
-// Textures by plain name, and on demand the ones cut out of two. iris_blue~2~-1@eyes_round looks two pixels over and one up
+// Textures by plain name, and on demand the ones cut out of two
 export const wardrobe = textures => new Proxy(textures, {
   get(all, name) {
     if (typeof name !== 'string' || all[name] || !name.includes('@')) return all[name]
-    const [own, shape] = name.split('@'), [base, x = 0, y = 0] = own.split('~'), texture = all[base], cut = all[shape]
+    const [own, shape] = name.split('@'), texture = all[own], cut = all[shape]
     if (!texture || !cut) return undefined
-    all[name] = { maps: { ...(+x || +y ? shifted(texture.maps, +x, +y) : texture.maps), alpha: cut.maps.alpha }, surface: { ...texture.surface, fit: cut.surface.fit, alpha: cut.surface.alpha } }
+    // A finer shape has the texture repeat under it
+    const [w, h] = texture.surface.size ?? [64, 64], size = cut.surface.size ?? [64, 64], [W, H] = size, spread = map => {
+      const n = map.length / (w * h), out = new map.constructor(W * H * n)
+      for (const i of out.keys()) out[i] = map[(((Math.floor(i / n / W) % h) * w) + (Math.floor(i / n) % W) % w) * n + (i % n)]
+      return out
+    }
+    const maps = W === w && H === h ? texture.maps : Object.fromEntries(Object.entries(texture.maps).map(([k, map]) => [k, map && spread(map)]))
+    all[name] = { maps: { ...maps, alpha: cut.maps.alpha }, surface: { ...texture.surface, size, fit: cut.surface.fit, alpha: cut.surface.alpha } }
     return all[name]
   },
 })
@@ -239,7 +248,7 @@ function wall({ size: [w, h], holes = [], thick = 0.3, texture, reveal = texture
   return out
 }
 
-const shapes = { box, wall, sheet, pillow, panel, lathe, lock, flesh, hull: (part, fits) => hull(part, name => part.fit ?? fitOf(fits, name)) }
+const shapes = { box, wall, sheet, pillow, panel, lathe, lock, flesh, visage, ear, hull: (part, fits) => hull(part, name => part.fit ?? fitOf(fits, name)) }
 // Scale each axis on its own, so a ball becomes a head or a fish
 const stretched = (triangles, by) => (by ? triangles.map(({ p, n, ...rest }) => ({ ...rest, p: p.map(v => v.map((c, i) => c * by[i])), n: n.map(v => unit(v.map((c, i) => c / by[i]))) })) : triangles)
 // Bumps push a surface about, as a thumb does clay. Each is the middle, the reach and the push, three numbers apiece, and
@@ -263,15 +272,17 @@ const asLayer = layer => (typeof layer === 'string' ? { texture: layer } : layer
 function dressed(part, fits) {
   const layers = (part.layers ?? []).map(asLayer), snap = [...new Set(layers.filter(l => l.view).map(l => l.view[0] / 2))], whole = { ...part, snap }
   const make = p => stretched(shapes[part.shape](p, fits), part.stretch), base = sculpted(make(whole), part.bumps)
-  return [...base, ...layers.flatMap(({ texture, view, lift = 0 }, i) => {
+  return [...base, ...layers.flatMap(({ texture, view, bridge, lift = 0 }, i) => {
     const { cap, faces, layers: _, tile, repeat, fit, along, ...rest } = whole, up = LIFT * (i + 1) + lift
-    return sculpted(make({ ...rest, texture, view }), part.bumps, base.sums).map(t => ({ ...t, shadow: false, p: t.p.map((v, k) => v.map((c, j) => c + t.n[k][j] * up)) }))
+    return sculpted(make({ ...rest, texture, view, bridge }), part.bumps, base.sums).map(t => ({ ...t, shadow: false, p: t.p.map((v, k) => v.map((c, j) => c + t.n[k][j] * up)) }))
   })]
 }
 // A part moves with its bone. One that bends has follow instead: an axis of its own, and the bones along it from low to
 // high. A name that ends in _ is a pair, shared out over split metres from the right to the left. pulls are bones that take hold of a region: { bone, at, reach }.
 // One that clings is held as the skin of the prop is at the same spot, for manes, collars and eyes
-function jointed(triangles, { bone, follow, pulls, cling }, hold) {
+function jointed(triangles, { shape, bone, follow, pulls, cling }, hold) {
+  // A face knows its own bones
+  if (shape === 'visage') return triangles
   if (cling) return triangles.map(t => ({ ...t, weights: t.p.map(hold) }))
   if (!follow && !pulls) return bone ? triangles.map(t => ({ ...t, bone })) : triangles
   const held = v => {
@@ -288,7 +299,7 @@ function jointed(triangles, { bone, follow, pulls, cling }, hold) {
 // fits: the fit of each texture by name, from surfaces.json or the manifest
 export function build(all, fits, detail = 1) {
   // Small round things can do with fewer sides from far off, crisp packets with fewer folds, and people with larger facets
-  const simple = p => (p.shape === 'flesh' ? { ...p, cell: p.cell * (detail < 0.4 ? 2.6 : 1.7) } : p.bone || p.follow || p.cling ? p : p.shape === 'pillow' ? { ...p, coarse: detail < 0.8 } : p.shape === 'lathe' && Math.max(...p.profile.map(([r]) => r)) < 0.2 ? { ...p, sides: Math.max(5, Math.round((p.sides ?? 12) * detail)) } : p), parts = detail < 1 ? all.map(simple) : all
+  const simple = p => (p.shape === 'flesh' ? { ...p, cell: p.cell * (detail < 0.4 ? 2.6 : 1.7) } : p.shape === 'visage' || p.shape === 'ear' ? { ...p, coarse: true } : p.bone || p.follow || p.cling ? p : p.shape === 'pillow' ? { ...p, coarse: detail < 0.8 } : p.shape === 'lathe' && Math.max(...p.profile.map(([r]) => r)) < 0.2 ? { ...p, sides: Math.max(5, Math.round((p.sides ?? 12) * detail)) } : p), parts = detail < 1 ? all.map(simple) : all
   const skin = parts.find(p => p.shape === 'flesh'), hold = skin && holder(skin)
   return parts.flatMap(part => {
     const own = dressed(part, fits), put = part.cling ? jointed(moved(own, part), part, hold) : moved(jointed(own, part), part)
@@ -318,7 +329,6 @@ export const shown = ({ parts, rig }, fits, play) => {
   const skin = build(parts, fits)
   return rig ? posed(skin, rig, moodAt(rig, { ...rig.pose, ...play })) : skin
 }
-// Drops what never shows, once. Mouths, eyes and lids stay whole, as a face changes them
 // Another paint for what wears car_paint_, and another livery for the sides of a truck
 export const repainted = (triangles, { paint, livery } = {}) => (paint || livery ? triangles.map(t => (paint && t.texture.startsWith('car_paint_') ? { ...t, texture: `car_paint_${paint}` } : livery && t.texture.startsWith('livery_') ? { ...t, texture: `livery_${livery}` } : t)) : triangles)
 // What a knock does to a body: { front, rear, right, left }, each from 0 to 1. The metal goes in, folds, and loses its lamps.
@@ -390,10 +400,11 @@ const driven = (rig, spot, gone) => {
   const pin = rig.hitch[2], long = pin - far.reduce((sum, a) => sum + a.z / far.length, 0)
   return { at, heading, steer, hitch: near(way([at[0] + x * pin, at[1] + z * pin], spot(gone - zf + pin - long)) - heading) }
 }
+// Drops what never shows, once
 export const lean = (triangles, textures) => {
   if (!textures) return triangles
   const keep = new Set(trimmed(triangles, textures))
-  return triangles.filter(t => keep.has(t) || /^(mouth|iris|lids)_/.test(t.texture))
+  return triangles.filter(t => keep.has(t))
 }
 // A place can have other places in it, such as a shop in a building and that building in a town: { place, at, turn }. This
 // takes them all apart into one. wear swaps textures, so that one building does for a street: { brick_red: 'brick_white' }.
@@ -402,13 +413,14 @@ const rewear = (p, wear) => {
   const swap = name => wear[name] ?? name
   return { ...p, texture: swap(p.texture), ...(p.cap && { cap: swap(p.cap) }), ...(p.reveal && { reveal: swap(p.reveal) }), ...(p.faces && { faces: Object.fromEntries(Object.entries(p.faces).map(([k, v]) => [k, v && swap(v)])) }) }
 }
-export function whole(place, places) {
-  const spots = place.props ?? []
+// swap puts another place where one with that name would go, however deep: { shop_cafe: 'shop_pharmacy' }
+export function whole(place, places, swap = {}) {
+  const spots = (place.props ?? []).map(s => (swap[s.place] ? { ...s, place: swap[s.place] } : s))
   if (!spots.some(s => s.place)) return place
   const out = { ...place, parts: [...place.parts], lamps: [...(place.lamps ?? [])], sprites: [...(place.sprites ?? [])], props: spots.filter(s => !s.place) }
   for (const [i, s] of spots.entries()) {
     if (!s.place) continue
-    const inner = whole(places[s.place], places), yaw = s.turn?.[1] ?? 0, put = v => turned(v, [0, yaw, 0]).map((c, k) => c + s.at[k]), name = `${s.place}_${i}`, room = own => (own || s.room ? { room: own ? `${name}/${own}` : name } : {})
+    const inner = whole(places[s.place], places, { ...swap, ...s.swap }), yaw = s.turn?.[1] ?? 0, put = v => turned(v, [0, yaw, 0]).map((c, k) => c + s.at[k]), name = `${s.place}_${i}`, room = own => (own || s.room ? { room: own ? `${name}/${own}` : name } : {})
     const spun = t => (yaw || t ? { turn: [t?.[0] ?? 0, (t?.[1] ?? 0) + yaw, t?.[2] ?? 0] } : {}), flat = ([x, z]) => [0, 2].map(k => put([x, 0, z])[k])
     out.parts.push(...inner.parts.filter(p => !p.alone).map(p => ({ ...(s.wear ? rewear(p, s.wear) : p), at: put(p.at), ...spun(p.turn), ...room(p.room) })))
     out.lamps.push(...(inner.lamps ?? []).map(l => ({ ...l, power: l.power * (s.bright ?? 1), at: put(l.at), ...room(l.room) })))
@@ -421,7 +433,9 @@ export function whole(place, places) {
 // and with wardrobe(textures) at hand it carries less.
 // A spot may say what its prop plays: { move, action, mood, look }, with look a point of the place or 'eye' for the viewer.
 // path is a loop of [x, z] to go round at its own speed, or at pace metres a second for what has wheels, and riding is a prop to sit on, with a play of its own. For a vehicle there are paint,
-// livery, seats, cargo and damage as well, as in crewed.
+// livery, seats, cargo and damage as well, as in crewed. playing on a person, player on an instrument and stool are as in accompanied.
+// A spot with an id can have cables: { from, to, cable, long, through }, as in wiring.js. What comes back has the wiring of the
+// place, and whatever is moved, cut or switched off there shows from then on
 // The triangles come with the lamps that burn, and at an hour also with the light of that hour, for stage to use. An hour
 // counts in places that have one. when on a part or a lamp says what hours it keeps, as in daylight.js, and what has a room
 // is lit by the lamps of that room and by nothing else but the sun
@@ -429,7 +443,7 @@ export function scene(place, props, fits, textures) {
   const made = new Map(), skin = (name, far = 0) => {
     const key = `${name} ${+far}`
     return made.get(key) ?? made.set(key, lean(build(props[name].parts, fits, props[name].rig ? [1, place.detail, 0.3][+far] : place.detail), textures)).get(key)
-  }, spots = place.props ?? [], lively = ({ prop, riding }) => props[prop].rig || riding, land = landOf(place.humps)
+  }, spots = place.props ?? [], wiring = (place.cables || spots.some(s => s.in)) && wired(place, props).wiring, lively = ({ id, prop, riding, playing, player }) => props[prop].rig || riding || playing || player || (wiring && id), land = landOf(place.humps)
   const roomed = (triangles, s, i) => (s.room || s.wear || triangles.some(t => t.room) ? triangles.map(t => ({ ...t, ...(s.wear?.[t.texture] && { texture: s.wear[t.texture] }), room: t.room ? `${i}:${t.room}` : s.room })) : triangles)
   const still = [...build(place.parts, fits), ...spots.flatMap((s, i) => (lively(s) ? [] : roomed(moved(skin(s.prop), s), s, i)))], seeds = new Map(), seed = name => seeds.get(name) ?? seeds.set(name, seedOf(name)).get(name)
   const lamps = [...(place.lamps ?? []), ...spots.flatMap((s, i) => (props[s.prop].lamps ?? []).map(l => ({ ...l, at: turned(l.at.map(v => v * (s.scale ?? 1)), s.turn).map((v, k) => v + s.at[k]), room: l.room ? `${i}:${l.room}` : s.room, seed: i })))]
@@ -451,7 +465,8 @@ export function scene(place, props, fits, textures) {
   }))
   // Where detail is spared, so it is for whoever is further off than this
   const FAR = 9, parked = new Map()
-  const live = (seconds, eye, hour, shone) => spots.flatMap((s, i) => {
+  const live = (seconds, eye, hour, shone) => spots.flatMap((given, i) => {
+    const item = wiring && given.id && wiring.items.get(given.id), s = item && !given.path ? { ...given, at: item.at, turn: item.turn } : given
     if (!lively(s)) return []
     const tier = at => {
       const far = place.detail < 1 ? Math.hypot(...sub(at, eye)) : 0
@@ -459,39 +474,62 @@ export function scene(place, props, fits, textures) {
     }
     // Nobody makes out who is in a room down the street
     if (place.detail < 1 && s.room && Math.hypot(...sub(s.at, eye)) > FAR * 3.4) return []
-    if (parked.has(s)) return parked.get(s)
+    if (parked.has(given)) return parked.get(given)
+    if (!props[s.prop].rig && !s.riding) return unlit(roomed(moved(skin(s.prop, tier(s.at)), s), s, i), item)
     const { prop, riding, play, scale = 1, path } = s, { rig } = props[prop], mine = { ...(path && { move: { fish: 'swim', machine: 'fly', vehicle: 'drive' }[rig.kind] ?? 'walk' }), ...rig.pose, ...(riding && { move: 'ride' }), ...play }, moment = mine.exact ? seconds : seconds ? seconds + i * 1.37 : mine.seconds ?? i * 0.4, steed = riding && props[riding.prop].rig
     let { at, turn = [0, 0, 0] } = s
     if (rig.kind === 'vehicle') {
-      const gone = path ? seconds * (s.pace ?? speedOf(rig, mine.move) * scale) + (s.from ?? 0) : 0, way = path ? driven(rig, loops.get(s), gone) : { at: [at[0], at[2]], heading: turn[1] }, spot = [way.at[0], at[1], way.at[1]]
+      const gone = path ? seconds * (s.pace ?? speedOf(rig, mine.move) * scale) + (s.from ?? 0) : 0, way = path ? driven(rig, loops.get(given), gone) : { at: [at[0], at[2]], heading: turn[1] }, spot = [way.at[0], at[1], way.at[1]]
       // After dark whoever drives puts the lamps on, and they light the road
       const night = hour !== undefined && s.seats?.driver && mine.move !== 'park' && darkness(hour) > 0.4, place0 = { at: spot, turn: [0, way.heading, 0], scale }, ends = [rig.axles[0].z + 0.9, rig.axles.at(-1).z - 0.9]
       if (night) shone.push({ at: turned([0, 0.9, ends[0] + 2.6], place0.turn).map((v, k) => v + spot[k]), color: '#fdf5d9', power: 1.5, reach: 1.9 }, { at: turned([0, 0.8, ends[1] - 0.5], place0.turn).map((v, k) => v + spot[k]), color: '#f04030', power: 0.5, reach: 0.8 })
       const out = roomed(moved(crewed(s, props, name => skin(name, name === prop ? 0 : Math.max(tier(spot), place.detail < 1 ? 1 : 0)), { ...(path && { spin: gone / rig.axles[0].r / rad }), steer: way.steer, hitch: way.hitch, ground: place.humps && groundUnder(rig, spot, way.heading, land), ...mine, ...(night && { lights: [...new Set([...(mine.lights ?? []), 'head', 'beam', 'tail'])] }), seconds: moment }, i), place0), s, i)
       // What stands empty looks the same the next time
-      if (!path && mine.move === 'park' && !s.seats && !mine.action) parked.set(s, out)
+      if (!path && mine.move === 'park' && !s.seats && !mine.action) parked.set(given, out)
       return out
     }
     if (path) {
-      const spot = loops.get(s), gone = seconds * speedOf(steed ?? rig, steed ? riding.move : mine.move) * scale + (s.from ?? 0), [x0, z0] = spot(gone - 0.35), [x1, z1] = spot(gone + 0.35)
+      const spot = loops.get(given), gone = seconds * speedOf(steed ?? rig, steed ? riding.move : mine.move) * scale + (s.from ?? 0), [x0, z0] = spot(gone - 0.35), [x1, z1] = spot(gone + 0.35)
       at = [(x0 + x1) / 2, at[1], (z0 + z1) / 2]
       turn = [0, Math.atan2(x1 - x0, z1 - z0) / rad, 0]
     }
-    const point = mine.look === 'eye' ? eye : mine.look, inner = point && turned(sub(point, at), [0, -turn[1], 0]).map(v => v / scale), now = moodAt(rig, { ...mine, look: inner, seconds: moment, seed: i })
+    const point = mine.look === 'eye' ? eye : mine.look, inner = point && turned(sub(point, at), [0, -turn[1], 0]).map(v => v / scale), heard = s.playing || s.player
+    // Whoever plays walks along a path, and otherwise stands or sits as the instrument asks
+    if (heard) {
+      const all = accompanied(s, props, name => skin(name, tier(at)), { ...(path && { move: 'walk' }), ...play, look: inner, seconds: moment, seed: i }), tool = wiring?.items.get(s.playing?.id)
+      if (tool) wiring.carry(tool.id, carried({ at, turn, scale }, all.held))
+      return unlit(roomed(moved(all, { at, turn, scale }), s, i), item ?? tool)
+    }
+    const now = moodAt(rig, { ...mine, look: inner, seconds: moment, seed: i })
     const own = posed(skin(prop, tier(at)), rig, now)
-    if (!steed) return roomed(moved(own, { at, turn, scale }), s, i)
+    if (item && path) wiring.carry(item.id, { at, turn })
+    if (!steed) return unlit(roomed(moved(own, { at, turn, scale }), s, i), item)
     const under = moodAt(steed, { ...riding, prop: undefined, seconds: moment })
     return moved([...posed(skin(riding.prop), steed, under), ...moved(own, { at: seatOn(steed, under.stance, rig, now.stance) })], { at, turn, scale })
   })
-  return (seconds = 0, eye = place.eye, hour = place.hour) => {
-    const now = lit(hour), shone = [...now.lamps], list = [...now.list, ...live(seconds, eye, hour, shone)]
-    return Object.assign(list, { lamps: shone, ...(hour !== undefined && { light: atHour(place, hour) }) })
+  // Without power a screen is dark. Only what is wired up needs any
+  const unlit = (triangles, item) => {
+    const { dark } = item?.made ?? {}
+    return dark && !wiring.live(item.id) ? triangles.map(t => (dark[t.texture] ? { ...t, texture: dark[t.texture] } : t)) : triangles
   }
+  const hung = new Map(), cabled = () => wiring.links.flatMap(link => {
+    const key = JSON.stringify([link.whole, link.cut, link.long, link.ends.map(e => (e.in ? Object.values(wiring.spot(e)) : e.lies)).flat(2).map(v => v.toFixed(3)), wiring.path(link).slice(1, -1).flat().map(v => v.toFixed(3))]), was = hung.get(link.id)
+    if (was?.key !== key) hung.set(link.id, { key, triangles: drawn(wiring, link, { floor: place.floor }).map(t => ({ ...t, room: link.room })) })
+    return hung.get(link.id).triangles
+  })
+  return Object.assign((seconds = 0, eye = place.eye, hour = place.hour) => {
+    const now = lit(hour), shone = [...now.lamps], list = [...now.list, ...live(seconds, eye, hour, shone), ...(wiring ? cabled() : [])]
+    return Object.assign(list, { lamps: shone, ...(hour !== undefined && { light: atHour(place, hour) }) })
+  }, { wiring })
 }
+// Where something is that a person has in hand, from where the person is
+const carried = ({ at, turn, scale }, held) => ({ at: turned(held.at.map(v => v * scale), turn).map((v, k) => v + at[k]), axes: held.axes.map(row => turned(row, turn)), scale: scale * held.size })
+// The wiring of a place, and what is wrong with it
+export const wired = (place, props) => wiringOf(place, props, s => carried({ turn: [0, 0, 0], scale: 1, ...s }, arranged(s, props, { ...s.play, look: undefined }).now.place))
 export const assemble = (place, props, fits) => scene(place, props, fits)()
 // Every texture a place or a prop may need, by plain name
-export const needed = (parts, rig) => [...new Set([...worn(parts).flatMap(plain), ...worn(parts.filter(p => p.lamp)).filter(name => name.startsWith('lamp_')).map(name => `${name}_on`), ...(rig?.kind === 'biped' ? FACE_TEXTURES : [])])]
-const aboardOf = ({ prop, riding, seats = {}, cargo = {} }) => [prop, riding?.prop, ...Object.values({ ...seats, ...cargo }).map(v => named(v).prop)].filter(Boolean)
-export const neededBy = (place, props) => [...new Set([...needed(place.parts), ...(place.sky?.cubes ?? []).map(([name]) => name), ...(place.hour === undefined ? [] : SKIES), ...(place.props ?? []).flatMap(s => [...(s.paint ? [`car_paint_${s.paint}`] : []), ...Object.values(s.wear ?? {}), ...(s.livery ? [`livery_${s.livery}`] : []), ...(s.damage ? ['glass_cracked'] : []), ...aboardOf(s).flatMap(name => needed(props[name].parts, props[name].rig))])])]
+export const needed = (parts, rig) => [...new Set([...worn(parts).flatMap(plain), ...worn(parts.filter(p => p.lamp)).filter(name => name.startsWith('lamp_')).map(name => `${name}_on`)])]
+const aboardOf = ({ prop, riding, playing, player, stool, seats = {}, cargo = {} }) => [prop, riding?.prop, stool, ...[playing, player, ...Object.values({ ...seats, ...cargo })].filter(Boolean).map(v => named(v).prop)].filter(Boolean)
+export const neededBy = (place, props) => [...new Set([...needed(place.parts), ...(place.sky?.cubes ?? []).map(([name]) => name), ...(place.hour === undefined ? [] : SKIES), ...((place.cables ?? []).length ? [...Object.values(CABLES), ...Object.values(PLUGS)].map(c => c.texture ?? 'plastic_black').concat('metal_copper') : []), ...(place.props ?? []).flatMap(s => [...(s.id ? Object.values({ ...props[s.prop].dark, ...props[named(s.playing ?? s.prop).prop].dark }) : []), ...(s.paint ? [`car_paint_${s.paint}`] : []), ...Object.values(s.wear ?? {}), ...(s.livery ? [`livery_${s.livery}`] : []), ...(s.damage ? ['glass_cracked'] : []), ...aboardOf(s).flatMap(name => needed(props[name].parts, props[name].rig))])])]
 // The textures a list of parts wears
-export const worn = parts => [...new Set(parts.flatMap(part => [part.texture, part.cap, part.reveal, part.inner, ...Object.values(part.faces ?? {}), ...(part.layers ?? []).map(l => asLayer(l).texture), ...(part.lines ?? []).map(l => l.texture), ...(part.bands ?? []).map(b => b.texture), ...(part.patches ?? []).map(p => p.texture)]).filter(Boolean))]
+export const worn = parts => [...new Set(parts.flatMap(part => [part.texture, part.cap, part.reveal, part.inner, ...Object.values(part.faces ?? {}), ...Object.values(part.tones ?? {}), ...(part.layers ?? []).map(l => asLayer(l).texture), ...(part.lines ?? []).map(l => l.texture), ...(part.bands ?? []).map(b => b.texture), ...(part.patches ?? []).map(p => p.texture)]).filter(Boolean))]

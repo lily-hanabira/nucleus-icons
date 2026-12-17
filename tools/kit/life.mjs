@@ -183,6 +183,8 @@ section('flesh')
     const v = mod(y + Math.sin(x * tau * 2) * 5, 16), ring = dome(mod(x + Math.floor((y + Math.sin(x * tau * 2) * 5) / 16) * 5, 10.6667) - 5.33, 7), d = dome(v - 7.5, 8.2)
     return [[r1, k1, r4, k3], 0.1 + d * 0.4 + ring * 0.2, d * 0.8 + ring * 0.2 * d]
   })
+  part('flesh_gum', [0.3, 0.6, { soft: 1 }], (x, y) => [[ink, r1, r1, r2], 0.5 - (y / 64) * 0.2 + (soft(x, y) - 0.5) * 0.35, soft(x, y)])
+  part('flesh_nostril', [0.7, 0.3, { fit: 'face', alpha: 'blend', lift: 0 }], (x, y) => [[ink, ink, n1], 0.2 + (soft(x, y) - 0.5) * 0.3, 0.5, { alpha: Math.min(1, Math.max(0, 1.75 - center(x, y) / 17)) }])
   part('flesh_tongue', [0.25, 1], (x, y) => [[r2, k1, r4, k2, k3], 0.35 + (pore(x, y).d < 0.35 ? 0.25 : 0) + (soft(x, y) - 0.5) * 0.3, 1 - Math.min(1, pore(x, y).d * 1.6)])
   // The ends of a cut, to cap a round joint: red meat in a rim of fat, a ham with its bone
   part('cut_raw', [wet, 1, face], (x, y) => {

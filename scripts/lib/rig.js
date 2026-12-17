@@ -7,10 +7,12 @@ import { add, axes, back, between, clamp, ease, sub, through, times, unit } from
 import { ACTIONS, BUILDS, MOODS, MOUNTS, MOVES, SPECIES, bearing, bind as bipedBind, bones as bipedBones, faded, farness, gripping, layered, looking, measure, mount as bipedMount } from './humanoid.js'
 import { CREATURES } from './creatures.js'
 import * as wheeled from './vehicle.js'
+import { PLAYED } from './instrument.js'
+import { CHANNELS, LIDS, LIPS } from './visage.js'
 
 export { ACTIONS, BUILDS, MOODS, MOUNTS, SPECIES }
-export const KINDS = { biped: { moves: MOVES, bones: bipedBones, far: rig => measure(rig).leg, actions: ACTIONS }, ...CREATURES, vehicle: wheeled.MOTION }
-const START = { biped: 'stand', beast: 'idle', bird: 'idle', fish: 'idle', machine: 'run', vehicle: 'park' }
+export const KINDS = { biped: { moves: MOVES, bones: bipedBones, far: rig => measure(rig).leg, actions: ACTIONS }, ...CREATURES, vehicle: wheeled.MOTION, ...PLAYED }
+const START = { biped: 'stand', beast: 'idle', bird: 'idle', fish: 'idle', machine: 'run', vehicle: 'park', guitar: 'rest', piano: 'rest' }
 export const movesOf = rig => Object.keys(KINDS[rig.kind].moves)
 export const actionsOf = rig => Object.keys(KINDS[rig.kind].actions ?? {})
 // How fast a move carries someone forward so that the feet do not slide, in metres a second
@@ -36,21 +38,23 @@ const toward = (rig, stance, point) => {
   return [Math.atan2(d[0], d[2]) * 57.3, -Math.atan2(d[1], Math.hypot(d[0], d[2])) * 57.3]
 }
 // Moods and speech on a stance
-const FELT = ['brow', 'frown', 'smile', 'jaw']
-const feeling = (stance, felt) => ({ ...stance, ...Object.fromEntries(FELT.map((k, i) => [k, stance[k] + felt[i]])) })
-const feltBy = mood => FELT.map(k => MOODS[mood][k] ?? 0)
-const SPEECH = ['say_m', 'say_ah', 'say_ee', 'say_oh', 'say_ee', 'say_m', 'say_ah', 'say_oh'], LOUD = { say_m: 0, say_ah: 0.75, say_ee: 0.15, say_oh: 0.4 }
-const spoken = seconds => (seconds % 4 < 3.1 ? SPEECH[Math.floor(seconds * 8) % SPEECH.length] : null)
-const said = seconds => {
-  const k = (seconds * 8) % 1, now = LOUD[spoken(seconds)] ?? 0, next = LOUD[spoken(seconds + 0.125)] ?? 0
-  return now + (next - now) * ease(k)
+const feeling = (stance, felt) => ({ ...stance, ...Object.fromEntries(CHANNELS.map((k, i) => [k, stance[k] + felt[i]])) })
+const feltBy = mood => {
+  const { lids, mouth, ...own } = MOODS[mood], all = { ...LIDS[lids], ...LIPS[mouth], ...own }
+  return CHANNELS.map(k => all[k] ?? 0)
 }
-export const blinks = (seconds, seed = 0) => (seconds + seed * 1.37) % 3.7 < 0.13 || (seconds + seed * 1.37) % 11.1 < 0.5 && (seconds + seed * 1.37) % 11.1 > 0.37
-// What the face wears: lids and mouth when they are not its own, and where the eyes point, in pixels
-const faceOf = (stance, mood, { seconds = 0, blink, speech } = {}) => ({
-  lids: blink ? 'closed' : MOODS[mood].lids, mouth: (speech && spoken(seconds)) || MOODS[mood].mouth || (stance.jaw > 0.3 ? 'say_ah' : undefined),
-  gaze: [clamp(Math.round((stance.eyes?.[0] ?? 0) / 8), -3, 3), clamp(Math.round((stance.eyes?.[1] ?? 0) / 12), -1, 1)],
-})
+const SPEECH = ['say_m', 'say_a', 'say_t', 'say_oo', 'say_l', 'say_ee', 'say_fv', 'say_ah', 'say_s', 'say_th', 'say_oh', 'say_r', 'say_sh', 'say_i', 'say_m', 'say_ah', 'say_ch']
+const spoken = seconds => (seconds % 4 < 3.1 ? LIPS[SPEECH[Math.floor(seconds * 8) % SPEECH.length]] : {})
+const said = seconds => {
+  const k = ease((seconds * 8) % 1), now = spoken(seconds), next = spoken(seconds + 0.125)
+  return CHANNELS.map(c => (now[c] ?? 0) * (1 - k) + (next[c] ?? 0) * k)
+}
+// How far the lids are down in a blink, from 0 to 1. Every third one comes twice
+export const blinks = (seconds, seed = 0) => {
+  const t = (seconds + seed * 1.37) % 11.1, k = t % 3.7 < 0.2 ? (t % 3.7) / 0.2 : t > 0.3 && t < 0.5 ? (t - 0.3) / 0.2 : 0
+  return Math.min(1, Math.sin(k * Math.PI) * 1.5)
+}
+const winked = (stance, shut) => (shut ? { ...stance, lid: stance.lid + (1 - stance.squint - stance.lid) * shut } : stance)
 
 // Wind on hair and capes: how far it blows them back, and to the left, in degrees
 const blown = (stance, [behind, side], t) => ({ ...stance, sway: [stance.sway[0] + behind * (0.75 + Math.sin(t * 2.3) * 0.15 + Math.sin(t * 5.1) * 0.1), stance.sway[1] + side * (0.75 + Math.sin(t * 1.9 + 1) * 0.15 + Math.sin(t * 4.3) * 0.1)] })
@@ -63,23 +67,29 @@ export function moodAt(rig, { move = START[rig.kind], action, mood = 'calm', loo
   if (rig.kind === 'vehicle') {
     const clip = action && wheeled.ACTIONS[action]
     if (clip) stance = wheeled.layered(stance, clip.at(moment(clip, t), rig), clip.leaves ? 1 : weightOf(clip, t))
-    return { stance: wheeled.layered(stance, told(rig, { steer, open, load, ground, lights, hitch, spin })), face: {} }
+    return { stance: wheeled.layered(stance, told(rig, { steer, open, load, ground, lights, hitch, spin })) }
   }
-  if (rig.kind !== 'biped') return { stance: look ? turnTo(rig, stance, toward(rig, stance, look)) : stance, face: {} }
+  if (PLAYED[rig.kind]) {
+    const { actions, layered: lay } = PLAYED[rig.kind], clip = actions[action]
+    if (clip) stance = lay(stance, clip.at(moment(clip, t), rig), clip.leaves ? 1 : weightOf(clip, t))
+    return { stance: open ? lay(stance, { open }) : stance }
+  }
+  if (rig.kind !== 'biped') return { stance: look ? turnTo(rig, stance, toward(rig, stance, look)) : stance }
   if (wheel !== undefined) stance = { ...stance, hands: gripping(wheel) }
   const clip = action && ACTIONS[action], layer = clip?.at(moment(clip, t), rig)
   if (layer) stance = layered(stance, layer, weightOf(clip, t))
   if (look) stance = turnTo(rig, stance, toward(rig, stance, look))
   const feels = layer?.mood && weightOf(clip, t) > 0.5 ? layer.mood : mood, speech = layer?.speech
   stance = feeling(stance, feltBy(feels))
-  if (speech) stance.jaw += said(seconds)
+  if (speech) stance = feeling(stance, said(seconds))
+  if (blink && seconds > 0) stance = winked(stance, blinks(seconds, seed))
   if (wind) stance = blown(stance, wind, seconds)
-  return { stance, face: faceOf(stance, feels, { seconds, speech, blink: blink && seconds > 0 && blinks(seconds, seed) }) }
+  return { stance }
 }
 
 // Keeps someone going from frame to frame. Whatever changes, the body goes there smoothly from where it is
 export function player(rig, { move = START[rig.kind], mood = 'calm', seed = 0 } = {}) {
-  let now = 0, going = { name: move, from: 0 }, doing = null, last = null, fade = null, face = mood, felt = feltBy(mood), point = null, turn = [0, 0], cared = 0, loud = 0, spun = 0
+  let now = 0, going = { name: move, from: 0 }, doing = null, last = null, fade = null, face = mood, felt = feltBy(mood), point = null, turn = [0, 0], cared = 0, loud = CHANNELS.map(() => 0), spun = 0
   // Hair and capes swing like a weight on a string, and trail whatever the head does
   let swing = [0, 0], pace = [0, 0], was = null, drift = [0, 0, 0], air = null
   const trail = (stance, dt) => {
@@ -98,7 +108,7 @@ export function player(rig, { move = START[rig.kind], mood = 'calm', seed = 0 } 
   }
   // What a vehicle was last told, and how far it has got with it
   let asked = {}, kept = {}
-  const clips = KINDS[rig.kind].actions ?? ACTIONS
+  const clips = KINDS[rig.kind].actions ?? ACTIONS, lay = rig.kind === 'vehicle' ? wheeled.layered : PLAYED[rig.kind]?.layered
   const change = seconds => { fade = last && { from: last, at: now, long: seconds } }
   const me = {
     // Go on with another move. Walking, jogging and running keep step with each other
@@ -158,13 +168,13 @@ export function player(rig, { move = START[rig.kind], mood = 'calm', seed = 0 } 
       if (doing) {
         const clip = clips[doing.name]
         layer = clip.at(moment(clip, now - doing.from), rig)
-        if (rig.kind !== 'vehicle') stance = layered(stance, layer)
+        if (!lay) stance = layered(stance, layer)
       }
-      if (rig.kind === 'vehicle') {
+      if (lay) {
         const { lights, ...rest } = asked, nil = v => (typeof v === 'number' ? 0 : Array.isArray(v) ? v.map(nil) : Object.fromEntries(Object.entries(v).map(([k, x]) => [k, nil(x)]))), soon = 1 - Math.exp(-dt * 4)
         kept = Object.fromEntries(Object.entries(rest).map(([k, v]) => [k, between(Object.keys(kept[k] ?? {}).length || typeof kept[k] === 'number' ? { ...nil({ v }), v: kept[k] }.v : nil(v), v, soon)]))
-        stance = wheeled.layered(stance, { ...kept, lights: lights ?? [] })
-        if (layer) stance = wheeled.layered(stance, layer)
+        stance = lay(stance, { ...kept, lights: lights ?? [] })
+        if (layer) stance = lay(stance, layer)
       }
       // A whole turn goes on from where it is, and never spins back
       if (stance.pelvis) {
@@ -185,14 +195,14 @@ export function player(rig, { move = START[rig.kind], mood = 'calm', seed = 0 } 
       turn = turn.map((v, i) => v + (goal[i] - v) * soon)
       cared += ((point ? 1 : 0) - cared) * soon
       if (cared > 0.01) stance = turnTo(rig, stance, turn, cared)
-      if (rig.kind !== 'biped') return { stance, face: {}, speed: speedOf(rig, going.name) }
+      if (rig.kind !== 'biped') return { stance, speed: speedOf(rig, going.name) }
       const feels = layer?.mood ?? face, want = feltBy(feels)
       felt = felt.map((v, i) => v + (want[i] - v) * soon)
-      loud += ((layer?.speech ? said(now) : 0) - loud) * Math.min(1, dt * 24)
-      stance = feeling(stance, felt)
-      stance.jaw += loud
+      const talk = layer?.speech && said(now)
+      loud = loud.map((v, i) => v + ((talk?.[i] ?? 0) - v) * Math.min(1, dt * 24))
+      stance = winked(feeling(feeling(stance, felt), loud), blinks(now, seed))
       if (dt > 0) stance = trail(stance, Math.min(dt, 0.1))
-      return { stance, face: faceOf(stance, feels, { seconds: now, speech: layer?.speech, blink: blinks(now, seed) }), speed: speedOf(rig, going.name) }
+      return { stance, speed: speedOf(rig, going.name) }
     },
   }
   return me
@@ -220,32 +230,17 @@ export function carried(triangles, from, to) {
     return { ...t, p: t.p.map((v, i) => put(v, whole ?? t.weights[i], true)), n: t.n.map((n, i) => unit(put(n, whole ?? t.weights[i], false))) }
   })
 }
-// Swap the lids, the mouth and the place of the iris
-const faced = (triangles, { lids, mouth, gaze: [x, y] = [0, 0] }) => {
-  if (!lids && !mouth && !x && !y) return triangles
-  const open = triangles.some(t => t.texture.startsWith('iris_')), shut = lids?.startsWith('closed') || lids === 'squeezed', out = []
-  for (const t of triangles) {
-    const [own, eyes] = t.texture.split('@')
-    if (own.startsWith('iris_')) {
-      if (!shut) out.push({ ...t, texture: `${own}${x || y ? `~${x}~${y}` : ''}@${lids ? `eyes_${lids}` : eyes}` })
-    } else if (lids && open && own.startsWith('lids_')) out.push({ ...t, texture: `lids_${lids}` })
-    else if (mouth && own.startsWith('mouth_')) out.push({ ...t, texture: `mouth_${mouth}` })
-    else out.push(t)
-  }
-  return out
-}
 export const bonesAt = (rig, stance) => KINDS[rig.kind].bones(rig, stance)
 // Lamps that are on wear the texture of their own name with _on, and a beam is only there while its lamp is
 const lamped = (triangles, lights) => (lights ? triangles.filter(t => !t.lamp || !t.texture.startsWith('beam_') || lights.includes(t.lamp)).map(t => (t.lamp && lights.some(l => t.lamp.split(' ').includes(l)) && !t.texture.startsWith('beam_') ? { ...t, texture: `${t.texture}_on` } : t)) : triangles)
 // The skin as build makes it, taken to a moment from moodAt or from a player
 // A machine that stands still has put its fires out
-export const posed = (triangles, rig, { stance, face }) => faced(carried(lamped(stance.live === 0 ? triangles.filter(t => !t.texture.startsWith('plume_')) : triangles, stance.lights), start(rig), bonesAt(rig, stance)), face)
-// The textures a face needs besides its own, for moods, blinking and speech
-export const FACE_TEXTURES = [...new Set([...Object.values(MOODS).flatMap(({ lids, mouth }) => [lids && `lids_${lids}`, lids && !lids.startsWith('closed') && lids !== 'squeezed' && `eyes_${lids}`, mouth && `mouth_${mouth}`]), 'lids_closed', ...SPEECH.map(name => `mouth_${name}`)].filter(Boolean))]
+export const posed = (triangles, rig, { stance }) => carried(lamped(stance.live === 0 ? triangles.filter(t => !t.texture.startsWith('plume_')) : triangles, stance.lights), start(rig), bonesAt(rig, stance))
 
 // ---- Things to wear, hold and ride
 export function mountOf(rig, name) {
   if (rig.kind === 'biped') return bipedMount(rig, name)
+  if (PLAYED[rig.kind]) return PLAYED[rig.kind].mount(rig, name)
   const b = start(rig), [bone, at] = { saddle: ['body', rig.saddle ?? [rig.high, 0]], collar: ['neck', rig.neck], mouth: [b.jaw ? 'jaw' : 'head', rig.mouth ?? rig.head], head: ['head', rig.head] }[name]
   return { bone, at: [0, ...at], axes: axes(), size: 1 }
 }

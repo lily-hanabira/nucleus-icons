@@ -17,7 +17,9 @@ const STROKES = {
   U: '00 05 16 36 45 40', V: '00 26 40', W: '00 16 23 36 40', X: '00 46/40 06', Y: '00 23 40/23 26', Z: '00 40 06 46', 2: '01 10 30 41 42 06 46', 3: '00 40 23 33 44 45 36 16 05',
 }
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
-const rows = letter => LETTERS[letter].split('/'), wide = word => [...word].reduce((sum, l) => sum + rows(l)[0].length + 1, -1)
+const rows = letter => LETTERS[letter].split('/')
+// How many pixels a word takes
+export const wide = word => [...word].reduce((sum, l) => sum + rows(l)[0].length + 1, -1)
 
 // A sheet to draw on pixel by pixel. Balls are [dark, middle, light], lit from the top left
 export const sheet = (w, h, back) => {

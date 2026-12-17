@@ -55,6 +55,11 @@ export const ring = (n, r, make, start = 0) => range(0, n).flatMap(i => {
 })
 // Shift parts already made
 export const shift = ([x, y, z], parts) => parts.map(p => ({ ...p, at: [p.at[0] + x, p.at[1] + y, p.at[2] + z] }))
+// And turned round the y axis on the way, degrees to the left. A hinge is the point they turn about
+export const spun = (parts, turn, [x, y, z] = origin, [hx, hz] = [0, 0]) => [parts].flat(9).filter(Boolean).map(p => {
+  const a = turn / 57.2958, u = p.at[0] - hx, v = p.at[2] - hz
+  return { ...p, at: [u * Math.cos(a) + v * Math.sin(a) + hx + x, p.at[1] + y, v * Math.cos(a) - u * Math.sin(a) + hz + z], ...((p.turn || turn) && { turn: [p.turn?.[0] ?? 0, (p.turn?.[1] ?? 0) + turn, p.turn?.[2] ?? 0] }) }
+})
 // Floor, ceiling and the walls named in sides, all facing inward. The near wall is left out so one can look in
 export const room = (w, h, d, { floor, wall, ceiling, sides = 'back left right', tile = 1, floorTile = tile, ceilingTile = tile }) => {
   const out = [panel(floor, [w, d], [0, 0, d / 2], { turn: [-90, 0, 0], tile: floorTile })], inner = { shadow: false, tile }

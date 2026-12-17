@@ -3,11 +3,12 @@
 // the face of the wall, and goes back into it
 import { range } from '../pixels.mjs'
 import { box, panel, lathe, tube, ball, each, corners, shift, both } from '../prop-lib.mjs'
+import { DOORWAYS } from './fronts.mjs'
 
 // The holes each of them wants, as [width, height]
 export const HOLES = {
   window_sash: [1.1, 1.6], window_sash_open: [1.1, 1.6], window_boxed: [1.1, 1.6], window_shutters: [1.1, 1.6], window_casement: [1.5, 1.4], window_office: [2.2, 1.9], window_tall: [0.9, 2.2], window_bay: [1.7, 1.9], window_bathroom: [0.6, 0.8], window_barred: [1.1, 0.9],
-  balcony_iron: [1.4, 2.3], balcony_glass: [1.9, 2.3], balcony_washing: [1.4, 2.3], door_front: [1.2, 2.7], door_back: [1.1, 2.2], door_fire: [1.1, 2.2], door_loading: [3, 2.9], door_lobby: [3.4, 2.8],
+  balcony_iron: [1.4, 2.3], balcony_glass: [1.9, 2.3], balcony_washing: [1.4, 2.3], door_front: [1.2, 2.7], door_back: [1.1, 2.2], door_fire: [1.1, 2.2], door_loading: [3, 2.9], door_lobby: [3.4, 2.8], ...DOORWAYS,
 }
 const add = (parts, extra) => [parts].flat(9).filter(Boolean).map(p => ({ ...p, ...extra }))
 

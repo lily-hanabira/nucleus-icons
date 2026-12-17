@@ -2,6 +2,7 @@
 // Each is { mount, parts }, written with the mount at the origin and sized for a person 1.71 tall, so it fits anyone.
 // In a hand the handle runs along y and the edge looks to +z. Hats start at the chin. Some take a texture: cape:wool_navy
 import { ball, box, lathe, limb, moveBy, panel } from './shapes.js'
+import { HELD, WIELDED } from './wield.js'
 
 const tube = (texture, r, h, at, { top = r, ...extra } = {}) => lathe(texture, [[r, 0], [top, h]], at, { along: 'y', sides: 8, ...extra })
 const DEEP = { stretch: [1, 1, 1.16] }, round = { fit: 'face' }, open = { open: 'both', double: true }
@@ -14,6 +15,9 @@ const cape = (texture, long = 1.1) => lathe(texture, [[0.3, -long], [0.25, -long
 const pole = (texture, long, low = 0.95, r = 0.015) => tube(texture, r, long, [0, -low, 0], { sides: 6 })
 const book = (cover, page) => [-1, 1].map(s => box(cover, [0.155, 0.02, 0.215], [s * 0.076, -0.01, 0.04], { turn: [32, 0, s * 9], faces: { top: page } }))
 
+// A cape hangs from a strap over both shoulders that is closed in front, and a scabbard from one over the other shoulder
+const CLASP = { via: [[-0.1, 0.5, -0.03], [-0.1, 0.49, 0.03], [-0.07, 0.43, 0.1], [0, 0.4, 0.12], [0.07, 0.43, 0.1], [0.1, 0.49, 0.03], [0.1, 0.5, -0.03]], wide: 0.024 }
+const SHOULDER_BELT = { via: [[0.16, 0.1, -0.02], [0.12, 0.17, 0.09], [-0.02, 0.34, 0.13], [-0.085, 0.47, 0.06], [-0.09, 0.5, -0.02], [-0.04, 0.4, -0.1], [0.08, 0.2, -0.1], [0.16, 0.1, -0.02]], wide: 0.034 }
 const GEAR = {
   // Heads
   wizard_hat: { mount: 'head', parts: t => pointed(t ?? 'satin_violet') },
@@ -42,17 +46,17 @@ const GEAR = {
   } },
   kettle_helm: { mount: 'head', parts: () => lathe('plate_steel', [[0.165, 0.14], [0.104, 0.168], [0.099, 0.21], [0.076, 0.255], [0, 0.28]], [0, 0, 0], { sides: 18, open: 'bottom', double: true, tile: 0.3, ...DEEP }) },
   horned_helm: { mount: 'head', parts: () => [lathe('plate_rusted', [[0.103, 0.14], [0.101, 0.2], [0.076, 0.252], [0, 0.282]], [0, 0, 0], { sides: 18, open: 'bottom', double: true, tile: 0.3, ...DEEP }), [-1, 1].map(s => [limb('horn', [s * 0.09, 0.2, 0], [s * 0.17, 0.225, 0.01], 0.026, 0.021, { tile: 0.15 }), limb('horn', [s * 0.17, 0.225, 0.01], [s * 0.2, 0.33, 0.035], 0.021, 0.003, { tile: 0.15 })])] },
-  alien_eyes: { mount: 'head', under: true, parts: () => [-1, 1].map(s => ball('obsidian', 0.024, [s * 0.034, 0.117, 0.083], { stretch: [1.1, 0.95, 0.55], turn: [0, s * 24, s * 24], sides: 12 })) },
-  tusks: { mount: 'head', under: true, parts: () => [-1, 1].map(s => limb('bone', [s * 0.021, 0.046, 0.1], [s * 0.026, 0.074, 0.112], 0.0055, 0.0015, { sides: 6, tile: 0.1, bone: 'jaw' })) },
+  alien_eyes: { mount: 'head', under: true, parts: () => [-1, 1].map(s => ball('obsidian', 0.024, [s * 0.034, 0.117, 0.074], { stretch: [1.1, 0.95, 0.55], turn: [0, s * 24, s * 24], sides: 12 })) },
+  tusks: { mount: 'head', under: true, seated: [0, 0.036, 0.085], parts: () => [-1, 1].flatMap(s => [limb('bone', [s * 0.022, 0.035, 0.058], [s * 0.0265, 0.052, 0.077], 0.0072, 0.0066, { sides: 8, tile: 0.1, bone: 'jaw' }), ball('bone', 0.0066, [s * 0.0265, 0.052, 0.077], { sides: 8, rings: 6, tile: 0.1, bone: 'jaw' }), limb('bone', [s * 0.0265, 0.052, 0.077], [s * 0.0295, 0.078, 0.084], 0.0066, 0.0008, { sides: 8, tile: 0.1, bone: 'jaw' }), limb('bone', [s * 0.0115, 0.037, 0.077], [s * 0.0125, 0.053, 0.085], 0.0034, 0.0008, { sides: 6, tile: 0.1, bone: 'jaw' })]) },
   // Necks, backs and belts
   scarf: { mount: 'neck', parts: t => [lathe(t ?? 'wool_grey', [[0.078, -0.03], [0.092, 0], [0.084, 0.03], [0.066, 0.045]], [0, 0.01, 0], { sides: 14, ...open, tile: 0.2, stretch: [1.1, 1, 1] }), limb(t ?? 'wool_grey', [0.05, 0, 0.085], [0.06, -0.3, 0.135], 0.03, 0.032, { stretch: [1, 1, 0.4], tile: 0.2 })] },
   beads: { mount: 'neck', parts: () => [Array.from({ length: 18 }, (_, i) => ball('wood_walnut', 0.0085, [Math.sin(i * 0.349) * 0.1, -0.1 - Math.cos(i * 0.349) * 0.085, 0.135 - Math.max(0, -Math.cos(i * 0.349)) * 0.075], { sides: 5, rings: 3 })), box('gold_hammered', [0.012, 0.07, 0.008], [0, -0.255, 0.142]), box('gold_hammered', [0.045, 0.012, 0.008], [0, -0.22, 0.142])] },
-  cape: { mount: 'cape', parts: t => cape(t ?? 'wool_navy') },
-  cloak_short: { mount: 'cape', parts: t => cape(t ?? 'homespun_green', 0.66) },
-  backpack: { mount: 'back', parts: () => [box('backpack', [0.29, 0.4, 0.15], [0, 0, -0.085], { ...round, taper: [0.88, 0.8] }), [-1, 1].map(s => limb('leather_brown', [s * 0.09, 0.39, -0.02], [s * 0.1, 0.1, -0.01], 0.012, 0.012, { sides: 5, tile: 0.2 }))] },
-  quiver: { mount: 'back', parts: () => [lathe('leather_brown', [[0.04, 0], [0.052, 0.4]], [0.1, 0.02, -0.06], { turn: [0, 0, 22], sides: 8, open: 'top', double: true, tile: 0.2 }), Array.from({ length: 5 }, (_, i) => tube('wood_pine', 0.004, 0.52, [0.1 + (i % 3) * 0.014 - 0.014, 0.06, -0.06 + (i % 2) * 0.018], { turn: [0, 0, 22], sides: 4 }))] },
+  cape: { mount: 'cape', slings: [CLASP], parts: t => cape(t ?? 'wool_navy') },
+  cloak_short: { mount: 'cape', slings: [CLASP], parts: t => cape(t ?? 'homespun_green', 0.66) },
+  backpack: { mount: 'back', slings: [-1, 1].map(s => ({ ends: [[s * 0.07, 0.36, -0.03], [s * 0.12, 0.05, -0.04]], via: [[s * 0.08, 0.45, -0.08], [s * 0.09, 0.5, -0.03], [s * 0.095, 0.5, 0.02], [s * 0.1, 0.42, 0.11], [s * 0.115, 0.3, 0.12], [s * 0.15, 0.19, 0.05], [s * 0.15, 0.13, -0.05]], wide: 0.05 })), parts: () => [box('backpack', [0.29, 0.4, 0.15], [0, 0, -0.09], { ...round, taper: [0.88, 0.8] }), box('cotton_black', [0.22, 0.34, 0.045], [0, 0.02, -0.02], { tile: 0.2, taper: [0.9, 1] }), box('leather_brown', [0.1, 0.012, 0.016], [0, 0.39, -0.06], { tile: 0.2 })] },
+  quiver: { mount: 'back', slings: [{ ends: [[0.01, 0.36, -0.05], [0.1, 0.06, -0.06]], via: [[-0.09, 0.49, -0.03], [-0.085, 0.47, 0.06], [-0.03, 0.33, 0.13], [0.08, 0.18, 0.12], [0.145, 0.11, 0.02]], wide: 0.032 }], parts: () => [lathe('leather_brown', [[0.04, 0], [0.052, 0.4]], [0.1, 0.02, -0.06], { turn: [0, 0, 22], sides: 8, open: 'top', double: true, tile: 0.2 }), Array.from({ length: 5 }, (_, i) => tube('wood_pine', 0.004, 0.52, [0.1 + (i % 3) * 0.014 - 0.014, 0.06, -0.06 + (i % 2) * 0.018], { turn: [0, 0, 22], sides: 4 }))] },
   wings_feathered: { mount: 'back', parts: t => [-1, 1].map(s => [0, 1, 2, 3].map(i => box(t ?? 'feathers_white', [0.16, 0.5 + i * 0.12, 0.014], [s * (0.1 + i * 0.1), 0.3 + i * 0.05, -0.05 - i * 0.02], { turn: [12, s * 14, s * (180 - 16 - i * 13)], taper: [0.5, 1], tile: 0.3, double: true }))) },
-  scabbard: { mount: 'hip_l', parts: () => [box('leather_black', [0.028, 0.72, 0.058], [0.02, -0.66, -0.16], { turn: [16, 0, 0], tile: 0.2 }), tube('hilt_wrap', 0.014, 0.15, [0.02, 0.05, 0.042], { turn: [16, 0, 0], sides: 6, tile: 0.1 }), box('gold_hammered', [0.026, 0.02, 0.15], [0.02, 0.035, 0.038], { turn: [16, 0, 0] })] },
+  scabbard: { mount: 'hip_l', slings: [SHOULDER_BELT], parts: () => [box('leather_black', [0.028, 0.72, 0.058], [0.02, -0.66, -0.16], { turn: [16, 0, 0], tile: 0.2 }), tube('hilt_wrap', 0.014, 0.15, [0.02, 0.05, 0.042], { turn: [16, 0, 0], sides: 6, tile: 0.1 }), box('gold_hammered', [0.026, 0.02, 0.15], [0.02, 0.035, 0.038], { turn: [16, 0, 0] })] },
   pouch: { mount: 'hip_r', parts: () => box('leather_tan', [0.05, 0.11, 0.12], [-0.015, -0.1, 0.02], { tile: 0.2, taper: [0.8, 0.9] }) },
   pauldrons: { mount: 'shoulder_r', twin: 'shoulder_l', parts: t => lathe(t ?? 'plate_steel', [[0.1, -0.03], [0.098, 0.02], [0.075, 0.065], [0.035, 0.088], [0, 0.092]], [0, 0, 0], { sides: 12, open: 'bottom', double: true, tile: 0.25 }) },
   // Hands, on the handle
@@ -82,12 +86,17 @@ const GEAR = {
   umbrella: { mount: 'upright_r', parts: t => [tube('wood_walnut', 0.01, 0.9, [0, -0.1, 0], { sides: 6 }), lathe(t ?? 'cotton_red', [[0.55, 0], [0.42, 0.14], [0.2, 0.24], [0, 0.27]], [0, 0.55, 0], { sides: 8, facet: true, open: 'bottom', double: true, tile: 0.4 })] },
   briefcase: { mount: 'upright_r', parts: () => [box('leather_brown', [0.08, 0.28, 0.4], [0, -0.33, 0], { tile: 0.3 }), lathe('leather_black', [[0.045, -0.008], [0.045, 0.008]], [0, -0.045, 0], { arc: 180, turn: [-90, 90, 0], ...open })] },
   scepter: { mount: 'upright_r', parts: () => [tube('gold_hammered', 0.011, 0.52, [0, -0.16, 0], { sides: 6 }), ball('gem_ruby', 0.036, [0, 0.39, 0], { ...round, sides: 8 })] },
+  // A bag from a shop, with its name after the colon, and a basket on the way to the till
+  carrier: { mount: 'upright_r', parts: (t = 'carrier_bakery') => [box('paper_kraft', [0.13, 0.32, 0.28], [0, -0.42, 0], { faces: { left: t, right: t }, tile: 0.4 }), ...[-0.05, 0.05].map(x => lathe('cotton_white', [[0.06, -0.004], [0.06, 0.004]], [x * 0.5, -0.1, 0], { arc: 180, turn: [-90, 90, 0], ...open }))] },
+  basket_shop: { mount: 'upright_l', parts: () => [box('basket_red', [0.28, 0.2, 0.42], [0, -0.42, 0], { taper: [1.14, 1.1], double: true, faces: { top: null }, tile: 0.3 }), box('plastic_black', [0.02, 0.02, 0.2], [0, -0.03, 0]), ...[-0.1, 0.1].map(z => box('plastic_black', [0.015, 0.22, 0.015], [0, -0.23, z])), box('bread_crust', [0.1, 0.1, 0.2], [0.05, -0.36, 0.06], { tile: 0.2 }), box('plastic_yellow', [0.06, 0.22, 0.14], [-0.07, -0.4, -0.08]), tube('plastic_white', 0.035, 0.2, [0.06, -0.4, -0.1])] },
   basket: { mount: 'upright_l', parts: () => [lathe('straw_woven', [[0.1, 0], [0.145, 0.14], [0.135, 0.14], [0.09, 0.02]], [0, -0.28, 0], { sides: 12, ...open, tile: 0.2 }), lathe('straw_woven', [[0.132, -0.01], [0.132, 0.01]], [0, -0.14, 0], { arc: 180, turn: [-90, 0, 0], sides: 10, ...open, tile: 0.2 }), Array.from({ length: 6 }, (_, i) => ball('apple_red', 0.036, [Math.sin(i) * 0.065, -0.165, Math.cos(i) * 0.065], { sides: 8, tile: 0.1 }))] },
-  shield: { mount: 'upright_l', parts: t => [box('wood_oak', [0.38, 0.46, 0.015], [0, -0.2, 0.05], { tile: 0.5 }), panel(t ?? 'shield_cross', [0.54, 0.64], [0, -0.3, 0.07], { double: true })] },
+  shield: { mount: 'upright_l', parts: t => [tube('leather_brown', 0.013, 0.15, [0, -0.075, 0], { tile: 0.1 }), [-1, 1].map(s => limb('iron_wrought', [0, s * 0.075, 0], [0, s * 0.09, 0.08], 0.008, 0.008, { sides: 5 })), box('wood_oak', [0.38, 0.46, 0.015], [0, -0.2, 0.083], { tile: 0.5 }), panel(t ?? 'shield_cross', [0.54, 0.64], [0, -0.3, 0.1], { double: true })] },
   bow: { mount: 'upright_l', parts: () => [limb('wood_walnut', [0, 0, 0], [0, 0.36, -0.06], 0.014, 0.011, { along: 'x' }), limb('wood_walnut', [0, 0.36, -0.06], [0, 0.62, -0.19], 0.011, 0.006, { along: 'x' }), limb('wood_walnut', [0, 0, 0], [0, -0.36, -0.06], 0.014, 0.011, { along: 'x' }), limb('wood_walnut', [0, -0.36, -0.06], [0, -0.62, -0.19], 0.011, 0.006, { along: 'x' }), limb('cotton_white', [0, 0.62, -0.19], [0, -0.62, -0.19], 0.002, 0.002, { sides: 4 })] },
   book: { mount: 'upright_l', parts: t => moveBy(book(t === 'spells' ? 'leather_black' : 'leather_brown', 'book_pages'), [-0.14, 0.035, -0.02]) },
   clipboard: { mount: 'upright_l', parts: () => box('cardboard', [0.21, 0.012, 0.29], [-0.1, 0.02, 0.06], { turn: [34, 0, 0], faces: { top: 'book_pages' } }) },
 }
+for (const [name, held] of Object.entries(HELD)) GEAR[name] = { ...GEAR[name], ...held }
+Object.assign(GEAR, WIELDED)
 export const ITEMS = Object.keys(GEAR), TWINNED = Object.entries(GEAR).filter(([, g]) => g.twin).map(([name]) => name)
 // Look up a name, with its texture after a colon. Also takes { mount, parts } made elsewhere, or { item, mount } to wear a thing
 // in another place
