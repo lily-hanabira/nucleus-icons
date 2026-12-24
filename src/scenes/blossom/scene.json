@@ -1,0 +1,19 @@
+{
+  "phases": ["dawn","day","dusk","night"],
+  "clock": [[4.5,"night"],[6.25,"dawn"],[7,"dawn"],[9,"day"],[16.5,"day"],[18.5,"dusk"],[19.25,"dusk"],[21,"night"]],
+  "layers": [
+    {"name":"sky","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"stars","x":0,"y":0,"w":512,"h":276,"frames":4,"fps":0.8,"phased":false,"opacity":[[4.5,1],[6,0],[18.75,0],[20.5,1]]},
+    {"name":"moon","x":0,"y":0,"w":54,"h":54,"frames":1,"fps":0,"phased":false,"arc":{"rise":18.5,"set":5.75,"from":[-7,263],"to":[243,263],"top":135},"opacity":[[4.75,1],[5.5,0],[19.5,0],[20.75,1]]},
+    {"name":"sun","x":0,"y":0,"w":70,"h":70,"frames":1,"fps":0,"phased":false,"arc":{"rise":5.75,"set":19.75,"from":[-25,261],"to":[235,261],"top":127}},
+    {"name":"clouds","x":0,"y":0,"w":512,"h":260,"frames":1,"fps":0,"phased":true,"drift":[0.45,0]},
+    {"name":"mountain","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"lake","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"shimmer","x":0,"y":276,"w":512,"h":154,"frames":4,"fps":1,"phased":true},
+    {"name":"petals_far","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true,"drift":[-3,4]},
+    {"name":"shore","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"canopy","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true},
+    {"name":"lantern","x":306,"y":306,"w":64,"h":64,"frames":4,"fps":2,"phased":false,"opacity":[[5,1],[6.25,0],[18,0],[19.5,1]]},
+    {"name":"petals_near","x":0,"y":0,"w":512,"h":512,"frames":1,"fps":0,"phased":true,"drift":[-6,8]}
+  ]
+}

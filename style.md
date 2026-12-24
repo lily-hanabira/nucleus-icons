@@ -115,6 +115,188 @@ and loop seamlessly. Motion is reserved for a few boot and loading pieces,
 and only what moves changes between frames: outlines, facets and bevels stay
 fixed so the dither reads as shading rather than noise.
 
+## Wallpapers
+
+Desktop tiles live in `src/wallpapers/<name>.svg` at 64 x 64 or 128 x 128. They
+follow the pixel and palette rules above with these differences:
+
+- A tile repeats on both axes with no seam, so anything crossing one edge
+  continues on the opposite one. Every pixel is opaque.
+- Icons come first. Keep a surface to neighbouring steps of one ramp and save
+  white and accents for small details.
+- Ordered dither on a 4 x 4 cell may blend neighbouring steps. It stands in for
+  the gradients that the palette does not have.
+- Judge a tile repeated across a desktop, not alone. A lone bright or empty spot
+  turns into a grid of them.
+
+## Scenes
+
+Scenes live in `src/scenes/<name>/` as indexed PNG layer sheets with a
+`scene.json`. They are PNG rather than SVG because a dithered 512 x 512 layer
+has no useful vector form.
+
+- The middle 427 x 240 is on screen at every common size. The subject, the
+  horizon and the paths of the sun and moon stay inside it. The rest is bleed.
+- One drawing serves every phase. Only the colour ramps change between dawn,
+  day, dusk and night, so nothing moves while the light fades.
+- Motion is slight: a drift of a pixel a second, a glint, a flag.
+
+## Textures
+
+Textures live in `src/textures/<group>/<name>.png` at 64 x 64, named in lowercase
+snake case with `_2` and so on for a second take on the same material.
+
+- They repeat on both axes, apart from those with a `fit` in `surfaces.json`. A
+  `strip` repeats sideways and a `face` is one whole side of a thing.
+- A `globe` is 256 x 128 and wraps once round a ball. Work it out from directions on the
+  ball rather than from x and y, so that it has no seam and nothing pinches at the poles.
+- Every pixel is opaque, and those that can be seen through have an `_alpha` map.
+- No outlines in `ink` unless the material has real gaps, such as mortar.
+- Keep features small and even. One bold mark becomes a grid when repeated.
+
+Each texture has a `_height`, `_roughness` and `_emissive` map of the same size,
+and an entry in `src/textures/surfaces.json`.
+
+- Height follows the shape of the material, not its brightness. Use the full
+  range from black to white, and set how deep that is with `depth`.
+- Height and roughness are smooth greys without dithering.
+- Emissive is black or a palette colour, and only for things that give off light.
+- Alpha has 16 steps. Frames, leading and grime are more solid than the glass.
+
+- A part made of metal and something else has a `_metalness` map. Iron, steel and
+  gold stay rough enough to catch a lamp.
+
+## Packaging
+
+- A tin label is 96 x 32 and goes right round: the name and picture in the middle 48, the
+  small print at both ends where it meets. Keep names to the middle 40, as the rest curves away.
+- A carton is one 64 x 64 sheet with the front on the left 48 and the side on the right 16.
+- Jars and bottles wear the same 96 x 32 strip as tins. One strip fits every size of bottle,
+  as the height of a label follows from the way round: a third of it. For the square bottle
+  keep the name within the middle 26.
+- A can is 96 x 64 all round. The 330 ml shows rows 7 to 55 only, so keep the name and
+  picture inside those.
+- A crisp packet is 96 x 64, front on the left and back on the right, with 4 rows at the top
+  and bottom for the seams.
+- Imports are labelled in their own language. Draw other scripts as stamps, and look the word up.
+- The name comes first, then one picture of what is inside. Plain names, no real brands.
+- Pixels stay square on the shelf, so size the box to fit its label.
+
+## Brands
+
+Two makers exist only here. Use them where a label wants a maker, and never a real one.
+
+- **Vorp** makes sweets and snacks: Buzz Original, Buzz White (zero sugar, same great taste),
+  Feros, and Vorps in 32 flavours. Loud, outlined, slanted lettering, and a purple tab with
+  the name in pale amber. Each flavour of Vorps is one 8 x 8 cell of `vorps_flavours`.
+- **MelFood** makes dinner: pizzas, ready meals, dry goods, spices and juice. A green tab with
+  the name in white, plain names, and a picture of the food itself.
+- Window stickers are 96 x 96 and cut to shape. Billboards are 128 x 256: the name in the
+  top quarter, the product in the middle, and one line at the foot.
+
+## Skies
+
+- A sky is a cube map, 256 a side and 512 for stars. Never a picture on a ball.
+- Weather is lit from its sun or moon, which stands toward +x. Clouds are brighter on that
+  side and darker where they are thick, and everything fades into haze at the horizon.
+- Gas and stars are separate, so each can be as strong as the scene needs.
+- Most of a sky in space is dark. Gather the gas in places, cut it with dust, and let it change colour.
+- Dither the whole way from each colour to the next, as the renderer smooths it into shades.
+- A star is one pixel. Only a handful in a sky are larger.
+
+## Props and places
+
+Props live in `src/props.json` and places in `src/places.json`, written by
+`tools/props.mjs` and `tools/places.mjs`.
+
+- Real sizes in metres. A chair seat is at 0.45 and a door is 2.1 tall.
+- Let the texture carry the detail. A dozen shapes is enough for most things.
+- A prop stands on the ground at its origin and faces +z.
+- Grain follows the length of a timber, and folds hang down.
+- Places light themselves with lamps where one can see a lamp.
+- Ships and stations are hulls with greebles, lights and wear on them. Give them a clear
+  outline first, and windows small enough to show how large they are.
+- Worlds are layers: surface, ice, lights, clouds, air and rings. Never paint clouds on land.
+- Vehicles share their axles. Draw a new body over them, hang doors and boots on hinges, and
+  give it seats, mounts and lamps by the names the others use.
+- A driver can reach the wheel and a head clears the roof. Try every seat with a person in it.
+- A panel of a car has a back and an edge, and shares its corners with the ones beside it.
+  Open every door and look in before it is done.
+- A building is never a box with a picture of windows on it, unless it is far down the street.
+  Cut holes, set frames back in them, and put a room behind the glass.
+- Buildings have a back as well: a yard, bins, pipes, a fire escape and a door nobody looks at.
+- Never paint light or shadow into a texture. Windows are dark glass that glows when somebody
+  is in, and every lamp says what hours it keeps. Look at a new place at noon and at midnight.
+- No two shops are alike. Change the width, the front, the kind of door and what the floor and
+  walls are made of, before changing what is sold.
+- No wall inside is left bare. Give it a dado, a colour for the back wall, pictures, prices and
+  the shop's own posters. Show a door to the staff room with something behind it.
+- A shop has what it needs to sell things: a till, a card reader, baskets by the door, bags with
+  its name on them, and somebody carrying one.
+- Large rooms need rugs, plants and people near the windows as well, or they feel deserted.
+- A poster of a person is a photograph of one of ours, with light from the side, a backdrop and
+  the lettering partly behind them. Never a flat shape in one colour.
+- Shops are stocked from the same packs a person can pick up, never from a painted shelf.
+- Every place shows signs of life: someone busy, an animal, something half finished.
+
+## People and faces
+
+- A head is one skin with its neck. Nothing is pushed into a skull from below.
+- Eyes are balls in sockets, lids close over them, lashes and brows are hairs, nostrils go in,
+  and a mouth opens on teeth and a tongue. Never paint what has to move.
+- Look at a face from the front, the side, behind and below, with a hat on, in the middle of
+  a blink and in the middle of a word.
+- Lips and chin stand nearly under the brow. The mouth is a third of the way from the chin to
+  the eyes, and the jaw is about four fifths as wide as the cheekbones.
+- A neck leans forward and widens into the shoulders. A neckline goes round it, low in front.
+- Hair grows out of the skin. A lock starts on the scalp and only then lifts off.
+- Another species has another skull, not a human one in another colour.
+- Marks are layers in the `feature` and `haircut` groups, never one picture of a face.
+  The middle is at x 32, the eyes at y 24, the end of the nose at y 40 and the mouth
+  at y 50. Beards and masks reach from ear to ear, with the mouth at y 46.
+- Bones belong to the shape. Noses, cheeks, jaws and brows are bumps, and the layers
+  only colour them.
+- A layer holds one feature and leaves the rest clear, so any two can be combined.
+- Skin has no features of its own. New tones go in `skin` and need no other change.
+- Beards, brows and haircuts give a shape only. Their colour comes from `hair`.
+- Hair is combed in locks that start at a parting, a hairline or a tie, and taper.
+- Clothes are sewn as one skin. A sleeve is never a tube pushed into a shirt.
+- Garments wrap the whole body with the front at x 32 and the side seams at 16 and 48.
+- Every move and action works for every species and build. Say where hands and feet
+  go in lengths of the limb, never in metres.
+- Movement eases in and out. Nothing may jump from one frame to the next.
+- A hand is one skin that bends at its joints. Never build fingers out of separate pieces.
+- Nothing floats. What is worn touches the body or hangs from a strap, and what is held has fingers round it
+  and the thumb on the other side.
+- What is solid stops what hits it, and the arm behind it. No tool, basket or hand goes through anything.
+- Joints keep to what joints can do. Move the body before bending a wrist further.
+- Offer a range of faces, builds, skin tones, ages and hair textures wherever people appear.
+- Meat, bone and skulls are fine. Keep them storybook, without wounds or cruelty.
+
+## Animals
+
+- An animal is one skin. Nothing that bends may be a separate piece pushed into the body.
+- Look at photographs, skeletons and Muybridge's plates before choosing proportions.
+- Elbows point back and knees forward. The wrist folds as a forefoot leaves the ground,
+  and the hock points back.
+- Forelegs stand under the shoulder, and the chest reaches only a little past them.
+- A walk puts the feet down one at a time, hind then fore on one side and then the
+  other. A trot moves opposite corners together.
+- Eyes sit in sockets, behind an upper and a lower lid. Never set an eye on the surface.
+- Coats and markings are separate, so one animal comes in many colours.
+
+## Sprites
+
+Sprites live in `src/sprites/<group>/<name>.png`, 64 x 64 a frame, with an entry in
+the `sprites.json` of their group.
+
+- Palette colours with alpha in 16 steps. Softness comes from alpha, never from
+  colours outside the palette.
+- Anything that gives light is drawn to be added, so dark pixels do nothing.
+- Nothing touches the side of its frame unless it repeats or is a hard cutout.
+- Loops close without a jump, and one shots have no empty frames.
+- Solid things are lit from the top left, like the textures and icons.
+
 ## Domains
 
 Icons are grouped by domain. A domain is a folder under `src/icons`. Current
@@ -142,7 +324,7 @@ domains:
 | filemanager | Explorer view modes and sort orders |
 | profile | Avatar portraits to pick from: people, bots, pets, sun, moon, system, help |
 | ui | Black stencil glyphs for window chrome and controls |
-| brand | The Bastion Nucleus mark and other brand marks, with 64 variants |
+| brand | The Bastion Nucleus and World Kit marks, with 64 variants |
 
 Add a domain by creating the folder and a matching `stories/<domain>.stories.js`
 file so it appears in Storybook.

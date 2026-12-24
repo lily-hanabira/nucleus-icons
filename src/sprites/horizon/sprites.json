@@ -1,0 +1,12 @@
+{
+  "horizon_alps": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_hills": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_dunes": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_mesas": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_forest": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_jungle": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_islands": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_ice": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_volcano": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "horizon_city": {"width":256,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"}
+}

@@ -1,0 +1,21 @@
+{
+  "rain": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[-0.2,2]},
+  "rain_heavy": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[-0.75,2.5]},
+  "rain_warm": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[0,2.2]},
+  "snow_fall": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[0.06,0.25]},
+  "snow_blizzard": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[1.4,0.7]},
+  "ash_fall": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[0.05,0.12]},
+  "pollen": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"add","anchor":"tile","scroll":[0.04,-0.03]},
+  "fog": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[0.02,0]},
+  "fog_bank": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon","scroll":[0.015,0]},
+  "sand_blown": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"tile","scroll":[1.6,0.1]},
+  "rain_curtain": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"horizon"},
+  "lightning_bolt": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"add","anchor":"bottom"},
+  "raindrop": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "snowflake": {"width":64,"height":64,"frames":4,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "hailstone": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"},
+  "leaf_green": {"width":64,"height":64,"frames":8,"fps":8,"loop":true,"blend":"cutout","anchor":"center"},
+  "leaf_autumn": {"width":64,"height":64,"frames":8,"fps":8,"loop":true,"blend":"cutout","anchor":"center"},
+  "petal": {"width":64,"height":64,"frames":8,"fps":8,"loop":true,"blend":"cutout","anchor":"center"},
+  "wind_streak": {"width":64,"height":64,"frames":1,"fps":0,"loop":false,"blend":"alpha","anchor":"center"}
+}
