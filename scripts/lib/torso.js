@@ -2,19 +2,56 @@
 // Heights are from the hips, and everything is upright, as bind gives it
 import { add, clamp, dot, nudge, sub, times, unit } from './bones.js'
 import { bind, measure, mount } from './humanoid.js'
+import { adultContour, armProfile, robustFrame } from './anatomy.js'
 import { field } from './flesh.js'
 
 // For the trunk of someone 1.71 tall, as [radius, height]
-export const TRUNK = [[0.146, -0.03], [0.145, -0.005], [0.14, 0.04], [0.131, 0.09], [0.1245, 0.15], [0.1245, 0.21], [0.131, 0.28], [0.139, 0.34], [0.146, 0.385], [0.149, 0.425], [0.142, 0.462], [0.12, 0.497], [0.086, 0.527], [0.057, 0.555], [0.053, 0.57]]
+export const TRUNK = [[0.14, -0.036], [0.14, -0.01], [0.138, 0.032], [0.135, 0.08], [0.13, 0.143], [0.128, 0.196], [0.131, 0.28], [0.139, 0.34], [0.146, 0.385], [0.149, 0.425], [0.142, 0.462], [0.12, 0.497], [0.086, 0.527], [0.057, 0.555], [0.053, 0.57]]
 const pair = (x, y, z, rx, ry, rz, px, py, pz) => [[x, y, z, rx, ry, rz, px, py, pz], [-x, y, z, rx, ry, rz, -px, py, pz]]
 const sized = (bumps, [x, y, z]) => bumps.map(([a, b, c, d, e, f, g, h, i]) => [a * x, b * y, c * z, d * x, e * y, f * z, g * x, h * y, i * z])
-const girthBumps = ({ masculine: m = 0, weight = 0, muscle = 0 }) => [
-  ...pair(0.17, 0.455, 0, 0.1, 0.09, 0.12, 0.017 + m * 0.008 + muscle * 0.014, 0.004 + muscle * 0.004, 0), // shoulders
-  ...pair(0.066, 0.37, 0.1, 0.068, 0.064, 0.09, 0, Math.min(0, m) * 0.004, Math.max(0, -m) * 0.036 + 0.003 + Math.max(0, m) * 0.006 + muscle * 0.012 + Math.max(0, weight) * 0.012), // chest
-  ...pair(0.15, 0.17, 0, 0.1, 0.12, 0.15, Math.min(0, m) * 0.016 - muscle * 0.004 + Math.min(0, weight) * 0.012, 0, 0), // waist
-  ...pair(0.14, 0, -0.01, 0.1, 0.12, 0.14, Math.max(0, -m) * 0.018 + Math.max(0, weight) * 0.014, 0, 0), // hips
-  ...pair(0.07, -0.01, -0.1, 0.08, 0.09, 0.08, 0, 0, -0.012 - Math.max(0, -m) * 0.008 - Math.max(0, weight) * 0.014), // seat
-  ...(weight > 0 ? [[0, 0.11, 0.08, 0.22, 0.21, 0.14, 0, -0.01 * weight, weight * 0.092], ...pair(0.14, 0.12, 0, 0.12, 0.21, 0.16, weight * 0.045, 0, 0), [0, 0.12, -0.1, 0.2, 0.2, 0.1, 0, 0, weight * -0.025]] : []),
+const girthBumps = ({ masculine: m = 0, weight = 0, muscle = 0, anatomy: a = {} }, contour) => [
+  // Draw the lumbar surface forward and taper below the ribs. Keep the
+  // iliac crest broader than the waist. Clothing and mounts share this field.
+  ...(contour ? [
+    // The upper trapezius falls away from the neck into a shallow hollow
+    // above the clavicle. Shape shoulder volume without relocating the joint.
+    ...pair(0.081, 0.503, -0.035, 0.095, 0.077, 0.128, 0, 0.012 * contour, -0.003 * contour),
+    ...pair(0.116, 0.481, 0.049, 0.057, 0.036, 0.083, 0, -0.005 * contour, -0.006 * contour),
+    ...pair(0.163, 0.456, 0.014, 0.066, 0.078, 0.115, 0.008 * contour, 0.009 * contour, 0.003 * contour),
+    ...pair(0.098, 0.454, 0.097, 0.079, 0.041, 0.066, 0, 0, -0.006 * contour),
+    [0, 0.183, -0.112, 0.24, 0.19, 0.13, 0, 0, 0.021 * contour],
+    [0, 0.308, 0.12, 0.23, 0.18, 0.14, 0, -0.005 * contour, -0.009 * contour],
+    ...pair(0.14, 0.21, 0, 0.12, 0.136, 0.23, -0.011 * contour, 0, 0),
+    ...pair(0.15, 0.005, 0, 0.105, 0.106, 0.17, 0.008 * contour, 0, 0),
+    ...pair(0.074, -0.052, -0.115, 0.125, 0.125, 0.125, 0, 0.005 * contour, 0.011 * contour),
+  ] : []),
+  // The lower front tapers into the thighs sooner than the seat at the
+  // same height. A symmetric pelvis section leaves a shelf under the hem.
+  [0, -0.084, 0.118, 0.19, 0.088, 0.13, 0, 0, -0.024],
+  ...(a.ribDepth ? [[0, 0.325, 0.1, 0.25, 0.2, 0.15, 0, 0, 0.022 * a.ribDepth],
+    [0, 0.325, -0.1, 0.25, 0.2, 0.15, 0, 0, -0.018 * a.ribDepth]] : []),
+  ...(a.abdomen ? [[0, 0.122, 0.108, 0.215, 0.215, 0.18, 0, -0.008 * a.abdomen, 0.053 * a.abdomen]] : []),
+  ...(a.waist ? pair(0.145, 0.16, 0, 0.14, 0.155, 0.2, 0.023 * a.waist, 0, 0) : []),
+  ...(a.lowerBody ? pair(0.15, 0.035, -0.01, 0.145, 0.185, 0.195, 0.006 * a.lowerBody, 0, 0) : []),
+  ...(a.spineCurve ? [[0, 0.16, 0, 0.27, 0.185, 0.32, 0, 0, 0.009 * a.spineCurve],
+    [0, 0.395, 0, 0.27, 0.175, 0.32, 0, 0, -0.012 * a.spineCurve]] : []),
+  // Paired collarbones rise outwards above a shallow hollow below the neck.
+  ...pair(0.049, 0.472, 0.105, 0.058, 0.022, 0.06, 0, 0.001, 0.006 * (1 + (a.clavicle ?? 0))),
+  ...pair(0.106, 0.48, 0.077, 0.065, 0.025, 0.068, 0, 0.002, 0.007 * (1 + (a.clavicle ?? 0))),
+  ...pair(0.094, 0.501, 0.058, 0.064, 0.024, 0.064, 0, -0.003, -0.004 * (1 + (a.clavicle ?? 0))),
+  ...pair(0.165, 0.436, 0.042, 0.063, 0.075, 0.066, 0.004, 0, 0.007 + muscle * 0.004),
+  ...pair(0.17, 0.455, 0, 0.1, 0.09, 0.12, 0.015 + 0.008 * (a.shoulderCap ?? 0) + m * 0.008 + muscle * 0.014 + weight * 0.006, 0.002 + 0.004 * (a.shoulderCap ?? 0) + muscle * 0.004 + weight * 0.003, 0), // shoulders
+  ...pair(0.068 + 0.014 * (a.bustSpacing ?? 0), 0.35 + 0.03 * (a.bustHeight ?? 0), 0.105,
+    0.099 + 0.009 * (a.bustVolume ?? 0), 0.104 + 0.012 * (a.bustVolume ?? 0), 0.126 + 0.025 * Math.max(0, a.bustVolume ?? 0), 0, Math.min(0, m) * 0.004,
+    Math.max(0, Math.max(0, -m) * 0.04 + 0.005 + Math.max(0, m) * 0.013 + muscle * 0.012 +
+      Math.max(0, weight) * 0.012 + 0.036 * (a.bustVolume ?? 0))),
+  // Scapulae, rib cage and lumbar hollow carry the profile into the pelvis.
+  ...pair(0.073, 0.37, -0.105, 0.135, 0.175, 0.15, 0, 0, -0.014 - 0.007 * muscle),
+  [0, 0.16, -0.1, 0.17, 0.135, 0.12, 0, 0, 0.006],
+  ...pair(0.15, 0.17, 0, 0.1, 0.12, 0.15, Math.min(0, m) * 0.01 - muscle * 0.004 + Math.min(0, weight) * 0.012, 0, 0), // waist
+  ...pair(0.15, -0.034, -0.01, 0.115, 0.17, 0.17, Math.max(0, -m) * 0.008 + Math.max(0, weight) * 0.015, 0, 0), // hips
+  ...pair(0.075, -0.071, -0.1, 0.105, 0.127, 0.15, 0, 0, -0.018 - (a.seatProjection ?? 0) * 0.012 - Math.max(0, -m) * 0.006 - Math.max(0, weight) * 0.014), // seat
+  ...(weight > 0 ? [[0, 0.135, 0.102, 0.235, 0.26, 0.19, 0, -0.006 * weight, weight * (0.059 + m * 0.008)], ...pair(0.15, 0.17, 0, 0.16, 0.31, 0.195, weight * 0.039, 0, 0), [0, 0.18, -0.1, 0.22, 0.315, 0.16, 0, 0, weight * -0.029]] : []),
 ]
 const known = new WeakMap()
 // wide is how wide it is at a share of its height, and size how the bumps are scaled
@@ -22,10 +59,22 @@ export function trunkOf(rig) {
   if (known.has(rig)) return known.get(rig)
   const m = measure(rig), b = bind(rig), { masculine = 0, weight = 0, muscle = 0, brute = 0 } = rig
   // It grows wider toward the shoulders or the hips as the body does
-  const { hips: low, shoulders: high, girth } = m.wide, wide = y => low + (high - low) * Math.max(0, Math.min(1, y / 0.45)), middle = (low + high) / 2, stretch = [1.22, 1, (0.8 * girth) / middle], size = [middle, m.torso, girth], slim = 1 + Math.min(0, weight) * 0.1
+  const { hips, shoulders, girth } = m.wide
+  const frame = clamp(masculine, -1, 1)
+  const low = hips * (1 - frame * 0.036), high = shoulders * (1 + frame * 0.092)
+  const wide = y => low + (high - low) * clamp(y / 0.45, 0, 1), middle = (low + high) / 2
+  const depth = robustFrame(rig)
+  const stretch = [1.22, 1, (0.87 * girth * (1 + 0.115 * depth)) / middle], size = [middle, m.torso, girth], slim = 1 + Math.min(0, weight) * 0.1
   // The neckline goes round the neck, low in front and high behind, and lower still under a chin that sits deep
-  const chin = mount(rig, 'head', b), thick = (1 + brute * 0.16) * (0.05 + masculine * 0.006 + muscle * 0.006 + Math.max(0, weight) * 0.009) * ((m.wide.limbs + m.head) / 2), deep = thick * 1.02, sink = Math.max(0, 0.56 + (m.hip - chin.at[1]) / m.torso + 0.01), dip = 0.05 - sink * 0.7
-  const bumps = [...sized(girthBumps({ masculine, weight, muscle }), size), ...(brute > 0.6 ? sized(pair(0.1, 0.47, -0.015, 0.075, 0.09, 0.12, 0, 0.034 * brute, 0), size) : []), ...sized([...pair(0.085, 0.56, 0, 0.075, 0.07, 0.13, -0.022, 0, 0), [0, 0.55 - sink, 0.07, 0.17, 0.13, 0.13, 0, -dip, 0], [0, 0.56, 0, 0.16, 0.08, 0.14, 0, 0, -0.014]], [m.tall, m.torso, m.tall])]
+  const chin = mount(rig, 'head', b), thick = (1 + (rig.anatomy?.neckThickness ?? 0) * 0.18) * (1 + brute * 0.16) * (0.05 + masculine * 0.006 + muscle * 0.006 + Math.max(0, weight) * 0.009) * ((m.wide.limbs + m.head) / 2), deep = thick * 1.02, sink = Math.max(0, 0.56 + (m.hip - chin.at[1]) / m.torso + 0.01), dip = 0.05 - sink * 0.7
+  // Broad pectoral shelf, flatter sternum and posterior latissimus.
+  const chest = depth ? [
+    ...pair(0.081, 0.368, 0.094, 0.126, 0.097, 0.145, 0, 0.004 * depth, 0.014 * depth),
+    [0, 0.374, 0.124, 0.029, 0.114, 0.096, 0, 0, -0.009 * depth],
+    ...pair(0.143, 0.306, -0.045, 0.12, 0.177, 0.173, 0.019 * depth, 0, -0.006 * depth),
+    ...pair(0.125, 0.192, 0, 0.127, 0.148, 0.21, 0.007 * depth, 0, 0),
+  ] : []
+  const bumps = [...sized(chest, size), ...sized(girthBumps(rig, adultContour(rig)), size), ...(brute > 0.6 ? sized(pair(0.1, 0.47, -0.015, 0.075, 0.09, 0.12, 0, 0.034 * brute, 0), size) : []), ...sized([...pair(0.085, 0.56, 0, 0.075, 0.07, 0.13, -0.022, 0, 0), [0, 0.55 - sink, 0.07, 0.17, 0.13, 0.13, 0, -dip, 0], [0, 0.56, 0, 0.16, 0.08, 0.14, 0, 0, -0.014]], [m.tall, m.torso, m.tall])]
   const brink = (0.552 - sink * 1.1) * m.torso, opened = profile => [...profile.filter(([, y]) => y < brink - (0.04 + sink) * m.torso), [(deep + 0.022 * m.tall) / stretch[2], brink - 0.022 * m.torso], [(deep + 0.008 * m.tall) / stretch[2], brink - 0.006 * m.torso], [(deep + 0.005 * m.tall) / stretch[2], brink]]
   const out = { low, wide, middle, stretch, slim, chin, thick, deep, bumps, brink, opened, profile: opened(TRUNK.map(([r0, y]) => [r0 * wide(y) * slim, y * m.torso])) }
   known.set(rig, out)
@@ -36,10 +85,10 @@ export function trunkOf(rig) {
 const skins = new WeakMap()
 export function skinOf(rig) {
   if (!skins.has(rig)) {
-    const m = measure(rig), b = bind(rig), { stretch, bumps, profile } = trunkOf(rig), { weight = 0, muscle = 0, masculine = 0 } = rig, big = m.wide.limbs * (1 + weight * (weight > 0 ? 0.13 : 0.16)) * (1 + muscle * 0.2 + masculine * 0.06), more = 0.006 * m.tall, body = { at: [0, 0, 0], stretch, bumps, profile }
+    const m = measure(rig), b = bind(rig), { stretch, bumps, profile } = trunkOf(rig), radii = armProfile(rig, m), more = 0.006 * m.tall, body = { at: [0, 0, 0], stretch, bumps, profile }
     const arm = n => {
       const a = sub(b[`upper_${n}`].at, [0, m.hip, 0]), way = unit(sub(b[`hand_${n}`].at, b[`upper_${n}`].at))
-      return { from: a, to: add(a, times(way, 0.2 * m.arm)), r: [0.05 * big + more, 0.046 * big + more], soft: 0.07 * m.tall }
+      return { from: a, to: add(a, times(way, 0.2 * m.arm)), r: [radii[0][1] + more, (radii[1][1] + radii[2][1]) / 2 + more], soft: 0.07 * m.tall }
     }
     skins.set(rig, field([{ from: [0, 0, 0], to: [0, 1, 0], r: [1, 1], body }, arm('r'), arm('l')], 0.04 * m.tall))
   }

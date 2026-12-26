@@ -6,6 +6,7 @@
 import { existsSync, readdirSync, readFileSync, writeFileSync, mkdirSync } from 'node:fs'
 import { join, resolve, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
+import { surfacePolicy } from './lib/surface-policy.js'
 import { atlas } from './lib/palette.js'
 import { encodeGreyPng, encodeIndexedPng, encodeRgbaPng } from './lib/png.js'
 import { MAPS, EXTRA_MAPS, isMap, listTextures, readChannels, readIndexed } from './lib/sheet.js'
@@ -55,7 +56,7 @@ for (const { group, file, path } of listTextures(SRC)) {
   if (textures.some(t => t.name === name)) fail(`${name}: the name is used in two groups`)
   const { depth, metalness, glow, alpha, fit = 'tile', soft = 0, strand = 0, rim = 0, night = false, unlit = false, size = [CELL, CELL] } = surfaces[name] ?? {}
   if (width !== size[0] || height !== size[1]) fail(`${name}: must be ${size.join('x')}`)
-  if (!size.every(v => [16, 32, 64, 96, 128, 192, 256, 512, 1024].includes(v))) fail(`${name}: sides must be 16, 32, 64, 96, 128, 192, 256, 512 or 1024`)
+  if (!size.every(v => [16, 32, 64, 96, 128, 192, 256, 288, 320, 512, 1024].includes(v))) fail(`${name}: sides must be 16, 32, 64, 96, 128, 192, 256, 288, 320, 512 or 1024`)
   if (fit === 'globe' && size[0] !== size[1] * 2) fail(`${name}: a globe must be twice as wide as it is high`)
   const maps = {}
   const source = map => join(SRC, group, `${name}_${map}.png`)
@@ -127,7 +128,9 @@ if (!process.argv.includes('--check')) {
       const rgba = Uint8Array.from({ length: w * h * 4 }, (_, k) => (k % 4 < 3 ? atlas[maps.color[k >> 2]][k % 4] : maps.alpha[k >> 2]))
       writeFileSync(join(DIST, `${tile}.png`), encodeRgbaPng(rgba, w, h))
     }
-    manifest.textures[name] = { group, file: `${tile}.png`, ...(i >= 0 && { x, y }), maps: named(tile, Object.keys(maps).filter(map => map !== 'color')), ...surface }
+    // Keep source pixels intact. Runtime readers can apply the same sampling as the preview.
+    const sampling = !maps.alpha && (!surface.fit || surface.fit === 'tile') && surfacePolicy(name)
+    manifest.textures[name] = { group, ...(sampling && { sampling }), file: `${tile}.png`, ...(i >= 0 && { x, y }), maps: named(tile, Object.keys(maps).filter(map => map !== 'color')), ...surface }
   }
   for (const [map, page] of Object.entries(pages)) writeFileSync(join(DIST, `${stem}${ends[map]}.png`), encode[map](page, width, height))
   writeFileSync(join(DIST, 'nucleus-textures.json'), JSON.stringify(manifest, null, 2) + '\n')

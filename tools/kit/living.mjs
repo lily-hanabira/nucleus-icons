@@ -2,7 +2,7 @@
 import { range } from '../pixels.mjs'
 import { box, panel, lathe, tube, ball, each, ring, shift } from '../prop-lib.mjs'
 import { head, person } from '../../scripts/lib/person.js'
-import { bind, measure } from '../../scripts/lib/humanoid.js'
+import { bind, measure, toesOf } from '../../scripts/lib/humanoid.js'
 import { blob, eyed } from './beasts.mjs'
 import { onSkin } from '../../scripts/lib/flesh.js'
 import { boned, facing, limb } from '../../scripts/lib/shapes.js'
@@ -191,7 +191,7 @@ export function living({ kind, prop, rigged, props }) {
     rigged(name, rig, [boned('chest', [spine(c - 0.02, b.head.at[1], -0.05), ribs(c + 0.12, 0), limb('bone', [-0.15, c + 0.36, 0], [0.15, c + 0.36, 0], 0.011)]), boned('hips', [spine(m.hip - 0.02, c, -0.05), ball('bone', 0.1, [0, m.hip - 0.08, -0.01], { stretch: [1.25, 0.8, 0.7], tile: 0.2 })]), boned('head', shift([0, b.head.at[1], 0.02], skullAt('bone'))), each(['r', 'l'], n => {
       const at = k => b[`${k}_${n}`].at, f = at('foot')
       return [boned(`upper_${n}`, bonePart('bone', at('upper'), at('fore'), 0.012)), boned(`fore_${n}`, bonePart('bone', at('fore'), at('hand'), 0.01)), boned(`hand_${n}`, each([-0.02, 0, 0.02], z => limb('bone', at('hand'), at('finger').map((v, i) => v + (i === 2 ? z : 0)), 0.006, 0.005, { sides: 5 }))), boned(`finger_${n}`, each([-0.02, 0, 0.02], z => limb('bone', at('finger').map((v, i) => v + (i === 2 ? z : 0)), at('tip').map((v, i) => v + (v - at('finger')[i]) * 0.6 + (i === 2 ? z : 0)), 0.005, 0.003, { sides: 5 }))),
-        boned(`thigh_${n}`, bonePart('bone', at('thigh'), at('shin'), 0.017)), boned(`shin_${n}`, bonePart('bone', at('shin'), [f[0], f[1] - 0.02, f[2]], 0.014)), boned(`foot_${n}`, box('bone', [0.06, 0.035, 0.18], [f[0], 0, f[2] + 0.06], { taper: [0.8, 0.8], tile: 0.2 }))]
+        boned(`thigh_${n}`, bonePart('bone', at('thigh'), at('shin'), 0.017)), boned(`shin_${n}`, bonePart('bone', at('shin'), [f[0], f[1] - 0.02, f[2]], 0.014)), boned(`foot_${n}`, box('bone', [0.06, 0.035, 0.18], [f[0], 0, f[2] + 0.06], { taper: [0.8, 0.8], tile: 0.2 })).map(p => ({ ...p, toes: toesOf(rig, b) }))]
     })].flat(9))
   }
   skeleton('skeleton', { move: 'stand' })

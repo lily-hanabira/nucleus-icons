@@ -3,9 +3,10 @@
 // and behind that, through a door, beads or strips of plastic, the room where the work is done
 import { range } from '../pixels.mjs'
 import { box, panel, lathe, tube, ball, each, spun } from '../prop-lib.mjs'
+import { boxedOf } from '../../scripts/lib/computers.js'
 import { flat, put, alone, seen } from './site.mjs'
 
-export function premises(places) {
+export function premises(places, props) {
   const talks = (look, more) => ({ play: { move: 'relax', action: 'talk', mood: 'happy', look, ...more } }), stands = (look, more) => ({ play: { move: 'relax', mood: 'happy', look, ...more } })
   // A shop. split is how far back the room for customers goes, d the back wall of the building, and way the opening in the
   // wall between them: where it is, how wide and high, and what hangs in it. pictures are [wall, how far along, height of
@@ -181,9 +182,57 @@ export function premises(places) {
     pictures: [['back', -1.2, 2.2, 'poster_skyline', 1.5, 0.75, 'plastic_black'], ['right', 1.2, 1, 'poster_phone', 1, 1.5, 'plastic_black'], ['right', 5, 1, 'poster_phone', 1, 1.5, 'plastic_black'], ['left', 5.4, 1.2, 'poster_race_game', 0.8, 1.2, 'plastic_black']],
     parts: [box('plastic_white', [2, 1, 0.6], [1.0, 0, -5], { tile: 0.8 }), box('neon_blue', [2, 0.04, 0.62], [1.0, 0.9, -5], { when: 'shop' }), panel('carpet_office', [2.6, 2], [-1.5, 0.016, -3], { turn: [-90, 0, 0], tile: 1 })],
     props: [
-      put('wall_televisions', -3.5, -3, 90, 0.2), put('sofa', -1.1, -3, -90, 0, { scale: 0.95 }), put('person_flannel', -1.1, -2.6, -90, 0, { play: { move: 'sit', mood: 'joyful' } }), put('table_phones', 1.5, -1.9), put('table_laptops', 1.5, -3.5), put('person_casual', 1.6, -1.2, 180, 0, { play: { action: 'hold', look: [1.5, 1, -2] } }), put('shelf_headphones', 3.5, -2.9, -90, 0.1), each([-2.6, -1.2, 0.2, 1.55], x => put('shelf_gadgets', x, -5.8)), put('till', 1.3, -5, 180, 1), put('bags_electronics', 1.75, -5, 0, 1), put('bag_electronics', -0.75, -2.1, 80), put('basket_stack', 3.1, -0.7), put('operator', 0.7, -5.45, 0, 0, talks([1.4, 1.5, -2], { move: 'relax' })), put('speaker', -3.1, -5.2, 60), put('speaker', -3.1, -0.9, 110), put('monitor', 0.5, -5, 180, 1),
+      put('wall_televisions', -3.5, -3, 90, 0.2), put('sofa', -1.1, -3, -90, 0, { scale: 0.95 }), put('person_flannel', -1.1, -2.6, -90, 0, { play: { move: 'sit', mood: 'joyful' } }), put('table_phones', 1.5, -1.9), put('table_laptops', 1.5, -3.5), put('person_casual', 1.6, -1.2, 180, 0, { play: { action: 'hold', look: [1.5, 1, -2] } }), put('shelf_headphones', 3.5, -2.9, -90, 0.1), put('shelf_graphics', -2.6, -5.98), put('shelf_parts', 0.2, -5.98), put('board_flash_cables', -1.2, -5.98), put('shelf_discs', 1.55, -5.98), put('till', 1.3, -5, 180, 1), put('bags_electronics', 1.75, -5, 0, 1), put('bag_electronics', -0.75, -2.1, 80), put('basket_stack', 3.1, -0.7), put('operator', 0.7, -5.45, 0, 0, talks([1.4, 1.5, -2], { move: 'relax' })), put('speaker', -3.1, -5.2, 60), put('speaker', -3.1, -0.9, 110), put('monitor', 0.5, -5, 180, 1),
     ],
     rear: { props: [put('pallet_stocked', 1.6, -7), put('cardboard_stack', 2.9, -7.4)] },
+  })
+  // Everything new, with room to walk: parts along the left, screens along the right, and in the middle what one may try
+  const shows = (name, x, z, turn, y, more) => put(name, x, z, turn, y, { screen: 'demo', ...more })
+  shop('superstore', 'Computer superstore', {
+    w: 12, d: 12.6, split: 10.2, floor: 'floor_shop', left: 'paint_white', right: 'paint_navy', back: 'paint_navy', ceiling: 'plastic_black', skirting: 'plastic_black', lamps: { kind: 'lamp_track', at: [[-3.8, -2], [0, -2.2], [3.8, -2], [-3.8, -5.4], [0, -5.8], [3.8, -5.4], [-3.8, -8.6], [1.2, -8.4], [4.2, -8.6]], color: '#eef4ff', power: 2 },
+    way: { x: 4.9, prop: 'door_staff', w: 0.98 }, eye: [4.3, 2.15, -0.5], look: [-1.6, 0.85, -7], fov: 78,
+    pictures: [['left', 9.75, 1.1, 'poster_race_game', 0.7, 1.05, 'plastic_black'], ['right', 9.2, 1.1, 'poster_flagship', 0.9, 1.35, 'plastic_black'], ['right', 6, 2.02, 'sign_aisle_screens', 2.4, 0.4, 'plastic_black'], ['back', 2.4, 2.1, 'poster_flagship', 0.6, 0.9, 'plastic_black']],
+    parts: [
+      panel('carpet_office', [5.2, 3.1], [-1.5, 0.016, -4.7], { turn: [-90, 0, 0], tile: 1 }),
+      // The pay desk, and the long bench of monitors
+      box('plastic_white', [3, 0.96, 0.66], [1.9, 0, -8.6], { tile: 0.8 }), box('void_black', [3.1, 0.04, 0.74], [1.9, 0.96, -8.6], { tile: 0.8 }), box('light_strip_lit', [3, 0.03, 0.01], [1.9, 0.86, -8.262], { when: 'shop', shadow: false }),
+      box('plastic_white', [0.62, 0.78, 4.4], [5.55, 0, -6], { tile: 0.8 }), box('laminate_oak', [0.7, 0.04, 4.5], [5.55, 0.78, -6], { tile: 0.9 }), box('light_strip_lit', [0.01, 0.02, 4.4], [5.2, 0.75, -6], { when: 'shop', shadow: false }),
+    ],
+    props: [
+      ['shelf_graphics', 'shelf_parts', 'shelf_storage', 'shelf_gaming', 'shelf_laptops'].map((name, i) => put(name, -5.88, -1.35 - i * 1.32, 90)), put('shelf_cases', -5.88, -8.25, 90),
+      put('cabinet_graphics', 5.62, -1.3, -90), put('cabinet_rare', 5.62, -2.7, -90),
+      ['monitor_gaming_27', 'monitor_ips_22', 'aio_studio', 'monitor_gaming_27', 'aio_slim_coral', 'aio_slim_blue'].map((name, i) => [shows(name, 5.62, -4.15 - i * 0.74, -90, 0.82), put(`ticket_stand_${['329', '149', '1899', 'sold_out', '799', '799'][i]}`, 5.28, -4.33 - i * 0.74, -90, 0.82)]),
+      shows('video_wall', -1.9, -10.05, 0, 0.3), put('counter_build', -2.2, -7.5), put('computer_gaming', -2.8, -7.5, 62, 0.905), put('worker', -2.4, -8.35, 0, 0, talks([-2, 1.4, -6], { action: 'type' })), put('person_flannel', -1.9, -6.5, 180, 0, stands([-2.4, 1.1, -7.5], { action: 'think' })),
+      // Two places to play
+      [[-2.9, 'person_puffer', 'computer_gaming'], [-0.5, 'person_tshirt', 'computer_gaming_white']].map(([x, who, tower]) => [put('desk_demo', x, -4.9), shows('monitor_gaming_27', x - 0.1, -5.02, 0, 0.9), put('keyboard_gaming', x - 0.16, -4.68, 0, 0.9), put('mouse_gaming', x + 0.24, -4.66, 0, 0.9), put(tower, x + 0.62, -4.98, 24, 0.9), put(who, x - 0.02, -4.12, 180, 0, { play: { move: 'relax', action: 'type', mood: 'joyful', look: [x - 0.1, 1.1, -5] } })]),
+      // Back to back, with boxes on both sides
+      put('shelf_gaming', 2.6, -5.5), put('shelf_parts', 2.6, -5.5, 180), put('shelf_desk', 1.3, -5.5), put('board_accessories', 1.3, -5.5, 180), put('stack_boxes', 3.75, -5.3, 80),
+      // A table of laptops by the door, open and running, with stools to no purpose
+      put('table_show', 1.7, -3, 0), ['slim_silver', 'gaming', 'slim_coral', 'studio', 'fold'].map((name, i) => shows(`laptop_${name}`, 0.86 + i * 0.42, -2.95 + (i % 2) * 0.04, (i - 2) * -4, 0.9, { play: { open: { lid: name === 'fold' ? 0.4 : 1 } } })), ['999', '1899', '999', '1899', '499'].map((price, i) => put(`ticket_stand_${price}`, 0.86 + i * 0.42, -2.62, 0, 0.9)), put('person_casual', 2.4, -4.3, 170, 0, stands([2.5, 1.2, -5.2], { action: 'hold' })),
+      put('till', 2.9, -8.6, 180, 1), put('card_reader', 2.5, -8.42, 180, 1), put('tray_processors', 1.75, -8.55, 0, 1), put('operator', 2.5, -9.2, 0, 0, talks([1.3, 1.5, -7.6])), boxedOf(props, 'box_graphics_white', 'sold', { at: [1.02, 1, -8.6], turn: [0, 8, 0], open: 0.8 }), put('shopper_tweed', 1.3, -7.75, 170, 0, talks([2.4, 1.5, -9.2])),
+      put('sign_hanging_graphics', -4.4, -3, 0, 2.5), put('sign_hanging_gaming', -1.7, -2.5, 0, 2.5), put('sign_hanging_laptops', 1.7, -3, 0, 2.5), put('basket_stack', -1.7, -0.7), put('stack_boxes', -4.5, -0.8, 14), put('poster_stand', 3.7, -0.75, 10), put('person_dress', 4.75, -2.1, 90, 0, stands([5.5, 1.2, -1.5], { action: 'hands_on_hips' })),
+    ],
+    rear: { props: [put('pallet_stocked', 3.2, -11.8), put('stack_boxes', 4.9, -12, 4), put('cardboard_stack', 1.6, -12.1), put('stack_boxes', -2, -12, -6)] },
+  })
+  // One room, one owner, and twenty years of stock
+  shop('computers', 'Computer shop', {
+    w: 4.8, d: 7.8, split: 5.6, floor: 'carpet_office', left: 'paint_cream', right: 'paint_cream', back: 'paint_mustard', ceiling: 'ceiling_tile', skirting: 'plastic_grey', lamps: { at: [[-0.7, -1.4], [0.9, -2.9], [-0.7, -4.4]], color: '#f6f3e2', power: 1.3 },
+    way: { x: 1.75, prop: 'doorway_strips' }, eye: [1.75, 1.8, -0.45], look: [-0.5, 0.95, -4.4], fov: 80,
+    pictures: [['right', 1.1, 1.2, 'poster_accelerator', 0.8, 1.2, 'plastic_black'], ['right', 2.75, 1.75, 'poster_space_game', 0.5, 0.75, 'plastic_black'], ['back', -0.35, 2.1, 'sign_repairs', 1.5, 0.75, 'plastic_white'], ['back', -1.75, 2, 'poster_accelerator', 0.5, 0.75, false]],
+    parts: [
+      box('wood_pine', [2.1, 0.95, 0.55], [-0.25, 0, -4.1], { tile: 0.8 }), box('laminate_oak', [2.2, 0.04, 0.65], [-0.25, 0.95, -4.1], { tile: 0.9 }),
+      // A board on brackets behind it, for boxes that came back
+      shelf('wood_pine', 2, [-0.3, 1.5, -5.58], 0),
+    ],
+    props: [
+      // In the window
+      put('computer_beige', -1.95, -0.48, 18, 0.5), shows('monitor_crt_17', -1.45, -0.5, 8, 0.5), put('computer_beige', -0.85, -0.48, -14, 0.5), shows('monitor_crt_20', -0.2, -0.52, 0, 0.5), put('ticket_stand_written', -1.1, -0.2, 0, 0.5), put('ticket_stand_sale', 0.2, -0.18, 0, 0.5), put('box_graphics_accelerator', 0.45, -0.55, -20, 0.5),
+      ['shelf_parts_old', 'shelf_graphics_old', 'shelf_games'].map((name, i) => put(name, -2.3, -1.55 - i * 1.3, 90)),
+      put('bench_computers', 1.88, -2.75, -90), put('computer_beige_open', 1.88, -2.5, -36, 0.905), shows('monitor_crt_17', 1.95, -3.3, -80, 0.905), put('keyboard_beige', 1.63, -3.25, -84, 0.905), put('bin_bargain', 0.35, -2.1, 8), put('shelf_desk_old', 2.3, -4.36, -90), put('board_tools', -2.28, -5.05, 90, 0, { scale: 0.72 }),
+      put('till', 0.4, -4.1, 180, 0.99), shows('monitor_lcd_15', -0.1, -4.15, 150, 0.99), put('tray_processors', -0.95, -4.08, 0, 0.99), put('box_processor_900', -0.52, -4.02, 16, 0.99), put('operator', -0.35, -4.75, 0, 0, talks([-0.4, 1.5, -2.6], { action: 'hands_on_hips' })), put('person_flannel', -0.65, -3.15, 180, 0, talks([-0.35, 1.5, -4.8], { action: 'hold' })),
+      [['box_drive_dvd', -1.05], ['box_psu_300', -0.75], ['box_processor_dual', -0.45], ['box_graphics_2d', -0.15], ['box_memory_green', 0.18], ['box_drive_hdd_35', 0.45]].map(([name, x]) => put(name, x, -5.45, 0, 1.54)),
+    ],
+    rear: { props: [put('shelf_files', 0.3, -7.55), put('stack_boxes_old', -1.2, -7.4), put('cardboard_stack', 1.8, -7.4)] },
   })
   shop('boutique', 'Boutique', {
     w: 6, d: 7.4, split: 5.9, floor: 'wood_parquet', left: 'paint_cream', right: 'paint_cream', back: 'paint_plum', ceiling: 'plaster', skirting: 'enamel_white', lamps: { kind: 'lamp_track', at: [[-1.6, -2.2], [1.6, -2.2], [-1.6, -4.4], [1.6, -4.4]], color: '#fff0dc', power: 1.9 },

@@ -1,15 +1,22 @@
 // Puts people together from the textures of the world kit, as a list of parts for mesh.js. Runs in any JS host.
 // A look names the species, the build, the face, skin, eyes, hair, clothes and gear, and every one can change on its own.
 // Everyone is made upright with their arms down, on the skeleton in humanoid.js, and rig.js takes them from there
+import { retargetProfile } from './retarget.js'
 import { DEEP, HIGH, LINE, PEAKED, SKULL, chance, combed, strand, tail } from './hair.js'
 import { add, cross, deg, mix, nudge, sub, through, times, unit } from './bones.js'
-import { BUILDS, SPECIES, bind, measure, mount } from './humanoid.js'
+import { adultContour, anatomyOf, handDefaults, armProfile, legShape, lifeStages, robustFrame } from './anatomy.js'
+import { BUILDS, SPECIES, bind, measure, mount, toesOf } from './humanoid.js'
+import { hoseOf } from './hosiery.js'
 import { gear as find } from './gear.js'
 import { boxOf } from './things.js'
 import { ball, box, boned, fixed, lathe, limb, panel } from './shapes.js'
+import { footSkin, worn as hosed } from './foot.js'
+import { footwear, shoe, shoeOf, showing, stands } from './shoe.js'
+import { facialSurface } from './facial-surface.js'
 import { BROWS, EYES, MOUTHS, SHAPED } from './visage.js'
 
 import { handSkin } from './hand.js'
+import { SHORTS, cutFor, dressOf, skirtOf } from './skirt.js'
 import { TRUNK, leansOn, onBody, strapOf, trunkOf } from './torso.js'
 export { BROWS, EYES, MOUTHS }
 export const LIPS = Object.keys(SHAPED)
@@ -56,12 +63,19 @@ export const NOSES = Object.keys(NOSE)
 const FRONT = [104, 0.015, 0.18], WIDE = [200, 0, 0.19]
 const pair = (x, y, z, rx, ry, rz, px, py, pz) => [[x, y, z, rx, ry, rz, px, py, pz], [-x, y, z, rx, ry, rz, -px, py, pz]]
 
-function skullBumps({ masculine: m = 0, weight = 0, jaw = 0, cheek = 0, brow = 0, long = 0, age = 0, top = 0, brute = 0, dome = 0 }) {
+function skullBumps({ masculine: m = 0, weight = 0, jaw = 0, cheek = 0, brow = 0, long = 0, age = 0, top = 0, brute = 0, dome = 0,
+  vault = 0, occiput = 0, forehead = 0, humanProfile = false }) {
   return [
+    // Continue the receding forehead into the hairline and frontal vault.
+    ...(humanProfile ? [[0, 0.188, 0.078, 0.121, 0.105, 0.123, 0, 0, -0.019]] : []),
+    // Carry the temple and forehead through the scalp and hair without changing stature.
+    ...pair(0.068, 0.178, -0.015, 0.066, 0.078, 0.149, 0.009 * vault, 0, 0),
+    [0, 0.147, -0.096, 0.11, 0.102, 0.104, 0, 0, -0.014 * occiput],
+    [0, 0.187, 0.075, 0.103, 0.067, 0.095, 0, 0, 0.012 * forehead],
     // Orcs and ogres: a low skull, a forehead that runs back from a shelf over the eyes, and a jaw wider than the cheeks that
     // stands out in front of the upper lip
     ...(brute ? [
-      [0, 0.225, 0.01, 0.15, 0.1, 0.17, 0, -0.03 * brute, -0.01 * brute], ...pair(0.07, 0.205, 0, 0.065, 0.06, 0.13, -0.012 * brute, 0, 0), [0, 0.182, 0.085, 0.095, 0.055, 0.08, 0, 0, -0.02 * brute],
+      [0, 0.225, 0.01, 0.15, 0.1, 0.17, 0, -0.03 * brute, -0.01 * brute], ...pair(0.07, 0.205, 0, 0.065, 0.06, 0.13, -0.004 * brute, 0, 0), [0, 0.182, 0.085, 0.095, 0.055, 0.08, 0, 0, -0.02 * brute],
       [0, 0.139, 0.095, 0.09, 0.0185, 0.07, 0, -0.004 * brute, 0.0175 * brute], ...pair(0.064, 0.03, 0.01, 0.06, 0.06, 0.08, 0.013 * brute, -0.004 * brute, 0.004 * brute), ...pair(0.062, 0.085, 0.045, 0.04, 0.035, 0.06, 0.005 * brute, 0, 0.002 * brute),
       [0, 0.02, 0.085, 0.068, 0.046, 0.08, 0, 0, 0.016 * brute], ...pair(0.028, 0.004, 0.07, 0.03, 0.026, 0.05, 0.005 * brute, 0, 0),
     ] : []),
@@ -75,31 +89,16 @@ function skullBumps({ masculine: m = 0, weight = 0, jaw = 0, cheek = 0, brow = 0
     ...pair(0.026, 0.137, 0.085, 0.034, 0.015, 0.05, 0.001, 0, 0.0035 + (m + brow) * 0.0035), // the ridge over the eyes
     ...pair(0.062, 0.028, 0.005, 0.04, 0.034, 0.05, 0.002 + m * 0.006 + jaw * 0.0085 + weight * 0.005, -0.002 + m * -0.004, 0.002), // corners of the jaw
     ...pair(0.042, 0.014, 0.05, 0.034, 0.03, 0.05, m * 0.0035 + jaw * 0.0055 + weight * 0.003, -long * 0.004, 0), // and the line down to the chin
-    ...pair(0.052, 0.094, 0.06, 0.03, 0.022, 0.05, 0.003 + cheek * 0.003, 0, 0.0035 + cheek * 0.0035 - m * 0.0008), // cheekbones
-    ...pair(0.05, 0.062, 0.062, 0.03, 0.03, 0.05, weight * 0.007 - 0.0012 - Math.max(0, m) * 0.0016 - age * 0.003 - cheek * 0.001, 0, weight * 0.005 - 0.0006 - Math.max(0, m) * 0.0012 - age * 0.003), // cheeks
+    ...pair(0.052, 0.094, 0.06, 0.03, 0.022, 0.05, 0.003 + cheek * 0.003, 0, 0.002 + cheek * 0.002 - m * 0.0008), // cheekbones
+    ...pair(0.05, 0.062, 0.062, 0.03, 0.03, 0.05, weight * 0.007 - 0.0012 - Math.max(0, m) * 0.0016 - age * 0.003 - cheek * 0.001, 0, weight * 0.005 - 0.0006 - Math.max(0, m) * 0.0012 - age * 0.0015), // cheeks
   ]
 }
-function faceBumps(face, nose, eyes) {
-  const { masculine: m = 0, weight = 0, age = 0, chin = 0, long = 0, jaw = 0 } = face, [wide, out, drop, bridge, hump] = NOSE[nose], size = 1 + m * 0.1 + Math.max(0, age) * 0.08, fat = 0.8 + wide * 0.22, tip = 0.081 + (fat - 1) * 0.012 - drop * 0.004 - age * 0.001 - m * 0.001
+// Only the scalp and neck still use local offsets. The facial surface
+// takes over from the temples to the chin in visage.js.
+function faceBumps(face) {
+  const { masculine: m = 0, weight = 0 } = face
   return [
     ...skullBumps(face),
-    ...pair(0.033, 0.121, 0.08, 0.025, 0.017, 0.05, 0, 0, -0.011 - m * 0.0015 - Math.max(0, age) * 0.002), // sockets
-    ...(eyes ? [] : pair(0.031, 0.1165, 0.083, 0.0165, 0.0105, 0.05, 0, 0, 0.0058)), // smooth where there are no eyes
-    ...pair(0.03, 0.103, 0.085, 0.018, 0.007, 0.05, 0, 0, -0.001 - Math.max(0, age) * 0.0025), // and under them
-    ...(bridge ? [
-      [0, 0.126, 0.09, 0.013, 0.024, 0.06, 0, 0, 0.0085 * bridge * size], // the nose from the top down
-      [0, 0.106, 0.09, 0.0125, 0.025, 0.06, 0, 0, (0.0135 * bridge + hump * 0.005) * size],
-      [0, tip + 0.009, 0.09, 0.0145 * fat, 0.02, 0.06, 0, 0, 0.0135 * out * size],
-      [0, tip, 0.09, 0.0125 * fat, 0.0115 * fat, 0.06, 0, -0.0015 * drop, 0.0155 * out * size],
-      ...pair(0.0115 * (0.8 + wide * 0.2), 0.077 - drop * 0.001, 0.09, 0.0105 * fat, 0.0085 * fat, 0.06, 0.004 * wide * size, 0, 0.0085 * Math.sqrt(wide) * size),
-      ...pair(0.022, 0.083, 0.088, 0.01, 0.014, 0.05, 0, 0, -0.0022),
-      [0, 0.0695, 0.09, 0.02, 0.0055, 0.06, 0, 0, -0.003],
-    ] : []),
-    [0, 0.054, 0.09, 0.04, 0.026, 0.06, 0, 0, 0.0055 - age * 0.002], // the teeth behind the lips
-    ...pair(0.026, 0.052, 0.09, 0.009, 0.01, 0.05, 0, 0, -0.0022), // corners
-    [0, 0.0365, 0.095, 0.024, 0.0085, 0.06, 0, 0, -0.0045],
-    ...(age > 0 ? pair(0.032, 0.058, 0.08, 0.009, 0.022, 0.05, 0, 0, -0.003 * age) : []), // folds
-    [0, 0.017, 0.085, 0.031 + (m + jaw) * 0.005, 0.021, 0.07, 0, -0.001 - long * 0.006, 0.0095 + m * 0.002 + chin * 0.004], // chin
     [0, -0.024, 0.045, 0.015, 0.016, 0.03, 0, 0, 0.0015 + Math.max(0, m) * 0.0055], // throat
     ...pair(0.03, -0.045, 0.035, 0.013, 0.05, 0.04, 0, 0, 0.003), // cords of the neck
     ...(weight > 0 ? [[0, -0.002, 0.045, 0.05, 0.02, 0.05, 0, -0.011 * weight, 0.004 * weight]] : []),
@@ -209,30 +208,48 @@ const ear = (texture, side, kind) => (kind ? [{ shape: 'ear', texture, at: [0, 0
 const frames = {
   glasses_round: ['gold_hammered', 'glass', 0.0205, 14], glasses_square: ['plastic_black', 'glass', 0.0235, 4], sunglasses: ['plastic_black', 'glass_smoked', 0.024, 10],
 }
-function glasses(kind, out) {
+function glasses(kind, out, temple) {
   const [rim, lens, r, sides] = frames[kind], z = 0.1 + out, wide = [1, 1, 0.92], thin = { sides: 4, tile: 0.1 }
   return [-1, 1].flatMap(s => [
     ...(sides === 4
       ? [[[-1, 1], [1, 1]], [[1, 1], [1, -1]], [[1, -1], [-1, -1]], [[-1, -1], [-1, 1]]].map(([a, b]) => limb(rim, [s * 0.0315 + a[0] * r, 0.1165 + a[1] * r * 0.66, z], [s * 0.0315 + b[0] * r, 0.1165 + b[1] * r * 0.66, z], 0.0021, 0.0021, thin)).concat(panel(lens, [r * 2, r * 1.32], [s * 0.0315, 0.1165 - r * 0.66, z + 0.001], { double: true, tile: 0.2, shadow: false }))
       : [lathe(rim, [[r, 0], [r + 0.0022, 0], [r + 0.0022, 0.003], [r, 0.003]], [s * 0.0315, 0.1165, z], { turn: [90, 0, 0], stretch: wide, sides, open: 'both', double: true, tile: 0.1 }), lathe(lens, [[r, 0], [0, 0.0004]], [s * 0.0315, 0.1165, z + 0.001], { turn: [90, 0, 0], stretch: wide, sides, open: 'both', double: true, tile: 0.2, shadow: false })]),
-    limb(rim, [s * (0.0315 + r), 0.12, z + 0.001], [s * 0.079, 0.118, z - 0.056], 0.0016, 0.0016, { sides: 4, tile: 0.1 }), limb(rim, [s * 0.079, 0.118, z - 0.056], [s * 0.087, 0.112, -0.008], 0.0016, 0.0016, { sides: 4, tile: 0.1 }),
+    limb(rim, [s * (0.0315 + r), 0.12, z + 0.001], [s * temple, 0.118, 0.048], 0.0016, 0.0016, { sides: 4, tile: 0.1 }), limb(rim, [s * temple, 0.118, 0.048], [s * (temple + 0.002), 0.112, -0.008], 0.0016, 0.0016, { sides: 4, tile: 0.1 }),
   ]).concat(limb(rim, [-0.0115, 0.121, z + 0.002], [0.0115, 0.121, z + 0.002], 0.0016, 0.0016, { sides: 4, tile: 0.1 }))
 }
 const shapeOf = face => (typeof face === 'string' ? FACES[face] : { ...FACES[face?.like], ...face })
 
+// How thick a leg is at shares of the way from the hip to the ankle
+const LEG = [[0, 0.07], [0.115, 0.086], [0.22, 0.081], [0.32, 0.073], [0.43, 0.057], [0.485, 0.051], [0.525, 0.049], [0.575, 0.047], [0.65, 0.054], [0.69, 0.055], [0.75, 0.05], [0.83, 0.04], [0.93, 0.034], [1, 0.038]]
+// Through points [t, value] without corners
+const eased = (line, t) => {
+  const i = Math.max(1, line.findIndex(([x]) => x >= t)), [[a, r], [c, q]] = [line[i - 1], line[i]], slope = j => (j > 0 && j < line.length - 1 ? (line[j + 1][1] - line[j - 1][1]) / (line[j + 1][0] - line[j - 1][0]) : 0), x = (t - a) / (c - a), k = c - a
+  return (2 * x ** 3 - 3 * x ** 2 + 1) * r + (x ** 3 - 2 * x ** 2 + x) * k * slope(i - 1) + (3 * x ** 2 - 2 * x ** 3) * q + (x ** 3 - x ** 2) * k * slope(i)
+}
 // What is left of hair with a hat on: the locks that end below the brim, close to the head, and with a hood those in front
 const under = (parts, hood) => [parts].flat(9).filter(({ shape, path, arc, out, texture }) => (shape === 'lock' ? path.at(-1)[1] < 0.15 && !(hood && (out || path.at(-1)[2] < 0.045)) : !(hood && (arc || texture === ties)))).map(p => (p.shape === 'lock' && p.middle ? { ...p, path: p.path.map(([x, y, z, w]) => (y > 0.15 ? [x * 0.94, 0.135 + (y - 0.135) * 0.9, z * 0.94, w] : [x, y, z, w])) } : p))
 // Only a head, with its chin at the origin
-export function head({ face = 'even', skin = 'fair', eyes = 'almond', iris = 'brown', brows = 'soft', mouth = 'rest', lips = 'even', eyed, marks = [], beard, worn, hair = 'brown', cut = 'parted', ears = 'round', nose = 'straight', pressed = false, neck } = {}) {
-  const flesh = `skin_${skin}`, locks = `hair_${hair}`, { wrap, volume, more } = STYLES[cut], shape = shapeOf(face), front = texture => ({ texture, view: FRONT }), wide = (texture, lift, bridge) => ({ texture, view: WIDE, lift, bridge })
+export function head({ face = 'even', skin = 'fair', eyes = 'almond', iris = 'brown', brows = 'soft', mouth = 'rest', lips = 'even', eyed, marks = [], studs = [], beard, worn, hair = 'brown', cut = 'parted', ears = 'round', nose = 'straight', pressed = false, neck } = {}) {
+  const flesh = `skin_${skin}`, locks = `hair_${hair}`, { wrap, volume, more } = STYLES[cut], shape = { humanProfile: true, ...shapeOf(face) }, front = texture => ({ texture, view: FRONT }), wide = (texture, lift, bridge) => ({ texture, view: WIDE, lift, bridge })
   const { masculine = 0, age = 0, weight = 0 } = shape, layers = [masculine > 0 || age > 0 || weight < -0.4 ? 'mark_contour' : /green|blue|grey|violet|red|undead|scale|stone/.test(skin) ? null : 'mark_complexion', ...marks.map(m => `mark_${m}`)].filter(Boolean).map(front)
   const clay = skullBumps(shape), tones = { iris: `eyeball_${iris}`, lip: `lips_${['red', 'pink', 'berry'].includes(mouth) ? mouth : 'bare'}`, lash: 'hair_black', brow: locks, teeth: 'teeth_row', tongue: 'flesh_tongue', gum: 'flesh_gum', wet: 'flesh_tongue', nostril: 'flesh_nostril' }
+  // Match a standalone human portrait to the default body frame. A
+  // fitted neck carries its own shoulder dimensions and stays authoritative.
+  if (!neck && shape.humanProfile) {
+    const radius = 0.05 + masculine * 0.006 + weight * 0.003
+    neck = { r: radius, low: [-0.1, -0.034, radius * 1.02, radius * 1.65] }
+  }
+  const skull = { shape, nose: NOSE[nose] }
+  const sample = facialSurface(skull)
+  const earSeat = sample(78, 0.1)[0] - 0.004
+  const temple = Math.max(earSeat + 0.009, sample(72, 0.118)[0] + 0.01)
+  if (studs.length) tones.stud = 'gold_hammered'
   // Hair lies on this very skull
   const seat = p => (p.shape === 'lock' ? { ...p, path: p.path.map(([x, y, z, w]) => [...on([x, y, z]), w]) } : p.arc ? p : { ...p, at: on(p.at) }), on = p => (p[1] > 0.03 ? p.map((v, i, all) => v + nudge(all, clay)[i]) : p)
   return boned('head', [
-    { shape: 'visage', texture: flesh, at: [0, 0, 0], clay: faceBumps(shape, nose, eyes), eyes, brows, mouth, lipped: lips, eyed, lips: 1 + (shape.lips ?? 0) * 0.35 - masculine * 0.15, nostrils: nose !== 'none', tones, neck, layers: [...layers, beard && wide(`${locks}@beard_${beard}`, beard === 'full' ? 0.0045 : beard === 'stubble' ? 0 : 0.002), ['mask', 'eyepatch'].includes(worn) && wide(`wear_${worn}`, worn === 'mask' ? 0.006 : 0.003, true)].filter(Boolean) },
-    frames[worn] ? glasses(worn, 0.004) : [],
-    [-1, 1].map(s => ear(flesh, s, EAR[ears])),
+    { shape: 'visage', texture: flesh, at: [0, 0, 0], clay: faceBumps(shape), skull, studs, eyes, brows, mouth, lipped: lips, eyed, lips: 1 + (shape.lips ?? 0) * 0.35 - masculine * 0.15, nostrils: nose !== 'none', tones, neck, layers: [...layers, beard && wide(`${locks}@beard_${beard}`, beard === 'full' ? 0.0045 : beard === 'stubble' ? 0 : 0.002), ['mask', 'eyepatch'].includes(worn) && wide(`wear_${worn}`, worn === 'mask' ? 0.006 : 0.003, true)].filter(Boolean) },
+    frames[worn] ? glasses(worn, Math.max(-0.006, sample(0, 0.121)[2] - 0.099, sample(28, 0.137)[2] - 0.096), temple) : [],
+    [-1, 1].map(s => ear(flesh, s, EAR[ears] && { ...EAR[ears], seat: earSeat })),
     wrap ? { shape: 'visage', texture: `${locks}@haircut_${wrap}`, at: [0, 0, 0], clay, locks: full(...volume) } : [],
     more && !(pressed && /topknot|bun|mohawk|afro|curly/.test(cut)) ? boned(/mohawk|curly|afro/.test(cut) ? 'crest' : 'head', [pressed ? under(more(locks), pressed === 'hood') : more(locks)].flat(9).map(seat)) : [],
   ])
@@ -240,19 +257,93 @@ export function head({ face = 'even', skin = 'fair', eyes = 'almond', iris = 'br
 
 // ---- The body, upright on the bones of humanoid.js
 // Heights are from the hips
-const PELVIS = [[0, -0.105], [0.075, -0.1], [0.118, -0.07], [0.135, -0.02], [0.131, 0.05]]
+const PELVIS = [[0, -0.105], [0.089, -0.095], [0.136, -0.075], [0.138, -0.053], [0.13, -0.032], [0.114, 0.035]]
 // What each people looks like unless told otherwise
 const KIN = {
   elf: { ears: 'elf', nose: 'narrow', eyes: 'upturned', brows: 'arched' }, dwarf: { nose: 'bulbous', brows: 'thick', ears: 'large' }, gnome: { nose: 'bulbous', eyed: 1.1, ears: 'large' }, child: { nose: 'button', eyed: 1.12 }, goblin: { skin: 'green', ears: 'elf', nose: 'huge', eyes: 'round', eyed: 1.22, brows: 'angry', iris: 'amber', mouth: 'fangs' }, orc: { skin: 'green', ears: 'pointed', nose: 'bulbous', eyes: 'narrow', eyed: 0.86, brows: 'heavy', lips: 'heavy_jaw', iris: 'red', marks: ['wrinkles_brow'], gear: ['tusks'] },
   ogre: { skin: 'olive', ears: 'pointed', nose: 'bulbous', eyes: 'hooded', eyed: 0.82, brows: 'heavy', lips: 'heavy_jaw', marks: ['wrinkles_brow', 'wrinkles_mouth'], cut: 'bald', gear: ['tusks'] }, troll: { skin: 'blue', ears: 'elf', nose: 'huge', eyes: 'narrow', eyed: 0.9, brows: 'thick', lips: 'wide', iris: 'amber', gear: ['tusks'] }, alien: { skin: 'grey', ears: 'none', nose: 'none', mouth: 'thin', cut: 'bald', eyes: null, brows: null, gear: ['alien_eyes'] },
 }
-// The skeleton for a look, with the measurements of its species and build
 const BONES = {
-  orc: { brute: 0.85, masculine: 0.3, jaw: 0.3, brow: 0.6 }, ogre: { brute: 1.15, jaw: 0.3, brow: 0.7, weight: 0.4 }, troll: { brute: 0.5, long: 1.3, jaw: -0.2, brow: 0.9, weight: -0.5, chin: 0.8 }, goblin: { brute: 0.25, weight: -0.7, jaw: -0.9, chin: 1.6, cheek: 0.9, long: 0.6, top: 0.8 },
-  dwarf: { brute: 0.3, jaw: 0.4, brow: 0.5, cheek: 0.4 }, elf: { cheek: 0.8, weight: -0.35, jaw: -0.5, top: 0.2, long: 0.2 }, gnome: { weight: 0.5, jaw: -0.3, cheek: 0.6, top: 0.5, dome: 0.3 }, child: { weight: 0.5, jaw: -0.5, chin: -0.3, age: -0.6, brow: -0.6, top: 0.6, dome: 0.25 }, alien: { masculine: -0.6, jaw: -1.3, chin: -0.5, weight: -0.6, top: 0.8, dome: 1 },
+  orc: { jawAdvance: 26, boneMass: 0.77, facialWidth: 0.46, brute: 0.85, masculine: 0.3, jaw: 0.3, brow: 0.6 }, ogre: { jawAdvance: 36, vault: 1.2, occiput: 0.7, boneMass: 1.22, facialWidth: 0.96, brute: 1.15, jaw: 0.3, brow: 0.7, weight: 0.4 }, troll: { brute: 0.5, long: 1.3, jaw: -0.2, brow: 0.9, weight: -0.5, chin: 0.8 }, goblin: { brute: 0.25, weight: -0.7, jaw: -0.9, chin: 1.6, cheek: 0.9, long: 0.6, top: 0.8 },
+  dwarf: { brute: 0.3, jaw: 0.4, brow: 0.5, cheek: 0.4 }, elf: { facialWidth: -0.96, facialLength: 0.94, cheek: 0.8, weight: -0.35, jaw: -0.5, top: 0.2, long: 0.2 }, gnome: { weight: 0.5, jaw: -0.3, cheek: 0.6, top: 0.5, dome: 0.3 }, child: { weight: 0.5, jaw: -0.5, chin: -0.3, age: -0.6, brow: -0.6, top: 0.6, dome: 0.25 }, alien: { masculine: -0.6, jaw: -1.3, chin: -0.5, weight: -0.6, top: 0.8, dome: 1 },
 }
 const plus = (a, b) => Object.fromEntries([...new Set([...Object.keys(a), ...Object.keys(b)])].map(k => [k, (a[k] ?? 0) + (b[k] ?? 0)]))
-export const skeleton = ({ species = 'human', build = 'average', face = 'even' } = {}) => ({ kind: 'biped', ...(typeof species === 'string' ? SPECIES[species] : species), ...(typeof build === 'string' ? BUILDS[build] : build), masculine: shapeOf(face)?.masculine ?? 0 })
+function facialShape(species, face, weight = 0, anatomy = {}) {
+  const own = shapeOf(face) ?? {}, base = typeof species === 'string' ? BONES[species] ?? {} : {}
+  const result = plus(base, own)
+  result.humanProfile = species === 'human'
+  result.masculine = Math.max(-1, Math.min(1.2, result.masculine ?? 0))
+  result.weight = Math.max(-1, Math.min(1.2, (own.weight ?? 0) + weight * 0.6 + (anatomy.faceFullness ?? 0) * 0.82 + (base.weight ?? 0) * 0.5))
+  return result
+}
+
+// Standalone portrait with the same species defaults as the dressed rig.
+export function portraitHead({ species = 'human', face = 'even', ...look }) {
+  return head({ ...KIN[species], ...look, face: facialShape(species, face) })
+}
+
+// The skeleton for a look, with the measurements of its species and build
+export function skeleton({ species = 'human', build = 'average', face = 'even', heightCm, frame, anatomy, bodyKg, lifeStage } = {}) {
+  if (frame != null && (!Number.isFinite(frame) || Math.abs(frame) > 1)) throw new RangeError('Expected frame in [-1, 1]')
+  const rig = { kind: 'biped', humanProfile: species === 'human', ...(typeof species === 'string' ? SPECIES[species] : species), ...(typeof build === 'string' ? BUILDS[build] : build), masculine: frame ?? shapeOf(face)?.masculine ?? 0 }
+  if (lifeStage != null) {
+    if (species !== 'human' || typeof lifeStage !== 'string' || !Object.hasOwn(lifeStages, lifeStage)) {
+      throw new RangeError('Expected a human life stage: child, adolescent, adult or older')
+    }
+    rig.lifeStage = lifeStage
+    for (const [key, value] of Object.entries(lifeStages[lifeStage])) {
+      if (key === 'stoop') rig.stoop = (rig.stoop ?? 0) + value
+      else rig[key] = (rig[key] ?? 1) * value
+    }
+    if (lifeStage === 'child') rig.masculine *= 0.15
+    if (lifeStage === 'adolescent') rig.masculine *= 0.65
+  }
+  if (bodyKg != null) {
+    if (!Number.isFinite(bodyKg) || bodyKg <= 0) throw new RangeError('Expected positive mass in kg')
+    rig.bodyKg = bodyKg
+  }
+  if (anatomy != null) {
+    const a = anatomyOf(anatomy)
+    rig.anatomy = a
+    if (a.armLength) rig.arms = (rig.arms ?? 1) * (1 + 0.07 * a.armLength)
+    if (a.legLength) {
+      // Exchange height between hip and trunk without changing head size
+      // or arm reach. These coefficients match the bind landmarks in measure.
+      const shift = (rig.legs ?? 1) * 0.05 * a.legLength
+      rig.legs = (rig.legs ?? 1) + shift
+      if (heightCm != null) rig.torso = (rig.torso ?? 1) - shift * 0.81 / 0.55
+    }
+    if (a.handSize) rig.hands = (rig.hands ?? 1) * (1 + 0.095 * a.handSize)
+    if (a.footSize) rig.feet = (rig.feet ?? 1) * (1 + 0.085 * a.footSize)
+    // A convenience blend in build space. Resolve before measuring or fitting
+    // clothing so the skin, equipment and mass estimator see the same build.
+    if (a.fitness) {
+      rig.weight = Math.max(-1, Math.min(1.6, (rig.weight ?? 0) - 0.48 * a.fitness))
+      rig.muscle = Math.max(0, Math.min(1, (rig.muscle ?? 0) + 0.72 * a.fitness))
+    }
+    rig.shoulders = (rig.shoulders ?? 1) * (1 + 0.135 * (a.shoulderBreadth ?? 0))
+    rig.hips = (rig.hips ?? 1) * (1 + 0.078 * (a.pelvisWidth ?? 0))
+    rig.stoop = (rig.stoop ?? 0) + 5 * (a.posture ?? 0)
+  }
+  if (rig.humanProfile && rig.masculine) {
+    rig.anatomy = { ...handDefaults(rig.masculine), ...rig.anatomy }
+  }
+  if (heightCm == null) return rig
+  if (!Number.isFinite(heightCm) || heightCm <= 0) throw new RangeError('Expected positive height in cm')
+  // Standard barefoot neutral mesh. Exclude hair, footwear and helmets.
+  const m = measure(rig)
+  // The child facial preset also raises the skull dome.
+  const crown = rig.lifeStage === 'child' || species === 'child' ? 0.246 : 0.2417
+  const stature = m.hip + 0.12 * m.torso + m.neck + crown * m.head
+  const factor = heightCm / (100 * stature)
+  const sized = { ...rig, heightCm, tall: m.tall * factor }
+  // Adult widths grow more slowly than lengths. This keeps the mass
+  // estimate near height squared for the same build (PMID 31087593).
+  if (species === 'human') {
+    for (const key of ['shoulders', 'hips', 'girth', 'limbs']) sized[key] = (rig[key] ?? 1) / Math.sqrt(factor)
+  }
+  return sized
+}
 
 // What is on a back lies against it, however round that is
 const seated = (rig, name, b) => {
@@ -280,16 +371,25 @@ const slung = (rig, { slings = [] }, { at, axes, size }) => {
 }
 
 // top goes round the trunk, robe round everything down to the feet. sleeve and legs are cloth, and sleeves and shorts say how far
-// it reaches: long, short or none. skirt hangs from the waist for hem metres. gear is a list from gear.js.
+// it reaches: long, short or none, and for shorts any name in skirt.js or a share of the leg. gear is a list from gear.js.
+// skirt is a style and its cloth, pleated:tartan_red, with hem as the share of the leg it covers if not the usual. dress is the same with a top to it, and
+// socks are from hosiery.js, such as tights:fishnet_black
 // pose is how they stand until told otherwise: { move, action, mood, seconds }
-export function person({ species = 'human', build = 'average', pose = {}, top = 'garment_tshirt', robe, skirt, hem = 0.42, sleeve = 'cotton_teal', sleeves = 'long', legs = 'denim', shorts = 'long', feet = 'leather_brown', gloves, collar, gear = [], tail, ...given } = {}) {
-  const kin = typeof species === 'string' ? KIN[species] ?? {} : {}, { gear: born = [], ...look } = { face: 'even', skin: 'fair', ...kin, ...given, gear: kin.gear }, worn = [...(born ?? []), ...gear].flatMap(find), holds = Object.fromEntries(worn.flatMap(g => (g.hold && /^(hand|upright)_/.test(g.mount) ? [[g.mount.at(-1), g.hold]] : []))), rig = { ...skeleton({ species, build, face: look.face }), ...(BONES[species]?.brute && { brute: BONES[species].brute }), ...(Object.keys(holds).length && { holds }), pose }, b = bind(rig), m = measure(rig), { masculine = 0, weight = 0, muscle = 0 } = rig
-  const flesh = `skin_${look.skin}`, hat = worn.some(g => g.mount === 'head' && !g.under), w = m.wide.limbs * (1 + weight * (weight > 0 ? 0.13 : 0.16)), skinned = { tile: 0.1 }, cloth = { tile: 0.3 }
+export function person({ dress, ...asked } = {}) {
+  const gown = dressOf(dress)
+  return clad(gown ? { top: gown.texture, sleeve: gown.texture, sleeves: gown.sleeves, ...asked, skirt: gown.skirt } : asked)
+}
+function clad({ species = 'human', build = 'average', pose = {}, top = 'garment_tshirt', robe, skirt, hem, sleeve = 'cotton_teal', sleeves = 'long', legs = 'denim', shorts = String(skirt).includes(':') ? 'none' : 'long', feet = 'leather_brown', gloves, collar, nails = 'nail_bare', socks, under = 'linen_natural', gear = [], tail, ...given }) {
+  const kin = typeof species === 'string' ? KIN[species] ?? {} : {}, { gear: born = [], ...look } = { face: 'even', skin: 'fair', ...kin, ...given, gear: kin.gear }, worn = [...(born ?? []), ...gear].flatMap(find), holds = Object.fromEntries(worn.flatMap(g => (g.hold && /^(hand|upright)_/.test(g.mount) ? [[g.mount.at(-1), g.hold]] : []))), shoots = worn.filter(g => g.aim && /^hand_/.test(g.mount)), rig = { ...skeleton({ species, build, lifeStage: look.lifeStage, face: look.face, heightCm: look.heightCm, frame: look.frame, anatomy: look.anatomy, bodyKg: look.bodyKg }), ...(BONES[species]?.brute && { brute: BONES[species].brute }), ...(Object.keys(holds).length && { holds: { ...shoots.find(g => g.fore) && { l: shoots.find(g => g.fore).fore.hold }, ...holds } }), ...(shoots.length && { aims: Object.fromEntries(shoots.map(g => [g.mount.at(-1), { by: g.aim, fore: g.fore }])) }), ...(stands(feet) && { shoes: stands(feet) }), pose }, b = bind(rig), m = measure(rig), { masculine = 0, weight = 0, muscle = 0 } = rig
+  const anatomy = rig.anatomy ?? {}
+  const contour = adultContour(rig)
+  const flesh = `skin_${look.skin}`, hat = worn.some(g => g.mount === 'head' && !g.under), w = m.wide.limbs * (1 + weight * (weight > 0 ? 0.175 : 0.15)), skinned = { tile: 0.1 }, cloth = { tile: 0.3 }
   // Pieces of cloth are round limbs from one point to another, with radii at shares of the way
-  const sewing = [], legging = [], piece = ({ texture, tile, from, to, radii, soft, stops }) => {
+  const hose = hoseOf(socks ?? shoeOf(feet)?.foot), veils = [], sewing = [], legging = [], piece = ({ texture, tile, from, to, radii, soft, stops, until = 1, shape }) => {
     const long = Math.hypot(...to.map((v, k) => v - from[k])), way = to.map((v, k) => (v - from[k]) / long), at = t => from.map((v, k) => v + way[k] * long * t), last = radii.findIndex(([t]) => t >= 1), over = 1 + 0.1 * m.tall / long
     const rs = [...radii.slice(0, last < 0 ? undefined : last), [over, (radii[last] ?? radii.at(-1))[1]]]
-    return { line: { texture, tile, path: [from, to], ends: [{ at: to, way }], follow: { from, way, stops } }, blobs: rs.slice(1).map(([t, r], k) => ({ from: at(rs[k][0]), to: at(t), r: [rs[k][1], r], soft: k ? 0.012 * m.tall : soft })) }
+    const point = t => shape ? shape(at(t), t) : at(t)
+    return { line: { texture, tile, path: [from, to], ends: [{ at: at(until), way }], follow: { from, way, stops } }, blobs: rs.slice(1).map(([t, r], k) => ({ from: point(rs[k][0]), to: point(t), r: [rs[k][1], r], soft: k ? 0.012 * m.tall : soft })) }
   }
   // Skin under a short sleeve starts a little way in, narrow, so that it never shows through the cloth
   const inner = (tube, from) => {
@@ -298,40 +398,131 @@ export function person({ species = 'human', build = 'average', pose = {}, top = 
   }
   const sew = (texture, body, follow, ends, pieces, extra) => {
     const ys = body.profile.map(([, y]) => y + body.at[1]), most = Math.max(...body.profile.map(([r]) => r)) * Math.max(body.stretch[0], body.stretch[2]) + 0.05 * m.tall + Math.max(0, weight) * 0.07 * m.wide.girth
-    return { shape: 'flesh', sewn: true, double: true, texture, at: [0, 0, 0], cell: 0.03 * m.tall, soft: 0.04 * m.tall, give: 0.028 * m.tall, blobs: [{ from: [0, ys[0], 0], to: [0, ys.at(-1), 0], r: [most, most], body }, ...pieces.flatMap((p, i) => p.blobs.map(q => ({ ...q, line: i + 1 })))], lines: [{ texture, tile: 1, follow: { from: body.at, way: [0, 1, 0], ...follow }, ends: ends.map(e => (e.level ? e : { at: [0, ys.at(e[0]), 0], way: [0, e[1], 0] })) }, ...pieces.map(p => p.line)], ...extra }
+    return { shape: 'flesh', sewn: true, double: true, texture, at: [0, 0, 0], cell: 0.026 * m.tall, soft: 0.04 * m.tall, give: 0.028 * m.tall, blobs: [{ from: [0, ys[0], 0], to: [0, ys.at(-1), 0], r: [most, most], body }, ...pieces.flatMap((p, i) => p.blobs.map(q => ({ ...q, line: i + 1 })))], lines: [{ texture, tile: 0.4, follow: { from: body.at, way: [0, 1, 0], ...follow }, ends: ends.map(e => (e.level ? e : { at: [0, ys.at(e[0]), 0], way: [0, e[1], 0] })) }, ...pieces.map(p => p.line)], ...extra }
   }
+  const profile = armProfile(rig, m)
   const arms = ['r', 'l'].flatMap((n, i) => {
-    const s = i ? 1 : -1, a = b[`upper_${n}`].at, e = b[`fore_${n}`].at, h = b[`hand_${n}`].at, way = h.map((v, k) => (v - a[k]) / Math.hypot(...h.map((q, j) => q - a[j]))), long = m.upper + m.fore, to = t => a.map((v, k) => v + way[k] * long * t), big = w * (1 + muscle * 0.2 + masculine * 0.06), loose = robe ? 1 : 0
+    const s = i ? 1 : -1, a = b[`upper_${n}`].at, e = b[`fore_${n}`].at, h = b[`hand_${n}`].at, way = h.map((v, k) => (v - a[k]) / Math.hypot(...h.map((q, j) => q - a[j]))), long = m.upper + m.fore, to = t => a.map((v, k) => v + way[k] * long * t), loose = robe ? 1 : 0
     const follow = { axis: 'y', stops: [[`upper_${n}`, m.upper - 0.045 * m.arm], [`fore_${n}`, m.upper + 0.045 * m.arm], [`twist_${n}`, m.upper + m.fore * 0.65], [`hand_${n}`, long + 0.01]] }
-    const tube = (texture, end, grown, extra) => limb(texture, a, to(end), 0.05 * big + grown, (end > 0.9 ? 0.0265 * w : end > 0.5 ? 0.04 * big : 0.044 * big) + grown * 1.4 + loose * 0.026, { radii: [[0.25 / end, 0.0475 * big + grown + muscle * 0.006], [0.47 / end, 0.0395 * big + grown + loose * 0.004], [0.56 / end, 0.0395 * big + grown + loose * 0.008], [0.68 / end, 0.0405 * big + grown + loose * 0.012]].filter(([t]) => t < 0.97), sides: 10, follow, ...extra })
-    const bare = sleeves === 'none', end = bare ? 0.99 : sleeves === 'short' ? 0.42 : robe ? 0.97 : 0.95, more = bare ? 0 : 0.005 * m.tall
-    sewing.push(piece({ texture: bare ? flesh : sleeve, tile: bare ? 0.1 : 0.3, from: a, to: to(end), soft: 0.07 * m.tall, stops: follow.stops, radii: [[0, 0.05 * big + more], [0.25, 0.0475 * big + more + muscle * 0.006], [0.47, 0.0395 * big + more + loose * 0.004], [0.56, 0.0395 * big + more + loose * 0.008], [0.68, 0.0405 * big + more + loose * 0.012], [0.97, 0.0265 * w + more * 1.4 + loose * 0.026]].map(([t, r]) => [t / end, r]) }))
-    // Under a short sleeve the skin is one from there to the ends of the fingers. Anywhere else it goes into the cuff
-    const thick = 0.72 + 0.28 * Math.min(1.5, w / m.tall) + masculine * 0.03, radius = t => [[0.3, 0.03], [0.36, 0.0395], [0.47, 0.0395], [0.56, 0.0395], [0.68, 0.0405], [0.8, 0.0345], [0.94, 0.0265 / 0.9]].reduce((r, [at, v], k, all) => (t >= at ? (all[k + 1] ? v + (all[k + 1][1] - v) * Math.min(1, (t - at) / (all[k + 1][0] - at)) : v) : r), 0.03) * (t > 0.9 ? w * 0.9 : big), stops = [0.3, 0.36, 0.47, 0.56, 0.68, 0.8, 0.94, 1.0]
-    const arm = sleeves === 'short' && !gloves ? { path: [a, h], follow: { from: a, way, stops: follow.stops }, blobs: stops.slice(1).map((t, k) => ({ from: to(stops[k]), to: to(t), r: [radius(stops[k]), t === 1 ? 0.021 * m.hands * thick : radius(t)], bone: `fore_${n}`, soft: 0.002 * m.tall })) } : undefined
-    return [...(sleeves === 'short' && gloves ? [inner(tube(flesh, 1, 0, skinned), 0.34)] : []), handSkin(gloves ?? flesh, b, n, { size: m.hands, thick, arm })]
+    const bare = sleeves === 'none', end = bare ? 0.99 : sleeves === 'short' ? 0.42 : robe ? 0.97 : 0.95
+    const more = bare ? 0 : (robe ? .0035 : .002) * m.tall
+    const clothRadius = t => eased(profile, t) + more * (1 + 0.4 * t ** 3) + loose * 0.026 * t ** 2
+    // Interpolate at the actual cuff so a short sleeve ends above the elbow.
+    const radii = profile.filter(([t]) => t < end).map(([t]) => [t / end, clothRadius(t)])
+    radii.push([1, clothRadius(end)])
+    sewing.push(piece({ until: bare ? 0.6 / end : 1, texture: bare ? flesh : sleeve, tile: bare ? 0.1 : 0.3,
+      from: a, to: to(end), soft: (bare ? .063 : robe ? .032 : .018) * m.tall, stops: follow.stops, radii }))
+    if (contour || !bare) {
+      // The lateral cap tapers into the shaft before the biceps peak.
+      // Keep the joint centres and sleeve fitting profile unchanged.
+      for (const [j, blob] of sewing.at(-1).blobs.entries()) {
+        blob.upperArm = { side: s, start: radii[j][0] * (bare ? 1 : end), end: radii[j+1][0] * (bare ? 1 : end),
+          amount: (bare ? 1 : .55) * (contour + robustFrame(rig) * 0.58) * (1 + muscle * 0.25) }
+      }
+    }
+    const thick = 0.8 + 0.2 * Math.min(1.5, w / m.tall) + masculine * 0.03
+    const radius = t => eased(profile, t)
+    const stops = [bare ? 0.54 : 0.37, ...profile.filter(([t]) => t > (bare ? 0.54 : 0.37)).map(([t]) => t)]
+    const underGlove = () => limb(flesh, a, to(1), radius(0), radius(1), {
+      radii: profile.slice(1, -1), sides: 10, follow, ...skinned,
+    })
+    const arm = sleeves !== 'long' && !gloves ? { cuts: [{ at: to(bare ? 0.6 : 0.403), way: way.map(v => -v) }], path: [a, h], follow: { from: a, way, stops: follow.stops }, blobs: stops.slice(1).map((t, k) => ({ from: to(stops[k]), to: to(t), r: [radius(stops[k]), t === 1 ? 0.021 * m.hands * thick : radius(t)], bone: `fore_${n}`, soft: 0.002 * m.tall })) } : undefined
+    return [...(sleeves === 'short' && gloves ? [inner(underGlove(), 0.34)] : []), ...handSkin(gloves ?? flesh, b, n, { size: m.hands, thick, arm, contour, anatomy, nails: !gloves && nails })]
   })
+  const bare = shorts === 'none', { to: end, loose = 0 } = bare ? { to: 1 } : SHORTS[shorts] ?? { to: shorts }, full = end > 0.9, more = bare ? 0 : (loose ? .005 : .0025) * m.tall, stout = w * (1 + muscle * 0.1) * (1 - Math.min(0, masculine) * 0.05)
+  // Share the leg contour with the trouser mesh, boots and drape colliders.
+  const legRadius = t => {
+    const upper = Math.max(0, 1 - (t / 0.51) ** 2)
+    const fullness = 1 + upper * (Math.max(0, weight) * 0.09 - masculine * 0.047)
+    // Reduce the conical sweep into the knee, retaining the lateral calf
+    // peak and a narrower Achilles transition above the ankle.
+    const taper = eased([[0, 0], [0.14, 0.027], [0.28, 0.066], [0.41, 0.028],
+      [0.52, 0.04], [0.61, 0.017], [0.69, -0.016], [0.84, 0.046], [1, 0]], t)
+    const calf = Math.exp(-(((t - 0.69) / 0.105) ** 2))
+    return (1 + robustFrame(rig) * (0.028 + 0.055 * calf)) * eased(LEG, t) * stout * fullness * legShape(anatomy, t, weight, muscle) * (1 - taper * contour)
+  }
+  const thickness = t => legRadius(t) + (t <= end ? more + loose * m.tall * (t / end) ** 3 : 0)
   const walk = tail ? [] : ['r', 'l'].flatMap(n => {
-    const at = b[`thigh_${n}`].at, hip = [at[0], at[1] + 0.04 * m.torso, at[2]], f = b[`foot_${n}`].at, k = m.feet, floor = [f[0], f[1] - m.ankle, f[2] + 0.02 * k], long = hip[1] - f[1], up = 0.04 * m.torso, big = w * (1 + muscle * 0.1) * (1 - Math.min(0, masculine) * 0.05)
+    const at = b[`thigh_${n}`].at, hip = [at[0], at[1] + 0.04 * m.torso, at[2]], f = b[`foot_${n}`].at, k = m.feet, long = hip[1] - f[1], up = 0.04 * m.torso, big = stout
     const follow = { axis: 'y', stops: [['hips', 0], [`thigh_${n}`, up + 0.06 * m.leg], [`thigh_${n}`, up + m.thigh - 0.055 * m.leg], [`shin_${n}`, up + m.thigh + 0.055 * m.leg]] }
     const tube = (texture, end, grown, extra) => limb(texture, hip, hip.map((v, i) => v + (f[i] - v) * end), (0.066 + Math.max(0, weight) * 0.008) * big + grown, (end > 0.9 ? 0.039 : 0.066) * big + grown * 1.5, { radii: [[0.14 / end, 0.08 * big + grown], [0.3 / end, 0.07 * big + grown], [0.46 / end, 0.054 * big + grown], [0.54 / end, 0.05 * big + grown], [0.66 / end, 0.054 * big + grown], [0.82 / end, 0.043 * big + grown]].filter(([t]) => t < 0.97), sides: 12, follow, ...extra })
-    const shoe = boned(`foot_${n}`, [ball(feet, 0.046 * k, [f[0], floor[1] + 0.056 * k, floor[2] - 0.022 * k], { tile: 0.2, stretch: [0.95, 1.1, 1] }), limb(feet, [f[0], floor[1] + 0.05 * k, f[2]], [f[0], floor[1] + 0.13 * k, f[2]], 0.045 * k, 0.047 * k, { tile: 0.2 }), box(feet, [0.088 * k, 0.026 * k, 0.25 * k], [floor[0], floor[1], floor[2] + 0.045 * k], { tile: 0.2, taper: [0.94, 0.97] }), box(feet, [0.08 * k, 0.052 * k, 0.13 * k], [floor[0], floor[1] + 0.02 * k, floor[2] + 0.03 * k], { taper: [0.8, 0.5], tile: 0.2 }), ball(feet, 0.043 * k, [floor[0], floor[1] + 0.03 * k, floor[2] + 0.115 * k], { stretch: [0.98, 0.66, 1.25], tile: 0.2 })])
-    const bare = shorts === 'none', end = bare ? 1 : shorts === 'short' ? 0.46 : 0.985, more = bare ? 0 : 0.005 * m.tall
-    if (!robe) legging.push(piece({ texture: bare ? flesh : legs, tile: bare ? 0.1 : 0.3, from: hip, to: hip.map((v, i) => v + (f[i] - v) * end), soft: 0.03 * m.tall, stops: follow.stops, radii: [[0, (0.066 + Math.max(0, weight) * 0.008) * big + more], [0.14, 0.08 * big + more], [0.3, 0.07 * big + more], [0.46, 0.054 * big + more], [0.54, 0.05 * big + more], [0.66, 0.054 * big + more], [0.82, 0.043 * big + more], [1, 0.039 * big + more * 1.5]].map(([t, r]) => [t / end, r]) }))
-    return [...shoe, ...(robe || shorts === 'short' ? [inner(tube(flesh, 1, -0.004 * m.tall, skinned), 0.4)] : [])]
+    // How thick the leg is, with what is on it, for a boot to go round
+    const girth = t => {
+      const over = robe || !full || bare ? 0 : 0.005 * m.tall
+      return legRadius(t) + over * (t > 0.82 ? 1.5 : 1)
+    }
+    const ankle = anatomy.ankle ?? 0
+    const sweep = t => m.leg * eased([[0, 0], [0.44, 0.003], [0.525, 0.006], [0.575, 0.002],
+      [0.68, -0.014 - 0.005 * (anatomy.calf ?? 0)], [0.83, -0.003], [1, 0]], t)
+    const shod = shoeOf(feet) ? footwear(feet, { at: [f[0], f[1] - m.ankle, f[2]], size: k, k: n === 'l' ? 1 : -1, n, leg: { at: hip, to: f, ankle, r: girth } }) : boned(`foot_${n}`, /^skin_/.test(feet) ? [] : shoe(feet, { at: [f[0], f[1] - m.ankle, f[2]], size: k, k: n === 'l' ? 1 : -1 }))
+    // The skin of the foot is one with that of the leg, as far up as that can be seen. Nothing of it shows in boots and plain shoes under trousers
+    const alone = made => ({ ...made, line: { ...made.line, alone: 0.5 * Math.hypot(...sub(f, hip)) } })
+    const barefoot = /^skin_/.test(feet), seen = barefoot ? { toes: true } : showing(feet), covered = !robe && !bare && full
+    const skin = covered && !barefoot && !(shoeOf(feet)?.open || shoeOf(feet)?.bare) ? [] : footSkin(barefoot ? feet : flesh, n, { at: [f[0], f[1] - m.ankle, f[2]], size: k, nails, anatomy, contour, ...seen, hose, leg: { at: hip, to: f, ankle, sweep: covered || hose || shoeOf(feet)?.shaft ? undefined : sweep, r: t => girth(t) - (covered ? 0.006 * m.tall : 0), from: robe ? 0.42 : covered ? 0.88 : bare ? 0.6 : Math.max(0.12, Math.min(0.6, end - 0.05)), whole: !robe && bare, knee: up + m.thigh, fold: (0.055 + 0.037 * contour) * m.leg } })
+    const cut = hose && bare && hosed(hose, { at: hip, to: f }, n === 'l' ? 1 : -1)
+    if (cut) veils.push({ ...cut, only: hose.top < 0 ? undefined : flesh })
+    if (!robe && bare) legging.push({ ...alone(piece({ until: 0.6, texture: flesh, tile: 0.1, from: hip, to: f, soft: 0.03 * m.tall, stops: follow.stops, radii: [[0, 0.08], [1, 0.08]] })), blobs: [{ from: hip, to: f, r: [0.085 * big, 0.085 * big], section: { start: 0, side: n === 'l' ? 1 : -1, definition: anatomy.kneeDefinition ?? 0 }, swell: Array.from({ length: 33 }, (_, i) => girth(i / 32)), soft: 0.03 * m.tall }] })
+    else if (!robe) {
+      // The thighs sweep forward to the knee, the calf sits behind the shin.
+      // Keep joint weights on the straight bone while moving the surface.
+      const contour = [[0, -0.014], [0.115, -0.021 - (anatomy.seatProjection ?? 0) * 0.011], [0.22, 0.003 - (anatomy.seatProjection ?? 0) * 0.005], [0.44, 0.003], [0.525, 0.009 + 0.003 * (anatomy.kneeDefinition ?? 0)], [0.575, 0.002], [0.68, -0.014], [0.83, -0.003], [1, 0]]
+      const shape = ([x, y, z], t) => {
+        const u = Math.min(1, t * end), root = Math.max(0, 1 - u / 0.14)
+        const inner = (n === 'l' ? -1 : 1) * 0.003 * m.leg * Math.max(0, 1 - Math.abs(u - 0.465) / 0.06)
+        return [inner + x * (1 - 0.27 * root + 0.046 * Math.max(0, 1 - Math.abs(u - 0.115) / 0.11)), y - (0.058 * root + 0.035 * Math.max(0, 1 - u / 0.3)) * m.leg, z + eased(contour, u) * m.leg * Math.min(1, Math.max(0, (end - u) / 0.12))]
+      }
+      const leg = piece({ texture: legs, tile: 0.3, from: hip, to: hip.map((v, i) => v + (f[i] - v) * end), soft: 0.03 * m.tall,
+        shape, stops: follow.stops, radii: LEG.map(([t]) => [t / end, thickness(Math.min(t, end)) * (t === 0 ? 0.68 : 1)]) })
+      for (const [j, blob] of leg.blobs.entries()) {
+        const upper = Math.max(0, 1 - LEG[j][0] / 0.5)
+        // Fitted cloth follows the same landmarks with reduced relief.
+        // Leave the pelvic join and loose garments clear.
+        if (j > 0 && loose < 0.01) {
+          blob.section = { start: LEG[j][0], end: Math.min(end, LEG[j + 1][0]),
+            side: n === 'l' ? 1 : -1, definition: anatomy.kneeDefinition ?? 0, strength: 0.52 }
+        }
+        blob.flat = [1 - 0.08 * upper, 1 - upper * 0.19, 1.035 + upper * 0.078]
+      }
+      legging.push(leg)
+    }
+    return [...shod, ...skin].map(p => ({ ...p, toes: toesOf(rig, b) }))
   })
   const { low, wide, stretch, slim, chin, thick, deep, bumps, brink, opened, profile: trunkProfile } = trunkOf(rig), neckline = { level: brink }, close = { x: [-0.085 * m.tall, 0.085 * m.tall, 0.5], z: [-0.02 * m.tall, 0.09 * m.tall, 0.6] }
+  const swirl = robe || tail ? null : skirtOf(skirt), cut = swirl && cutFor(rig, { ...swirl, hem: hem ?? swirl.hem }, { leg: thickness, up: 0.04 * m.torso })
+  if (cut) rig.cloth = cut
   const trunkStops = y => ({ axis: 'y', stops: [['hips', y + 0.04 * m.torso], ['chest', y + 0.25 * m.torso]] })
   const trunk = robe
     ? [sew(robe, { at: [0, m.hip, 0], stretch, bumps, profile: opened([...[[0.25, 0.965], [0.24, 0.8], [0.23, 0.68], [0.222, 0.58], [0.214, 0.5], [0.206, 0.42], [0.193, 0.3], [0.179, 0.2], [0.167, 0.1]].map(([r0, y]) => [r0, -y * (m.hip / m.torso)]), ...TRUNK.slice(1).map(([r0, y]) => [r0 + (y > 0.5 ? 0.004 : 0.011) + Math.max(0, 0.06 - y) * 0.2, y])].map(([r0, y]) => [r0 * wide(y) * slim, y * m.torso])) }, { split: 0.13 * low, stops: [['shin_', -m.thigh - 0.09 * m.leg], ['thigh_', -m.thigh + 0.07 * m.leg], ['thigh_', -0.17 * m.leg], ['hips', 0.02 * m.torso], ...trunkStops(0).stops] }, [[0, -1], neckline], sewing, { fine: { ...close, y: [0, m.hip - 0.1 * m.torso, 2] } })]
-    : [sew(top, { at: [0, m.hip, 0], stretch, bumps, profile: trunkProfile }, trunkStops(0), [[0, -1], neckline], sewing, { fine: close }), !tail && sew(shorts === 'none' ? flesh : legs, { at: [0, m.hip, 0], stretch, bumps, profile: PELVIS.map(([r0, y]) => [r0 * low * slim * (1 - Math.max(0, weight) * (y > 0 ? 0.16 : 0.07)), y * m.torso]) }, { stops: [['hips', 0]] }, [[-1, 1]], legging, { fine: { x: [-0.06 * m.tall, 0.06 * m.tall, 0.45] } }), skirt && lathe(skirt, [[0.2 + hem * 0.12, -hem * m.leg], [0.19 + hem * 0.085, -hem * 0.75 * m.leg], [0.18 + hem * 0.05, -hem * 0.5 * m.leg], [0.17 + hem * 0.02, -hem * 0.25 * m.leg], [0.158, 0], [0.142, 0.07 * m.torso]].map(([r0, y]) => [r0 * low * slim, y]), [0, m.hip, 0], { bone: 'hips', sides: 24, stretch, bumps, open: 'both', double: true, tile: 0.4, follow: { axis: 'y', split: 0.13 * low, stops: [...(hem > 0.45 ? [['shin_', -m.thigh - 0.09 * m.leg], ['thigh_', -m.thigh + 0.07 * m.leg]] : []), ['thigh_', -0.17 * m.leg], ['hips', 0.02 * m.torso]] } })]
+    : [sew(top, { at: [0, m.hip, 0], stretch, bumps, profile: trunkProfile }, trunkStops(0), [[0, -1], neckline], sewing, { fine: close }), !tail && sew(shorts === 'none' ? under : legs, { at: [0, m.hip, 0], stretch, bumps, profile: PELVIS.map(([r0, y]) => [r0 * low * slim * (1 - Math.max(0, weight) * (y > 0 ? 0.09 : 0.02)), y * m.torso]) }, { stops: [['hips', 0]] }, [[-1, 1]], legging, { ...(shorts === 'none' && { cell: 0.017 * m.tall, cuts: veils }), fine: { x: [-0.06 * m.tall, 0.06 * m.tall, 0.45] } }), cut && { shape: 'skirt', texture: swirl.texture, at: [0, 0, 0], tile: 0.4, double: true, cut, follow: { axis: 'y', split: 0.13 * low, stops: [...(cut.long > 0.45 * m.leg ? [['shin_', m.hip - m.thigh - 0.09 * m.leg], ['thigh_', m.hip - m.thigh + 0.07 * m.leg]] : []), ['thigh_', m.hip - 0.17 * m.leg], ['hips', m.hip + 0.02 * m.torso]] } }]
   const base = b.chest.at[1] + 0.35 * m.torso
   // The neck is of one skin with the head, so it is given as the head sees it
   const throat = { r: thick / chin.size, low: [(base - chin.at[1]) / chin.size, (-0.018 * m.tall - chin.at[2]) / chin.size, deep / chin.size, (thick * 1.65) / chin.size] }
   const neck = [collar && lathe(collar, [[0.08 * m.tall, 0], [0.066 * m.tall, 0.05 * m.tall]], [0, b.chest.at[1] + 0.4 * m.torso, 0], { bone: 'chest', sides: 14, open: 'both', double: true, tile: 0.3 })]
   // Species and build show in the face too
-  const own = { ...shapeOf(look.face) }, face = { ...plus(typeof species === 'string' ? BONES[species] ?? {} : {}, own), masculine: Math.max(-1, Math.min(1.2, (own.masculine ?? 0) + (BONES[species]?.masculine ?? 0))), weight: Math.max(-1, Math.min(1.2, (own.weight ?? 0) + weight * 0.6 + (BONES[species]?.weight ?? 0) * 0.5)) }
+  const face = facialShape(species, look.face, weight, anatomy)
+  if (rig.lifeStage === 'child') {
+    Object.assign(face, plus(face, BONES.child), { masculine: rig.masculine })
+  } else if (rig.lifeStage === 'adolescent') {
+    Object.assign(face, plus(face, { age: -0.35, brow: -0.18, chin: -0.15 }), { masculine: rig.masculine })
+  } else if (rig.lifeStage === 'older') {
+    face.age = Math.max(0.85, face.age ?? 0)
+    look.marks ??= ['wrinkles_brow', 'wrinkles_mouth']
+  }
   const bones = skullBumps(face)
-  const parts = [...walk, ...trunk, ...arms, ...neck, ...(worn.some(g => g.covers === 'all') ? [] : fixed(head({ ...look, face, neck: throat, pressed: worn.some(g => g.covers === 'hair') ? 'hood' : hat }), chin)), ...worn.flatMap(g => fixed(g.seated ? g.parts.map(p => ({ ...p, at: p.at.map((v, i) => v + nudge(g.seated, bones)[i]) })) : g.parts, onBack(g) ? stowed(rig, g, b) : seated(rig, g.mount, b))), ...worn.flatMap(g => slung(rig, onBack(g) ? { slings: [BALDRIC] } : g, seated(rig, g.mount, b)))].filter(Boolean)
+  const fitFace = g => {
+    const shift = nudge(g.seated, bones)
+    // Tusk roots travel with the lower dental arch.
+    if (face.jawAdvance && g.seated[1] < 0.05) {
+      const sample = facialSurface({ shape: face, nose: NOSE[look.nose ?? 'straight'] })
+      const anchor = sample(21, 0.04, g.seated)
+      // The tusk elbow is 77 mm forward in the authored part. Keep
+      // the lower root buried, with just the elbow clearing the lip.
+      shift[2] = anchor[2] - 0.077 + 0.002
+      shift[1] = anchor[1] - 0.04 - 0.007
+    }
+    return g.parts.map(p => ({ ...p, at: p.at.map((v, i) => v + shift[i]) }))
+  }
+  const parts = [...trunk, ...walk, ...arms, ...neck, ...(worn.some(g => g.covers === 'all') ? [] : fixed(head({ ...look, face, neck: throat, pressed: worn.some(g => g.covers === 'hair') ? 'hood' : hat }), chin)), ...worn.flatMap(g => fixed(g.seated ? fitFace(g) : g.parts, onBack(g) ? stowed(rig, g, b) : seated(rig, g.mount, b))), ...worn.flatMap(g => slung(rig, onBack(g) ? { slings: [BALDRIC] } : g, seated(rig, g.mount, b)))].filter(Boolean)
+  if (rig.humanProfile) rig.retarget = retargetProfile(rig, bind, measure, given.retarget)
   return { parts: tail ? [...parts, ...tail(b, m)] : parts, rig }
 }

@@ -9,6 +9,7 @@ import { downtown } from './kit/downtown.mjs'
 import { highstreet } from './kit/highstreet.mjs'
 import { musicRoom } from './kit/music.mjs'
 import { networkRoom } from './kit/network.mjs'
+import { computerRoom } from './kit/workshop.mjs'
 
 const props = JSON.parse(readFileSync(new URL('../src/props.json', import.meta.url)))
 const put = (prop, x, z, turn = 0, y = 0, scale) => ({ prop, at: [x, y, z], ...(turn && { turn: [0, turn, 0] }), ...(scale && { scale }) })
@@ -58,6 +59,7 @@ const places = {
 
   ...musicRoom({ put, lamp, glow }),
   ...networkRoom({ put, lamp }),
+  ...computerRoom({ put, lamp, glow }),
 
   supermarket: {
     title: 'Small supermarket', eye: [-3.7, 1.85, 6.3], look: [0.7, 0.95, -1.6], fov: 70, detail: 0.5,
@@ -318,14 +320,14 @@ places.reef.props.find(s => s.prop === 'merfolk').play = { move: 'undulate', moo
 for (const part of places.street.parts) if (/^(facade_|shopfront)/.test(part.texture)) part.when = 'dark'
 for (const l of places.street.lamps) l.when = 'dark'
 
-const city = downtown({ put })
+const city = downtown({ put }), built = buildings(props)
 
-// What sits in something has its place from that
-for (const place of Object.values(places)) {
+// What sits in something, or is plugged straight into it, has its place from that
+for (const place of [...Object.values(places), ...Object.values(built)]) {
   if (!place.props?.some(s => s.in)) continue
   const { wiring, problems } = wired(place, props)
   if (problems.length) throw new Error(problems.join('\n'))
   const near = v => v.map(n => +n.toFixed(5))
-  place.props = place.props.map(s => (s.in ? { prop: s.prop, at: near(wiring.item(s.id).at), turn: near(wiring.item(s.id).turn ?? [0, 0, 0]), ...s } : s))
+  place.props = place.props.map(s => (s.in || props[s.prop].ports?.some(p => p.tip) ? { prop: s.prop, at: near(wiring.item(s.id).at), turn: near(wiring.item(s.id).turn ?? [0, 0, 0]), ...(s.in ? s : { id: s.id }) } : s))
 }
-writeRecipes('places', Object.fromEntries([...Object.entries(places).flatMap(([name, place]) => (name === 'street' ? [[name, place], ['city', city], ['highstreet', highstreet()]] : [[name, place]])), ...Object.entries(buildings())]))
+writeRecipes('places', Object.fromEntries([...Object.entries(places).flatMap(([name, place]) => (name === 'street' ? [[name, place], ['city', city], ['highstreet', highstreet()]] : [[name, place]])), ...Object.entries(built)]))

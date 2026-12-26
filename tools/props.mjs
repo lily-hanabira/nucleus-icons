@@ -19,6 +19,17 @@ import { vehicles } from './kit/vehicles.mjs'
 import { instruments } from './kit/instruments.mjs'
 import { weighed } from './kit/weights.mjs'
 import { wiring } from './kit/wiring.mjs'
+import { computers } from './kit/computers.mjs'
+import { atelier } from './kit/atelier.mjs'
+import { blisters } from './kit/blisters.mjs'
+import { laptops } from './kit/laptops.mjs'
+import { peripherals } from './kit/peripherals.mjs'
+import { variants } from './kit/variants.mjs'
+import { bench } from './kit/bench.mjs'
+import { retail } from './kit/retail.mjs'
+import { books } from './kit/books.mjs'
+import { village } from './kit/village.mjs'
+import { furniture, handedOff } from './kit/furniture.mjs'
 
 const props = {}
 let group = ''
@@ -231,6 +242,16 @@ fronts({ kind, prop, props })
 fittings({ kind, prop, props })
 instruments({ kind, prop, rigged })
 wiring({ kind, prop, props })
+computers({ kind, prop, props })
+atelier({ kind, prop, props })
+blisters({ kind, prop, rigged, props })
+laptops({ kind, rigged, props })
+peripherals({ kind, prop, props })
+variants(props)
+bench({ kind, prop, rigged, props })
+retail({ kind, prop, rigged, props })
+books({ props })
+handedOff(village({ props, handoff: furniture({ props }) }))
 
 weighed(props)
 writeRecipes('props', props)

@@ -34,7 +34,8 @@ Running the build compiles every icon into a release in `dist/`:
 | `nucleus-sprites.json` | Frame size, count, speed, blend mode and anchor of each sprite |
 | `nucleus-atmospheres.json` | Light, air, weather and matching art for each region |
 | `nucleus-prop-<name>.obj` | A model of each world kit prop, with its textures in `nucleus-kit.mtl` |
-| `nucleus-props.json` | Recipe, size, bones and textures of each prop, and every move and action |
+| `nucleus-gear-<name>.obj` | A model of each weapon, shield and tool for the hands, with the same materials |
+| `nucleus-props.json` | Recipe, size, bones and textures of each prop, every move and action, weapons, armour and clothes, and the words to find them by |
 | `nucleus-places.json` | Whole interiors and streets made of props, with lights and a first view |
 | `LICENSE` | The licence for the artwork and tooling |
 
@@ -216,13 +217,16 @@ repeats a texture, and the page where you copy cells yourself.
 | cereal | cereal_bran_flakes, cereal_chocolate_puffs, cereal_frosted_flakes, cereal_granola, cereal_malted_wheats, cereal_muesli, cereal_rainbow_mix, cereal_strawberry_rice_flakes, cereal_sugary_puffs, cereal_wheat_biscuits |
 | chilled | cut_sirloin, dessert_custard, dessert_trifle, food_bacon_smoked, food_bacon_unsmoked, food_mince, pancake, pancake_edge, pot_custard, pot_lid_custard, pot_lid_trifle, pot_trifle, sausage_raw, sign_chilled, yoghurt_cherry, yoghurt_greek_honey, yoghurt_lid_cherry, yoghurt_lid_greek_honey, yoghurt_lid_mango, yoghurt_lid_peach, yoghurt_lid_strawberry, yoghurt_lid_vanilla, yoghurt_mango, yoghurt_peach, yoghurt_sleeve_greek_honey, yoghurt_sleeve_mixed, yoghurt_sleeve_vanilla, yoghurt_strawberry, yoghurt_tub_lid_plain, yoghurt_tub_lid_vanilla, yoghurt_tub_plain, yoghurt_tub_vanilla, yoghurt_vanilla |
 | cliff | cliff_edge_granite, cliff_edge_ice, cliff_edge_limestone, cliff_edge_mossy, cliff_edge_red, cliff_edge_sandstone, cliff_edge_sheer |
+| computing | card_audio_cover, card_back_white, card_backplate, card_flash_cover, card_robot, card_shroud, case_acrylic, case_black, case_glass, case_silver, case_steel, chip_plain, circuit_black, circuit_blue, circuit_green, circuit_red, connector_pins, contacts_gold, cooling_fins, cooling_fins_black, drive_front_beige, drive_front_black, drive_label_disk, drive_label_disk_4tb, drive_label_disk_80gb, drive_label_optical, drive_label_solid, drive_label_solid_4tb, drive_label_stick, drive_label_stick_1tb, fan_blades_black, fan_blades_clear, fan_blades_white, fan_frame_black, fan_frame_grey, fan_frame_white, fan_guard, fan_ring_dark, fan_ring_lit, floppy_front, keys_beige, keys_lit, light_strip_dark, light_strip_lit, memory_chips_black, memory_chips_green, motherboard_black, motherboard_green, motherboard_white, processor_2300, processor_500, processor_66, processor_900, processor_dual, processor_lid, processor_six, psu_label_1000, psu_label_550, psu_label_black, psu_label_grey, psu_label_server, steel_honeycomb |
 | cosmos | cluster_globular, cluster_open, galaxies_merging, galaxy_barred, galaxy_edge, galaxy_elliptical, galaxy_flocculent, galaxy_irregular, galaxy_pinwheel, galaxy_ring, galaxy_spiral, nebula_butterfly, nebula_dark, nebula_emission, nebula_pillars, nebula_planetary, nebula_reflection, nebula_remnant, stars_cluster, stars_dense, stars_sparse |
 | court | court_lines, hopscotch |
 | crisps | crisps_cheese_onion, crisps_nacho_cheese, crisps_prawn_cocktail, crisps_ready_salted, crisps_salt_vinegar, crisps_seaweed, crisps_smoky_bacon, crisps_sweet_chilli |
 | cutout | fence_iron, fence_wood, lace, lattice_wood, leaves_open, leaves_open_autumn, leaves_open_blossom, leaves_open_pine, mesh_chainlink, mesh_grate, mesh_perforated, net_rope, vines |
 | decor | banner, clock_face, painting_landscape, painting_portrait, poster, scroll_hanging |
 | dirt | clay, dirt, dirt_2, dirt_farmland, dirt_farmland_crops, dirt_farmland_wet, dirt_grassy, dirt_path, mud, mud_cracked, peat |
+| display | desktop_aqua, desktop_classic, desktop_console, desktop_game, desktop_meadow, desktop_office, desktop_silk, desktop_studio, desktop_workstation, screen_no_signal, screen_off_lcd, screen_off_tube |
 | door | door_bulkhead, door_fusuma, door_glazed, door_green, door_iron_bound, door_lift, door_oak, door_plank, door_red, door_roller, door_white, shutter_louvre |
+| dress | crepe_black, crepe_blush, crepe_green, crepe_ivory, crepe_lilac, crepe_mustard, crepe_navy, crepe_red, ditsy_black, ditsy_cream, ditsy_navy, ditsy_pink, gingham_black, gingham_blue, gingham_pink, satin_emerald, satin_rose, tartan_green, tartan_grey, tartan_red |
 | drink | drink_apple_juice, drink_cherry, drink_cola, drink_energy, drink_ginger_beer, drink_grape, drink_iced_tea, drink_label_apple_juice, drink_label_cherry, drink_label_cola, drink_label_energy, drink_label_ginger_beer, drink_label_grape, drink_label_iced_tea, drink_label_lemon_lime, drink_label_orange, drink_label_water, drink_lemon_lime, drink_orange, drink_water, sign_cold_drinks |
 | drive | beam_blue, beam_green, beam_orange, beam_red, beam_violet, blast_fire, blast_plasma, engine_bell, engine_blue, engine_green, engine_grille, engine_orange, engine_red, engine_violet, flare, jump_portal, missile_body, plasma, plume_blue, plume_green, plume_orange, plume_red, plume_violet, shield_blue, shield_green, shield_orange, shield_red, shield_violet, warp_tunnel |
 | everyday | barbecue_sauce, batteries, bin_bags, biscuits_chocolate, biscuits_oat, bleach, brown_sauce, bun_crossed, bun_seeded, burger_buns, butter, cheddar, cheese_cheddar, coffee, croissants, crumpet, crumpets, crust, dishwasher_tablets, egg_shell, eggs_label, hot_cross_buns, ice_cream_chocolate, ice_cream_lid_chocolate, ice_cream_lid_strawberry, ice_cream_lid_vanilla, ice_cream_strawberry, ice_cream_vanilla, icing_chocolate, icing_pink, ketchup, kibble_cat, kibble_dog, kitchen_roll, loaf_white, loaf_wholemeal, mayonnaise, milk_semi, milk_skimmed, milk_whole, mustard, nappies, oil_sunflower, pastry, salad_cream, shampoo, shower_gel, soap, soy_sauce, tea, tissue_roll, tissue_roll_end, tissues, toilet_roll, toothpaste, vinegar, washing_powder, washing_up_liquid |
@@ -231,6 +235,7 @@ repeats a texture, and the page where you copy cells yourself.
 | fabric | brocade_gold, burlap, canvas, carpet_red, curtain_cream, curtain_green, curtain_red, cushion_green, cushion_leather, cushion_red, cushion_velvet_blue, denim, duvet_blue, duvet_white, felt_green, fur, gingham_red, knit, leather, mattress_ticking, noren_indigo, pillow_linen, quilt_patchwork, rope_coil, scales, seigaiha, silk, tartan, towel, velcro_hook, velcro_loop, velvet_blue, velvet_green, velvet_red, wool |
 | face | eye_amber, eye_bird, eye_blind, eye_blue, eye_brown, eye_cat, eye_cat_blue, eye_cat_gold, eye_cat_green, eye_dark, eye_demon, eye_fish, eye_goat, eye_gold, eye_green, eye_insect, eye_owl, eye_pale, eye_snake, face_cat_black, face_cat_ginger, face_cat_tabby, face_cow, face_cow_brown, face_dog, face_dog_black, face_fox, face_husky, face_pig, face_sheep, face_skull |
 | feature | brows_angry, brows_arched, brows_raised, brows_soft, brows_straight, brows_thick, brows_thin, brows_worried, mark_blush, mark_bruise, mark_burn, mark_complexion, mark_contour, mark_dimples, mark_dirt, mark_eyeshadow, mark_freckles, mark_gills, mark_kohl, mark_mole, mark_scales, mark_scar_cheek, mark_scar_eye, mark_spots, mark_tattoo, mark_vitiligo, mark_warpaint, mark_wrinkles_brow, mark_wrinkles_eyes, mark_wrinkles_mouth, mouth_berry, mouth_fangs, mouth_frown, mouth_full, mouth_grin, mouth_laugh, mouth_pink, mouth_red, mouth_rest, mouth_say_ah, mouth_say_ee, mouth_say_m, mouth_say_oh, mouth_smile, mouth_smirk, mouth_teeth, mouth_thin, wear_eyepatch, wear_mask |
+| finish | acrylic_clear, aluminium_blue, aluminium_coral, aluminium_gold, aluminium_graphite, aluminium_lilac, aluminium_sage, aluminium_silver, emblem_silver, keys_slim_black, keys_slim_white, lattice_silver, pearl_white, piano_black, shell_grape, shell_tangerine, shell_teal |
 | fitting | dartboard, door_vault, dryer_front, jukebox_front, lockers_school, oven_front, pegboard_tools, screen_cartoon, screen_match, screen_nature, shelf_files, shelf_gadgets, shelf_medicine, shelf_spirits, washer_front |
 | flesh | cut_ham, cut_raw, cut_roasted, flesh_bacon, flesh_brain, flesh_fat, flesh_fish, flesh_grilled, flesh_gum, flesh_guts, flesh_marbled, flesh_muscle, flesh_nostril, flesh_organ, flesh_poultry, flesh_raw, flesh_roasted, flesh_rotten, flesh_sausage, flesh_tongue |
 | floor | carpet_office, carpet_ornate, lino_check, lino_speckled, marble_checker, marble_inlay, mosaic_roman, parquet_herringbone, rubber_studs, tatami, tatami_edge, terrazzo, tile_encaustic, tile_hexagon, vinyl_plank, vinyl_tile |
@@ -241,6 +246,8 @@ repeats a texture, and the page where you copy cells yourself.
 | hair | hair_auburn, hair_black, hair_blonde, hair_blue, hair_braided, hair_brown, hair_curly_black, hair_curly_brown, hair_grey, hair_pink, hair_strands, hair_white |
 | haircut | beard_full, beard_goatee, beard_handlebar, beard_moustache, beard_short, beard_sideburns, beard_stubble, haircut_balding, haircut_bob, haircut_cropped, haircut_fringe, haircut_long, haircut_parted, haircut_receding, haircut_tonsure, haircut_undercut, haircut_widows_peak |
 | hearth | anvil_iron, broom_bristles, brush_bristles, firebrick, forge_coals, iron_cast, iron_wrought, metal_hot, pot_clay, pot_copper, pot_iron, soot |
+| hosiery | fishnet_black, fishnet_red, fishnet_white, fishnet_wide, lace_black, lace_white, sock_argyle, sock_bee, sock_black, sock_candy, sock_cream, sock_grey, sock_navy, sock_pink, sock_red, sock_striped, sock_white, tights_black, tights_bronze, tights_diamond, tights_dotted, tights_floral, tights_green, tights_grey, tights_hearts, tights_lilac, tights_mustard, tights_navy, tights_nude, tights_pink, tights_plum, tights_red, tights_sheer_black, tights_sheer_grey, tights_sheer_white, tights_striped, tights_tan, tights_teal, tights_white |
+| relic | bark_smooth, bark_smooth_emissive, bark_smooth_height, bark_smooth_roughness, bone_polished, bone_polished_emissive, bone_polished_height, bone_polished_roughness, crystal_ember, crystal_ember_emissive, crystal_ember_height, crystal_ember_roughness, crystal_frost, crystal_frost_emissive, crystal_frost_height, crystal_frost_roughness, crystal_moon, crystal_moon_emissive, crystal_moon_height, crystal_moon_roughness, crystal_sap, crystal_sap_emissive, crystal_sap_height, crystal_sap_roughness, crystal_soul, crystal_soul_emissive, crystal_soul_height, crystal_soul_roughness, crystal_spirit, crystal_spirit_emissive, crystal_spirit_height, crystal_spirit_roughness, crystal_storm, crystal_storm_emissive, crystal_storm_height, crystal_storm_roughness, crystal_sun, crystal_sun_emissive, crystal_sun_height, crystal_sun_roughness, crystal_tide, crystal_tide_emissive, crystal_tide_height, crystal_tide_roughness, enamel_blue, enamel_blue_emissive, enamel_blue_height, enamel_blue_roughness, enamel_green, enamel_green_emissive, enamel_green_height, enamel_green_roughness, enamel_pearl, enamel_pearl_emissive, enamel_pearl_height, enamel_pearl_roughness, enamel_red, enamel_red_emissive, enamel_red_height, enamel_red_roughness, enamel_teal, enamel_teal_emissive, enamel_teal_height, enamel_teal_roughness, engraved_earth, engraved_earth_emissive, engraved_earth_height, engraved_earth_metalness, engraved_earth_roughness, engraved_ember, engraved_ember_emissive, engraved_ember_height, engraved_ember_metalness, engraved_ember_roughness, engraved_frost, engraved_frost_emissive, engraved_frost_height, engraved_frost_metalness, engraved_frost_roughness, engraved_soul, engraved_soul_emissive, engraved_soul_height, engraved_soul_metalness, engraved_soul_roughness, engraved_storm, engraved_storm_emissive, engraved_storm_height, engraved_storm_metalness, engraved_storm_roughness, engraved_tide, engraved_tide_emissive, engraved_tide_height, engraved_tide_metalness, engraved_tide_roughness, engraved_vine, engraved_vine_emissive, engraved_vine_gold, engraved_vine_gold_emissive, engraved_vine_gold_height, engraved_vine_gold_metalness, engraved_vine_gold_roughness, engraved_vine_height, engraved_vine_metalness, engraved_vine_roughness, flame_ember, flame_ember_emissive, flame_ember_height, flame_ember_roughness, flame_soul, flame_soul_emissive, flame_soul_height, flame_soul_roughness, gold_polished, gold_polished_emissive, gold_polished_height, gold_polished_roughness, horn_polished, horn_polished_emissive, horn_polished_height, horn_polished_roughness, lacquer_ash, lacquer_ash_emissive, lacquer_ash_height, lacquer_ash_roughness, lacquer_heart, lacquer_heart_emissive, lacquer_heart_height, lacquer_heart_roughness, lacquer_night, lacquer_night_emissive, lacquer_night_height, lacquer_night_roughness, lacquer_pale, lacquer_pale_emissive, lacquer_pale_height, lacquer_pale_roughness, leaf_gold, leaf_gold_emissive, leaf_gold_height, leaf_gold_roughness, leaf_silver, leaf_silver_emissive, leaf_silver_height, leaf_silver_roughness, leaf_spring, leaf_spring_emissive, leaf_spring_height, leaf_spring_roughness, leather_cream, leather_cream_emissive, leather_cream_height, leather_cream_roughness, leather_moss, leather_moss_emissive, leather_moss_height, leather_moss_roughness, leather_night, leather_night_emissive, leather_night_height, leather_night_roughness, moonsteel_polished, moonsteel_polished_emissive, moonsteel_polished_height, moonsteel_polished_roughness, nightsteel_polished, nightsteel_polished_emissive, nightsteel_polished_height, nightsteel_polished_roughness, quill_blue, quill_blue_emissive, quill_blue_height, quill_blue_roughness, quill_red, quill_red_emissive, quill_red_height, quill_red_roughness, quill_white, quill_white_emissive, quill_white_height, quill_white_roughness, rose_gold_polished, rose_gold_polished_emissive, rose_gold_polished_height, rose_gold_polished_roughness, silver_polished, silver_polished_emissive, silver_polished_height, silver_polished_roughness, steel_polished, steel_polished_emissive, steel_polished_height, steel_polished_roughness |
 | hull | decal_breach, decal_chevrons, decal_scorch, hull_ancient, hull_armour, hull_armour_reactive, hull_bio, hull_blue, hull_dark, hull_decks, hull_decks_dark, hull_decks_gold, hull_gold, hull_greeble, hull_greeble_dark, hull_green, hull_grey, hull_hex, hull_hex_lit, hull_jade, hull_liquid, hull_red, hull_ribbed, hull_rust, hull_scorched, hull_slate, hull_stealth, hull_tiles_black, hull_tiles_white, hull_trench, hull_vents, hull_violet, hull_white, hull_windows, hull_windows_blue, hull_yellow, insignia_fang, insignia_orbit, insignia_star, insignia_wing, panel_lines, trim_conduit_blue, trim_conduit_green, trim_conduit_orange, trim_conduit_red, trim_conduit_violet, trim_docking_lights, trim_hull, trim_lights, trim_pipes |
 | jar | jar_chocolate_spread, jar_creamy_sauce, jar_curry_sauce, jar_fill_chocolate_spread, jar_fill_creamy_sauce, jar_fill_curry_sauce, jar_fill_gherkins, jar_fill_honey, jar_fill_marmalade, jar_fill_peanut_butter, jar_fill_pesto, jar_fill_salsa, jar_fill_strawberry_jam, jar_fill_sweet_sour, jar_fill_tomato_sauce, jar_gherkins, jar_glass, jar_honey, jar_marmalade, jar_peanut_butter, jar_pesto, jar_salsa, jar_strawberry_jam, jar_sweet_sour, jar_tomato_sauce |
 | jewel | coins_gold, filigree_gold, gem_amethyst, gem_diamond, gem_emerald, gem_ruby, gem_sapphire, gem_topaz, gold_hammered, jade, lapis, malachite, mother_of_pearl, opal, pearl, silver_engraved, turquoise |
@@ -249,11 +256,14 @@ repeats a texture, and the page where you copy cells yourself.
 | lips | lips_bare, lips_berry, lips_pink, lips_red, teeth_row |
 | liquid | lava, lava_crust, slime, water, water_deep, water_river, water_shallow, water_swamp |
 | livery | livery_hoppit, livery_melfood, livery_nucleus, livery_overmoor, livery_plain, livery_vorp |
+| media | blister_clear, card_back, card_cat5_1m, card_cat5_3m, card_cat7_1m, card_cat7_3m, card_cat7_5m, card_flash_128mb, card_flash_16gb, card_flash_256gb, card_flash_256mb, card_flash_512mb, card_flash_64gb, disc_cdr, disc_cdr_under, disc_dvdr, disc_dvdr_under, disc_stack, insert_cdr, insert_dvdr, insert_notes, shrink_wrap, tag_flash_128mb, tag_flash_16gb, tag_flash_256gb, tag_flash_256mb, tag_flash_512mb, tag_flash_64gb, wrap_cdr, wrap_dvdr |
 | melfood | bag_brown_sugar, bag_flour, bag_salt, bag_sugar, dry_brown_rice, dry_couscous, dry_fusilli, dry_penne, dry_spaghetti, dry_white_rice, food_beef_onion, food_carbonara, food_korma, food_lasagne, food_mash, food_pilau, food_tiramisu, juice_apple, juice_grapefruit, juice_orange, meal_beef_onion_mash, meal_carbonara, meal_chicken_korma, meal_film, meal_lasagne, meal_tiramisu, pizza_box_feta_pepper_mushroom, pizza_box_hawaiian, pizza_box_margherita, pizza_box_meat_feast, pizza_feta_pepper_mushroom, pizza_hawaiian, pizza_margherita, pizza_meat_feast, spice_basil, spice_black_pepper, spice_chilli_powder, spice_cinnamon, spice_cumin, spice_curry_powder, spice_fill_basil, spice_fill_black_pepper, spice_fill_chilli_powder, spice_fill_cinnamon, spice_fill_cumin, spice_fill_curry_powder, spice_fill_garlic_powder, spice_fill_ginger, spice_fill_mixed_herbs, spice_fill_nutmeg, spice_fill_paprika, spice_fill_poppy_seed, spice_fill_red_pepper, spice_fill_rosemary, spice_fill_salt, spice_fill_sea_salt, spice_garlic_powder, spice_ginger, spice_mixed_herbs, spice_nutmeg, spice_paprika, spice_poppy_seed, spice_red_pepper, spice_rosemary, spice_salt, spice_sea_salt |
 | metal | metal_brushed, metal_copper, metal_corrugated, metal_gold, metal_grate, metal_plate, metal_plate_dark, metal_rust, metal_tread |
 | mineral | crystal_amethyst, crystal_ice, ore_coal, ore_copper, ore_emerald, ore_gold, ore_iron, ore_ruby, ore_sapphire, salt |
 | moon | moon_cratered, moon_frost, moon_grey, moon_haze, moon_ice, moon_red, moon_sulphur, moon_two_faced |
+| nail | nail_bare, nail_dark, nail_red |
 | orbit | air_blue, air_green, air_orange, air_red, air_teal, air_violet, air_white, aurora_polar, caps_ice, clouds_ash, clouds_cyclones, clouds_dust, clouds_heavy, clouds_scattered, clouds_toxic, clouds_violet, clouds_wisps, cracks_lava, craters, lights_colonies, lights_earth, rings_dust, rings_faint, rings_fire, rings_ice, rings_rock, rings_violet |
+| packaging | box_back_card_audio, box_back_card_flash, box_back_card_modem, box_back_card_network, box_back_cooler_stock, box_back_cooler_tower, box_back_cooler_white, box_back_drive_dvd, box_back_drive_external, box_back_drive_hdd_35, box_back_drive_hdd_4tb, box_back_drive_hdd_80gb, box_back_drive_nvme, box_back_drive_nvme_1tb, box_back_drive_ssd_25, box_back_drive_ssd_4tb, box_back_gamepad_black, box_back_gamepad_grey, box_back_gamepad_red, box_back_gamepad_white, box_back_graphics_2d, box_back_graphics_accelerator, box_back_graphics_blower, box_back_graphics_flagship, box_back_graphics_gaming, box_back_graphics_passive, box_back_graphics_pink, box_back_graphics_red, box_back_graphics_robot, box_back_graphics_silver, box_back_graphics_single, box_back_graphics_white, box_back_headphones_studio, box_back_headset_gaming, box_back_joystick_classic, box_back_joystick_flight, box_back_keyboard_beige, box_back_keyboard_compact, box_back_keyboard_gaming, box_back_laptop_gaming, box_back_laptop_media, box_back_laptop_netbook_blue, box_back_laptop_netbook_pink, box_back_laptop_office, box_back_laptop_slim_coral, box_back_laptop_slim_silver, box_back_laptop_studio, box_back_memory_gaming, box_back_memory_green, box_back_memory_white, box_back_microphone_desk, box_back_monitor_gaming_27, box_back_monitor_lcd_15, box_back_motherboard_gaming, box_back_motherboard_green, box_back_motherboard_white, box_back_printer_inkjet, box_back_processor, box_back_processor_2300, box_back_processor_500, box_back_processor_66, box_back_processor_900, box_back_processor_dual, box_back_processor_six, box_back_psu_1000, box_back_psu_300, box_back_psu_550, box_back_psu_750, box_back_router_gaming, box_back_speakers_beige, box_back_speakers_black, box_back_tablet_drawing, box_back_tower_beige, box_back_tower_gaming, box_back_tower_gaming_white, box_back_tower_window, box_back_trackball, box_back_webcam_ball, box_back_wheel_racing, box_front_card_audio, box_front_card_flash, box_front_card_modem, box_front_card_network, box_front_cooler_stock, box_front_cooler_tower, box_front_cooler_white, box_front_drive_dvd, box_front_drive_external, box_front_drive_hdd_35, box_front_drive_hdd_4tb, box_front_drive_hdd_80gb, box_front_drive_nvme, box_front_drive_nvme_1tb, box_front_drive_ssd_25, box_front_drive_ssd_4tb, box_front_gamepad_black, box_front_gamepad_grey, box_front_gamepad_red, box_front_gamepad_white, box_front_graphics_2d, box_front_graphics_accelerator, box_front_graphics_blower, box_front_graphics_flagship, box_front_graphics_gaming, box_front_graphics_passive, box_front_graphics_pink, box_front_graphics_red, box_front_graphics_robot, box_front_graphics_silver, box_front_graphics_single, box_front_graphics_white, box_front_headphones_studio, box_front_headset_gaming, box_front_joystick_classic, box_front_joystick_flight, box_front_keyboard_beige, box_front_keyboard_compact, box_front_keyboard_gaming, box_front_laptop_gaming, box_front_laptop_media, box_front_laptop_netbook_blue, box_front_laptop_netbook_pink, box_front_laptop_office, box_front_laptop_slim_coral, box_front_laptop_slim_silver, box_front_laptop_studio, box_front_memory_gaming, box_front_memory_green, box_front_memory_white, box_front_microphone_desk, box_front_monitor_gaming_27, box_front_monitor_lcd_15, box_front_motherboard_gaming, box_front_motherboard_green, box_front_motherboard_white, box_front_printer_inkjet, box_front_processor, box_front_processor_2300, box_front_processor_500, box_front_processor_66, box_front_processor_900, box_front_processor_dual, box_front_processor_six, box_front_psu_1000, box_front_psu_300, box_front_psu_550, box_front_psu_750, box_front_router_gaming, box_front_speakers_beige, box_front_speakers_black, box_front_tablet_drawing, box_front_tower_beige, box_front_tower_gaming, box_front_tower_gaming_white, box_front_tower_window, box_front_trackball, box_front_webcam_ball, box_front_wheel_racing, box_inside_dark, box_inside_dark_goods, box_inside_light, box_inside_light_goods, box_side_card_audio, box_side_card_flash, box_side_card_modem, box_side_card_network, box_side_cooler_stock, box_side_cooler_tower, box_side_cooler_white, box_side_drive_dvd, box_side_drive_external, box_side_drive_hdd_35, box_side_drive_hdd_4tb, box_side_drive_hdd_80gb, box_side_drive_nvme, box_side_drive_nvme_1tb, box_side_drive_ssd_25, box_side_drive_ssd_4tb, box_side_gamepad_black, box_side_gamepad_grey, box_side_gamepad_red, box_side_gamepad_white, box_side_graphics_2d, box_side_graphics_accelerator, box_side_graphics_blower, box_side_graphics_flagship, box_side_graphics_gaming, box_side_graphics_passive, box_side_graphics_pink, box_side_graphics_red, box_side_graphics_robot, box_side_graphics_silver, box_side_graphics_single, box_side_graphics_white, box_side_headphones_studio, box_side_headset_gaming, box_side_joystick_classic, box_side_joystick_flight, box_side_keyboard_beige, box_side_keyboard_compact, box_side_keyboard_gaming, box_side_laptop_gaming, box_side_laptop_media, box_side_laptop_netbook_blue, box_side_laptop_netbook_pink, box_side_laptop_office, box_side_laptop_slim_coral, box_side_laptop_slim_silver, box_side_laptop_studio, box_side_memory_gaming, box_side_memory_green, box_side_memory_white, box_side_microphone_desk, box_side_monitor_gaming_27, box_side_monitor_lcd_15, box_side_motherboard_gaming, box_side_motherboard_green, box_side_motherboard_white, box_side_printer_inkjet, box_side_processor, box_side_processor_2300, box_side_processor_500, box_side_processor_66, box_side_processor_900, box_side_processor_dual, box_side_processor_six, box_side_psu_1000, box_side_psu_300, box_side_psu_550, box_side_psu_750, box_side_router_gaming, box_side_speakers_beige, box_side_speakers_black, box_side_tablet_drawing, box_side_tower_beige, box_side_tower_gaming, box_side_tower_gaming_white, box_side_tower_window, box_side_trackball, box_side_webcam_ball, box_side_wheel_racing, game_front_deep, game_front_harvest, game_front_kesh, game_front_kingdoms, game_front_orbital, game_front_patrol, game_front_rally, game_front_starfall, game_side_deep, game_side_harvest, game_side_kesh, game_side_kingdoms, game_side_orbital, game_side_patrol, game_side_rally, game_side_starfall, mat_bench, poster_accelerator, poster_flagship, sign_aisle_desk, sign_aisle_gaming, sign_aisle_graphics, sign_aisle_laptops, sign_aisle_parts, sign_aisle_screens, sign_bargains, sign_build_a_pc, sign_play_now, sign_repairs, ticket_149, ticket_1899, ticket_19, ticket_329, ticket_39, ticket_499, ticket_799, ticket_89, ticket_9, ticket_999, ticket_sale, ticket_sold_out, ticket_written |
 | palace | column_base, column_capital, column_fluted, fresco_figures, fresco_sky, gilded_panel, gold_leaf, marble_gold, marble_green, marble_red, marble_rose, mosaic_gold, organ_pipes, tracery_gothic, trim_acanthus, trim_dentil, trim_egg_dart, trim_gilded, trim_greek_key, vault_stars |
 | pelt | claw_scutes, comb_red, down, feathers_barred, feathers_black, feathers_brown, feathers_flamingo, feathers_green, feathers_hen, feathers_owl, feathers_peacock, feathers_pigeon, feathers_rooster, feathers_white, patch_cloth, patch_high, patch_low, patch_round, patch_stripe, pelt_bear, pelt_black, pelt_brindle, pelt_brown, pelt_calico, pelt_cow, pelt_cow_brown, pelt_dalmatian, pelt_deer, pelt_fox, pelt_ginger, pelt_golden, pelt_grey, pelt_highland, pelt_horse_bay, pelt_horse_black, pelt_horse_buckskin, pelt_horse_chestnut, pelt_horse_dapple, pelt_horse_palomino, pelt_horse_pinto, pelt_horse_white, pelt_husky, pelt_leopard, pelt_rabbit, pelt_sheep, pelt_siamese, pelt_tabby, pelt_tabby_grey, pelt_tiger, pelt_tortoiseshell, pelt_white, pelt_wolf, pelt_yak, pelt_zebra, scales_fish |
 | planet | giant_crimson, giant_green, giant_hot, giant_jupiter, giant_neptune, giant_saturn, giant_uranus, giant_violet, planet_alien, planet_city, planet_crystal, planet_desert, planet_earth, planet_ice, planet_jungle, planet_lava, planet_mars, planet_mercury, planet_ocean, planet_pluto, planet_savanna, planet_shattered, planet_toxic, planet_tundra, planet_venus |
@@ -263,7 +273,8 @@ repeats a texture, and the page where you copy cells yourself.
 | regolith | asteroid_carbon, asteroid_ice, asteroid_ore_copper, asteroid_ore_crystal, asteroid_ore_gold, asteroid_ore_uranium, asteroid_rock, meteorite_iron, nitrogen_ice, regolith, regolith_dark, regolith_pale, regolith_red, sulphur_crust |
 | sand | sand_beach, sand_black, sand_desert, sand_red, sand_wet, shells_beach, stones_beach |
 | sealife | crab_shell, fin, fish_angel, fish_clown, fish_gold, fish_koi, fish_mackerel, fish_parrot, fish_piranha, fish_puffer, fish_rainbow, fish_salmon, fish_shark, fish_tang, fish_trout, fish_tuna, jellyfish, lobster_shell, octopus_skin, octopus_suckers, shark_skin, shell_scallop, shell_spiral, starfish, turtle_shell, urchin, whale_skin, whale_throat |
-| shopfront | barber_stripes, decal_bakery, decal_barber, decal_books, decal_boutique, decal_cafe, decal_chippy, decal_dentist, decal_door, decal_flowers, decal_laundry, decal_pharmacy, decal_repair, decal_sale, fascia_arcade, fascia_bakery, fascia_bank, fascia_barber, fascia_books, fascia_boutique, fascia_cafe, fascia_chippy, fascia_corner, fascia_dentist, fascia_electronics, fascia_flowers, fascia_garage, fascia_launderette, fascia_lettings, fascia_melfood, fascia_motors, fascia_offices, fascia_pharmacy, fascia_pub, fascia_repair, fascia_school, fascia_university, sign_fitting, sign_offices, sign_pharmacy, sign_pub, sign_school, sign_staff, sign_surgery, sign_teller, sign_toilets, sign_university, street_name |
+| shoe | calf_black, calf_brown, calf_cream, calf_navy, calf_pink, calf_red, calf_tan, canvas_black, canvas_navy, canvas_red, canvas_white, gum_black, gum_cream, gum_diamond, gum_white, patch_moon, patent_black, patent_red, patent_white, petal_pink |
+| shopfront | barber_stripes, decal_bakery, decal_barber, decal_books, decal_boutique, decal_cafe, decal_chippy, decal_computers, decal_dentist, decal_door, decal_flowers, decal_laundry, decal_pharmacy, decal_repair, decal_sale, decal_superstore, fascia_arcade, fascia_bakery, fascia_bank, fascia_barber, fascia_books, fascia_boutique, fascia_cafe, fascia_chippy, fascia_computers, fascia_corner, fascia_dentist, fascia_electronics, fascia_flowers, fascia_garage, fascia_launderette, fascia_lettings, fascia_melfood, fascia_motors, fascia_offices, fascia_pharmacy, fascia_pub, fascia_repair, fascia_school, fascia_superstore, fascia_university, sign_fitting, sign_offices, sign_pharmacy, sign_pub, sign_school, sign_staff, sign_surgery, sign_teller, sign_toilets, sign_university, street_name |
 | skin | hide_crocodile, hide_elephant, hide_pig, hide_snake, hide_toad, skin_blue, skin_brown, skin_deep, skin_fair, skin_freckled, skin_golden, skin_green, skin_grey, skin_olive, skin_porcelain, skin_red, skin_rose, skin_stitched, skin_tan, skin_tattooed, skin_umber, skin_undead, skin_veined, skin_violet, skin_wrinkled |
 | sky | sky_azure, sky_crimson, sky_ember, sky_emerald, sky_galactic_core, sky_gold, sky_lagoon, sky_milky_way, sky_pale, sky_rose, sky_storm, sky_teal, sky_twilight, sky_violet, sky_void, starfield_band, starfield_clusters, starfield_dense, starfield_faint, starfield_sparse |
 | skybox | skybox_alien, skybox_ash, skybox_aurora, skybox_city_night, skybox_cloudy, skybox_dawn, skybox_desert, skybox_dusk, skybox_fair, skybox_moonlit, skybox_night, skybox_night_cloudy, skybox_overcast, skybox_summer, skybox_sunset, skybox_thunder, skybox_toxic, skybox_tropical, skybox_winter |
@@ -275,6 +286,7 @@ repeats a texture, and the page where you copy cells yourself.
 | store | basket_green, basket_red, card_reader, carrier_bag, cash_machine_screen, coffee_machine, conveyor_belt, floor_shop, magazine_covers, poster_half_price, poster_sale, poster_two_for_one, price_strip, receipt, scanner_glass, self_checkout_screen, sign_bakery, sign_cash, sign_cereal, sign_checkout, sign_coffee, sign_dairy, sign_drinks, sign_frozen_aisle, sign_hot_food, sign_household, sign_meat, sign_open, sign_pets, sign_produce, sign_snacks, sign_sweets, sign_tins, sign_wet_floor, slush_blue, slush_red, till_keys, till_number, till_screen, till_total, trolley_wire, wall_shop |
 | street | awning, graffiti, gutter_grate, hazard_stripes, kerb, manhole, road_arrow, road_crossing, road_edge, road_line, road_line_double, road_patched, sign_shop |
 | structure | breeze_block, cable_bundle, catwalk, girder_green, girder_red, girder_steel, insulation_foil, pipes_copper, pipes_painted, pipes_steel, rebar_concrete, stair_tread, steel_riveted, truss_steel, truss_steel_red, truss_wood |
+| sundry | card_driver_ph2, card_driver_slot_6, card_driver_torx_t8, card_drivers_small, card_headset, card_hub, card_ink_black, card_ink_colour, card_mouse, card_mouse_beige, card_paste, card_strap, card_ties, card_tweezers, card_webcam, floppy_card, floppy_label, keys_note_black, keys_note_grey, keys_note_lit, keys_note_white, label_duster, label_ink, label_spray, label_toolkit, label_wipes, mat_dragon, print_test, sticker_core, sticker_ready, touchpad, touchpad_dark |
 | sweets | bar_bisko, bar_bublo, bar_cocova, bar_hazlo, bar_kronk, bar_luno, bar_mintor, bar_zigga, choc_dark, choc_hazelnut, choc_milk, choc_white, chocolate, gum_berry, gum_lemon, gum_mint, lolly_green, lolly_red, lolly_violet, mints_lid |
 | synthetic | bakelite, bubble_wrap, carbon_fibre, cardboard, ceramic_blue, ceramic_celadon, enamel_chipped, enamel_white, foam_sponge, paper, plastic_beige, plastic_black, plastic_blue, plastic_clear, plastic_green, plastic_grey, plastic_red, plastic_ribbed, plastic_white, plastic_yellow, polystyrene, porcelain, rubber, sticky_notes, tarpaulin, wax |
 | tag | tag_apples_gala, tag_apples_golden, tag_bacon_smoked, tag_bacon_unsmoked, tag_cabbages, tag_carrots, tag_lemons, tag_limes, tag_mince, tag_onions_red, tag_onions_white, tag_pancakes, tag_potatoes, tag_sausages, tag_sirloin |
@@ -450,6 +462,12 @@ apart, copied and changed.
 | ----- | ----- |
 | seating | chair_wood, chair_cushioned, armchair, sofa, stool, bench, bench_park, pew, throne, chair_office |
 | furniture | table_dining, table_trestle, table_low, desk, bed, futon, wardrobe, drawers, bookcase, shelf_wall, window_ledge, mirror_standing, folding_screen |
+| book | book_grimoire_bone, book_grimoire_stitched, book_tome_ember, book_tome_frost, book_tome_arcane, book_tome_grove, book_witch_herbal, book_potions, book_rune_boards, book_star_almanac, book_bestiary, book_chronicle_kings, book_scripture_sun, book_ironbound, book_leaf_verse, book_bard_songs, book_tavern_ledger, book_traveller_journal, book_encyclopaedia_1, book_encyclopaedia_2, book_encyclopaedia_3, book_encyclopaedia_4, book_dictionary_great, book_law_reports, book_anatomy, book_botany, book_atlas_world, book_gothic_novel, book_sea_adventure, book_garden_romance, book_hymnal, book_household_cookery, book_fairy_tales, book_account_ledger, book_poems_slim, book_school_arithmetic, book_wireless_handbook, book_detective_1934, book_bird_guide, book_pocket_mystery, book_thriller, book_romance_beach, book_space_opera, book_horror, book_dragon_saga, book_literary_shapes, book_crime_house, book_classic_pocket, book_manga, book_maths_textbook, book_biology_textbook, book_chemistry_revision, book_software_systems, book_clinical_medicine, book_contract_law, book_think_bigger, book_kitchen_table, book_city_guide, book_photograph_album, book_bear_picture_book, book_modern_art, book_lab_notebook |
+| bookcase | bookcase_magic, bookcase_victorian, bookcase_modern, bookcase_office, bookcase_mixed, bookcase_small |
+| fence, village | what stands about a village, in three states of repair, see [Village](#village): `fence_picket_worn`, `gate_field_sound`, `notice_board_sound`, `well_broken`, `wheelbarrow_worn` |
+| tableware, dining | what goes on a table and the table with its chairs, see [Dining](#dining): `plate_dinner_white`, `table_fork_brass`, `glass_wine`, `candelabra_brass_lit`, `tablecloth_check_red_six`, `place_setting_formal_blue`, `dining_set_six_pine_waxed_laid` |
+| seating, table, storage, bed, furnishing | every piece of [Furniture](#furniture) as `piece_range_finish`: `sofa_3_comfy_teal`, `table_dining_pine_waxed`, `wardrobe_scandi_birch`, `bed_king_scandi_ash`, `lamp_floor_pine_white`, and `cushion_`, `throw_`, `rug_`, `vase_` and `basket_` for any range |
+| bedding | `duvet_`, `quilt_` and `blanket_` as `cover_bed_cloth_state`, and `pillow_cloth_state` |
 | lighting | lamp_table, lamp_floor, lamp_desk, lantern, lantern_paper_red, andon, lantern_stone, chandelier, street_lamp, brazier |
 | workshop | anvil, forge, hammer, tongs, grindstone, broom, bucket, barrel, keg, barrel_oil, crate, crate_metal, chest, sack, basket, ladder |
 | kitchen | cauldron, pot_clay, pan_copper, sink, basin_pedestal, stove, fridge, bowl, mug, bottle |
@@ -491,7 +509,7 @@ apart, copied and changed.
 | station_module | module_lab, module_hub, module_cupola, module_truss, module_solar_wing, module_radiator, module_dock, module_habitat, module_wheel, habitat_dome, landing_pad |
 | station | station_wheel, station_outpost, station_trade_hub, station_citadel, station_shipyard, station_refinery, station_alien, station_asteroid, jump_gate, beacon, antenna_dish |
 | ship_interior | captains_chair, pilot_seat, helm_console, console_bank, holo_table, cryo_pod, reactor, airlock_frame, cargo_crate_orange, cargo_crate_teal, cargo_crate_grey, bunk_wall, hydroponic_rack, rover, flag_planted |
-| shopfront | door_shop_wood, door_shop_ajar, door_shop_glass, door_shop_plastic, door_shop_plastic_open, door_shop_double, door_shop_metal, door_shop_metal_open, door_shop_stable, door_shop_sliding, door_shop_revolving, door_shop_folding, door_shop_shutter, shop_front_cafe, shop_front_bakery, shop_front_books, shop_front_arcade, shop_front_flowers, shop_front_pharmacy, shop_front_electronics, shop_front_boutique, shop_front_repair, shop_front_lettings, shop_front_dentist, shop_front_barber, shop_front_launderette, shop_front_chippy, shop_front_corner, shop_front_corner_side, shop_front_corner_door |
+| shopfront | door_shop_wood, door_shop_ajar, door_shop_glass, door_shop_plastic, door_shop_plastic_open, door_shop_double, door_shop_metal, door_shop_metal_open, door_shop_stable, door_shop_sliding, door_shop_revolving, door_shop_folding, door_shop_shutter, shop_front_cafe, shop_front_bakery, shop_front_books, shop_front_arcade, shop_front_flowers, shop_front_pharmacy, shop_front_electronics, shop_front_superstore, shop_front_computers, shop_front_boutique, shop_front_repair, shop_front_lettings, shop_front_dentist, shop_front_barber, shop_front_launderette, shop_front_chippy, shop_front_corner, shop_front_corner_side, shop_front_corner_door |
 | shopfitting | doorway_beads, doorway_strips, door_staff, lamp_pendant, lamp_pendant_glass, lamp_track, fan_ceiling, rack_cards, plant_monstera, basket_hanging, basket_hanging_bracket, cabinet_cakes, cabinet_sandwiches, chiller_open, rack_bread, oven_baker, rack_trays, mixer_dough, range_frying, counter_hot, bag_bakery, bags_bakery, bag_cafe, bags_cafe, bag_books, bags_books, bag_flowers, bags_flowers, bag_boutique, bags_boutique, bag_pharmacy, bags_pharmacy, bag_electronics, bags_electronics, bag_corner, bags_corner, bag_chippy, bags_chippy, bag_repair, bags_repair, bag_arcade, bags_arcade, basket_wicker, basket_stack_wicker, basket_bread, carrier_cups, cups_takeaway, box_cake, boxes_cake, roll_wrapping, boxes_shoes, bag_laundry, bucket_roses, bucket_tulips, bucket_sunflowers, bucket_lilies, bucket_irises, stand_flowers, bench_florist, shelf_plants, table_books, ladder_library, shelves_tall, globe_desk, shelf_medicine, counter_pharmacy, scales_weighing, television_match, television_nature, television_cartoon, wall_televisions, table_phones, laptop, table_laptops, shelf_gadgets, shelf_headphones, mannequin_dress, mannequin_summer, mannequin_coat, mannequin_casual, rail_clothes, rail_wall, table_folded, cubicle_fitting, shelf_shoes, counter_teller, vault, rack_leaflets, bench_repair, pegboard_tools, board_keys, tool_chest, tyre_stack, rack_tyres, lift_car, engine_hoist, chair_dentist, chair_barber, station_barber, washing_machine, dryer_stack, basket_laundry, table_laundry |
 | office | photocopier, water_cooler, cabinet_filing, shelf_files, desk_office, desk_solicitor, table_drawing, table_waiting, seats_waiting |
 | school | desk_school, chair_school, board_classroom, board_seminar, lockers, pegs_coats, hoop_basketball, frame_climbing, hopscotch, court_markings, sign_school, sign_university, benches_lecture, lectern, statue_founder |
@@ -499,6 +517,15 @@ apart, copied and changed.
 | forecourt | flag_feather_red, flag_feather_blue, sign_totem, plinth_car, stand_car |
 | instrument | piano_electric, piano_electric_standing, piano_electric_tines, piano_grand_digital, piano_grand_digital_white, piano_upright_modern, piano_upright_parlour, piano_upright_saloon, piano_upright_spinet, guitar_dreadnought, guitar_classical, guitar_parlour, guitar_jumbo, guitar_electric_double, guitar_electric_single, guitar_electric_carved, guitar_electric_hollow, guitar_electric_vee, piano_stool, piano_bench, guitar_stand, guitar_amplifier |
 | wiring | socket_wall, socket_network, extension_lead, power_adaptor, power_inverter, network_switch, network_router, memory_card, rack_cabinet, rack_cabinet_low, rack_server, rack_storage, drive_disk, drive_solid, rack_patch_panel, rack_power, rack_shelf, rack_blank |
+| component | motherboard_gaming, motherboard_green, processor, processor_66, processor_500, processor_900, processor_2300, processor_dual, processor_six, cooler_tower, cooler_stock, cooler_small, cooler_round, memory_green, memory_gaming, drive_nvme, drive_ssd_25, drive_hdd_35, drive_dvd, drive_dvd_beige, psu_300, psu_750, psu_server, fan_case, fan_case_lit, fan_case_white, graphics_passive, graphics_blower, graphics_gaming, graphics_2d, graphics_accelerator, graphics_robot, graphics_single, graphics_white, graphics_flagship, card_flash, card_audio, card_network, graphics_red, graphics_pink, graphics_silver, memory_white, motherboard_white, cooler_white, drive_ssd_4tb, drive_nvme_1tb, drive_hdd_80gb, drive_hdd_4tb, psu_550, psu_1000, card_modem |
+| computer | tower_beige, tower_beige_open, tower_window, tower_gaming, tower_gaming_white, tower_server, desktop_beige, desktop_beige_open, tower_office, desktop_slim, computer_mini, keyboard_beige, keyboard_gaming, mouse_beige, mouse_gaming, computer_gaming, computer_gaming_white, computer_modded, computer_beige, computer_beige_open, computer_desktop, computer_desktop_open, computer_server |
+| display | monitor_crt_17, monitor_crt_20, monitor_lcd_15, monitor_lcd_19, monitor_ips_22, monitor_gaming_27 |
+| atelier | aio_slim_silver, aio_slim_blue, aio_slim_coral, aio_slim_sage, aio_slim_lilac, aio_studio, aio_arm, aio_bubble_teal, aio_bubble_tangerine, aio_bubble_grape, mini_silver, mini_graphite, mini_studio, mini_cube, tower_lattice, keyboard_slim_white, mouse_slim_white, keyboard_slim_black, mouse_slim_black |
+| media | flash_drive_128mb, flash_drive_256mb, flash_drive_512mb, flash_drive_16gb, flash_drive_64gb, flash_drive_256gb, blister_flash_128mb, blister_flash_256mb, blister_flash_512mb, blister_flash_16gb, blister_flash_64gb, blister_flash_256gb, cable_cat5_beige_1m, bag_cat5_beige_1m, cable_cat5_beige_3m, bag_cat5_beige_3m, cable_cat5_grey_1m, bag_cat5_grey_1m, cable_cat5_grey_3m, bag_cat5_grey_3m, cable_cat7_1m, blister_cat7_1m, cable_cat7_3m, blister_cat7_3m, cable_cat7_5m, blister_cat7_5m, disc_cdr, cdr_case, cdr_single, cdr_pack_10, cdr_tub_50, disc_dvdr, dvdr_case, dvdr_single, dvdr_pack_5, dvdr_tub_25, board_flash_cables, shelf_discs |
+| laptop | laptop_brick, laptop_clam_teal, laptop_clam_tangerine, laptop_office, laptop_media, laptop_netbook_white, laptop_netbook_pink, laptop_netbook_blue, laptop_slim_silver, laptop_slim_graphite, laptop_slim_coral, laptop_slim_sage, laptop_studio, laptop_gaming, laptop_rugged, laptop_fold |
+| peripheral | joystick_classic, joystick_flight, gamepad_grey, gamepad_black, gamepad_white, gamepad_red, wheel_racing, pedals_racing, headset_gaming, headset_office, headphones_studio, speakers_beige, speakers_black, microphone_desk, webcam_ball, webcam_bar, keyboard_compact, trackball, mat_gaming, mat_plain, tablet_drawing, hub_usb, drive_external, floppy_disk, floppy_pack_10, printer_inkjet, ink_black, ink_colour, router_gaming |
+| bench | screwdriver_ph1, screwdriver_ph2, screwdriver_slot_3, screwdriver_slot_6, screwdriver_torx_t8, screwdriver_hex_4, screwdriver_small, screwdriver_set, duster_air, spray_screen, wipes_screen, paste_thermal, strap_antistatic, tweezers, ties_cable, blister_screwdriver_ph2, blister_screwdriver_slot_6, blister_screwdriver_torx_t8, blister_screwdrivers_small, blister_paste_thermal, blister_strap, blister_tweezers, bag_ties, blister_ink_black, blister_ink_colour, blister_hub, blister_webcam, blister_mouse, blister_mouse_beige, blister_headset, board_tools, board_accessories |
+| retail | box_graphics_2d, box_graphics_accelerator, box_graphics_passive, box_graphics_robot, box_graphics_blower, box_graphics_single, box_graphics_white, box_graphics_gaming, box_graphics_flagship, box_graphics_red, box_graphics_pink, box_graphics_silver, box_card_modem, box_card_audio, box_card_network, box_card_flash, box_motherboard_white, box_cooler_white, box_memory_white, box_motherboard_gaming, box_motherboard_green, box_processor, box_processor_66, box_processor_500, box_processor_900, box_processor_2300, box_processor_dual, box_processor_six, box_cooler_tower, box_cooler_stock, box_memory_green, box_memory_gaming, box_drive_nvme_1tb, box_drive_ssd_4tb, box_drive_hdd_4tb, box_drive_hdd_80gb, box_drive_external, box_drive_nvme, box_drive_ssd_25, box_drive_hdd_35, box_drive_dvd, box_psu_300, box_psu_750, box_psu_550, box_psu_1000, box_joystick_classic, box_joystick_flight, box_gamepad_grey, box_gamepad_black, box_gamepad_white, box_gamepad_red, box_wheel_racing, box_headset_gaming, box_headphones_studio, box_microphone_desk, box_speakers_beige, box_speakers_black, box_webcam_ball, box_keyboard_gaming, box_keyboard_compact, box_keyboard_beige, box_trackball, box_tablet_drawing, box_router_gaming, box_printer_inkjet, box_laptop_office, box_laptop_media, box_laptop_netbook_blue, box_laptop_netbook_pink, box_laptop_slim_silver, box_laptop_slim_coral, box_laptop_studio, box_laptop_gaming, box_monitor_gaming_27, box_monitor_lcd_15, box_tower_beige, box_tower_window, box_tower_gaming, box_tower_gaming_white, game_starfall, game_kesh, game_rally, game_deep, game_patrol, game_harvest, game_orbital, game_kingdoms, ticket_stand_9, ticket_stand_19, ticket_stand_39, ticket_stand_89, ticket_stand_499, ticket_stand_999, ticket_stand_149, ticket_stand_329, ticket_stand_799, ticket_stand_1899, ticket_stand_sold_out, ticket_stand_sale, ticket_stand_written, shelf_graphics, shelf_parts, shelf_storage, shelf_gaming, shelf_desk, shelf_laptops, shelf_cases, shelf_parts_old, shelf_graphics_old, shelf_desk_old, shelf_games, cabinet_graphics, cabinet_rare, tray_processors, video_wall, counter_build, desk_demo, table_show, bench_computers, bin_bargain, sign_hanging_graphics, sign_hanging_parts, sign_hanging_screens, sign_hanging_gaming, sign_hanging_laptops, sign_hanging_desk, stack_boxes, stack_boxes_old |
 
 Every prop is a Wavefront model, so most 3D tools open it. The recipe it came from
 is in `nucleus-props.json`, in metres with y up and the front toward +z:
@@ -638,6 +665,7 @@ beside the till.
 | building_studios | a lobby, then law, tax and design on a floor each |
 | building_pub | a bar, a fire, darts and tables out in front |
 | building_cornershop, building_parade | flats over the corner shop, and flats over a row of three |
+| building_superstore | a computer superstore under two floors of offices |
 
 Whole buildings and shops are places, named `building_` and `shop_`, and a place can be set
 down in another place. `whole(place, places)` takes them apart into one before `scene`:
@@ -732,6 +760,10 @@ const { parts, rig } = person({
 })
 ```
 
+- `feet` is a kind of shoe, as `pump`, `oxford` or `boot_laced:leather_black`, a texture for a plain one, or a skin for bare feet.
+  There are 47 in `scripts/lib/shoe.js`, and a heel makes its wearer taller. `nails` is `nail_bare`, `nail_red` or `nail_dark`.
+- `socks` go with any shoe: footie, ankle, crew, knee, over_knee, frilly, folded, slouch, stocking or tights, with a texture of
+  the `hosiery` group after a colon, as `tights:fishnet_black`. Sheer ones and nets show the skin. `none` takes off those a shoe comes with.
 - `face` is the bone structure: a name, or your own `{ masculine, weight, age, jaw,
   chin, cheek, brow, lips, long, top }` from -1 to 1. Add `like` to start from a name.
   `brute` is the low skull and heavy jaw of orcs and ogres, and `dome` a high one.
@@ -744,8 +776,18 @@ const { parts, rig } = person({
 - Hair is made of locks. Long hair, tails and braids hang down whatever the head does.
 - Clothes are one skin from sleeve to sleeve and from hip to foot, with seams but no gaps,
   so a shirt creases at the shoulder the way cloth does.
-- `robe` takes the place of `top` and `legs`, and `skirt` goes over the legs down to
-  `hem`. `sleeves` and `shorts` can be long, short or none.
+- `robe` takes the place of `top` and `legs`. `sleeves` can be long, short or none, and `shorts` that or hot, mid, flared,
+  bermuda, culottes, capri or a share of the leg.
+- `dress: 'tea:ditsy_navy'` and `skirt: 'pleated:tartan_red'` are a cut and its cloth, from `scripts/lib/skirt.js`. `hem` is
+  how far down it comes, as a share of the leg.
+- Skirts are cloth. `scripts/lib/cloth.js` hangs them from the waist and keeps them off legs, hands, seat and floor. A `player` goes
+  on from frame to frame, and `posed(skin, rig, me.step(dt))` draws it. A moment from `moodAt` lets the cloth come to rest, which takes
+  up to a second, so use a player for what moves. `me.wind` blows on it.
+
+![Dresses, skirts and shorts, standing and on the move](docs/dresses.png)
+
+![Socks, stockings and tights with different shoes](docs/hosiery.png)
+
 - `gear` is worn on mounts: head, neck, chest, spine, back, cape, belt, waist_front, waist_back,
   and hand, upright, wrist, forearm, shoulder, strap, hip, thigh and foot on each side. A mount moves
   out with the body under it, and `strap` is where a strap lies on top of a shoulder.
@@ -893,8 +935,9 @@ w.between('amp', 'socket').state                         // disconnected, as the
 - `load()` has the volts and amps in every lead and port, and lists what is over its rating, has the wrong
   voltage or lies bare. `step(seconds)` lets it get hot: fuses trip, and without one a lead melts.
 - Props have `bays` and say what they go into with `sits`. `w.fit('server', 'rack.rack_unit_12')`
-  puts one in, `take` takes it out. Bays are rack_unit, drive_35 and drive_25, and nest, so a drive in a server in a
-  rack goes where the rack goes and weighs on it.
+  puts one in, `take` takes it out. Bays are rack_unit, drive_35, drive_25, drive_525, drive_m2,
+  board, cpu, cpu_old, cooler, memory, card, psu, psu_server, fan, disc, case and goods, and nest, so a drive in a server in a
+  rack goes where the rack goes and weighs on it. A bay can have a `turn`, as cards lie on their side in a tower.
 
 In a place, spots with an `id` can have `cables`, and go `in` a bay. `npm run check` turns down
 those that do not fit or do not reach. `scene(...).wiring` is the same thing, live:
@@ -905,7 +948,351 @@ those that do not fit or do not reach. `scene(...).wiring` is the same thing, li
 ```
 
 Cables lie on the floor but do not go round furniture. Give them `through` points for that. The
-Wiring story in Storybook has things to pull, cut and switch off in `network_room` and `music_room`.
+Wiring story in Storybook has things to pull, cut and switch off in `network_room`, `music_room` and `computer_room`.
+
+### Computers and screens
+
+![Screens with their demo, with something drawn on them, without a signal and without power, and computers one can see into](docs/computers.png)
+
+Cases, boards, processors, coolers, memory, drives, cards, fans and power supplies are props of
+their own, each with the bay it fits into. `scripts/lib/computers.js` has `BUILDS`, which are lists
+of what goes where, and `spotsOf` makes spots of one for a place. Every part can be taken out again:
+
+```js
+import { spotsOf } from './scripts/lib/computers.js'
+
+place.props.push(...spotsOf('gaming', 'mine', { at: [0, 0.76, 0], change: { graphics: 'graphics_blower', audio: null } }))
+place.cables.push({ from: 'mine_graphics.data_digital_display', to: 'screen.data_digital_display' })
+```
+
+The case is then called `mine` and its parts `mine_board`, `mine_psu` and so on. Where none of that
+matters, `computer_gaming` and the others are the same ones as a single prop. Parts in a case get
+their power from the supplies in it, as long as those are plugged in, and `load().rails` says how hard
+they work. Too many cards trip a small supply.
+
+A screen is never only a picture. Every prop with one says where it is and how many pixels it has:
+
+```json
+"screens": [{ "name": "screen", "texture": "desktop_classic", "size": [1024, 768], "off": "screen_off_tube" }]
+```
+
+| State | It shows |
+| ----- | -------- |
+| off | dark glass. So does a screen in any state without power |
+| demo | the texture it comes with, such as a desktop |
+| on | its target, which is whatever you draw on it. Without anything plugged in that is on, it says there is no signal |
+
+In a place, `"screen": "on"` on a spot says how it starts, and `scene` gives all of them by the id of
+their spot:
+
+```js
+const at = scene(place, props, fits, textures), { screen } = at.screens.crt
+
+screen.turn('on').draw(ctx.getImageData(0, 0, 320, 240))  // any picture with { width, height, data }, made to fit
+screen.draw((x, y) => [x % 256, y % 256, 0], [0, 0, 64, 64]) // or a function, and only on part of it
+screen.target.data.set(bytes)                              // or the pixels themselves, four bytes each
+screen.update()                                            // and say so
+stage(at(seconds), art, view)                              // it is on the glass from now on
+```
+
+For one thing on its own there are `screensOf(prop, { state, detail })` and
+`showing(triangles, screens, { power, signal })` in `scripts/lib/screens.js`. `detail` makes the target
+smaller, as few views need all the pixels of a large monitor. In another engine, use `size` for a render
+target and put it where `texture` is. The Screens story in Storybook draws on any of them, and the
+`computer_room` place has the lot plugged in.
+
+A flash drive has a port with a `tip`, which means that it is the plug. `plug` then needs no cable and
+puts the drive into the socket. Cases for discs have a rig of the kind `hinged` with `open` and `close`
+as actions, and `"play": { "open": { "lid": 1 } }` leaves one open. Their bay takes a `disc`.
+
+There are processors for each time, and their `runs` says how many cores they have and how fast they go. Those
+from before 2007 go into `cpu_old`, so an old chip is turned down by a new board and the other way round.
+
+| Processor | Cores | Speed | From | Comes with |
+| --------- | ----- | ----- | ---- | ---------- |
+| `processor_66` | 1 | 66 MHz | early 90s, in ceramic with a gold lid | nothing, as it needs no fan |
+| `processor_500` | 1 | 500 MHz | late 90s | `cooler_small` |
+| `processor_900` | 1 | 900 MHz | 2000 | `cooler_small` |
+| `processor_2300` | 1 | 2.3 GHz | mid 2000s | `cooler_stock` |
+| `processor_dual` | 2 | 2.4 GHz | late 2000s | `cooler_stock` |
+| `processor_six` | 6 | 4.4 GHz | now | `cooler_round` |
+| `processor` | 16 | 5.4 GHz | now | nothing. People buy a `cooler_tower` |
+
+### Boxes and computer shops
+
+![A superstore and a small computer shop, a wall of screens, and parts in the boxes they are sold in](docs/techstore.png)
+
+Every part has a box of its own, called `box_` and its name, with a picture of it on the front and what it can do on the back.
+They are printed in the manner of their year: rays and a star in the 90s, swooshes after that, and black
+with a slash of colour now. Their lids are a `hinged` rig like those of disc cases, and the part lies in a bay. The prop has
+in `holds` what belongs there, and `boxedOf` gives the spots for both:
+
+```js
+import { boxedOf } from './scripts/lib/computers.js'
+
+place.props.push(...boxedOf(props, 'box_graphics_robot', 'gift', { at: [0, 0.9, 0], open: 1 }))
+// later, out of the box and into the computer
+wiring.take('gift_part')
+wiring.fit('gift_part', 'mine_board.card_1')
+```
+
+The box is then `gift` and the card `gift_part`. With a processor and its cooler they are `gift_part_1` and
+`gift_part_2`. A whole tower sits in its box too, in a `case` bay.
+
+A part may come in other colours and sizes, as `graphics_red` and `drive_ssd_4tb` do. They have the shape
+of the first one with other textures on it. What is no part, like a laptop, a gamepad or a printer, lies in a bay of type `goods` that takes
+nothing else.
+
+For the shop itself there are shelves with stock and prices, `cabinet_graphics` with a lock, a counter where computers are built,
+desks to play at, a repair bench, a bargain bin, and tickets and signs. `video_wall` is nine panels with one `screen` of 1920 by 1080
+across them, to draw on like any other. Two places have all of it: `shop_superstore`, and `shop_computers`, which
+has beige towers in its window. The first has a building of its own, `building_superstore`, and both are on the `highstreet`.
+
+### Laptops, peripherals and tools
+
+There are sixteen laptops, from `laptop_brick` of 1993, with a ball to roll, to `laptop_fold`, whose lid goes all the way
+round. Each has a `lid` on a hinge, a `screen` to draw on and a battery, so it runs without a lead and powers what is plugged into it:
+
+```js
+place.props.push({ prop: 'laptop_gaming', id: 'mine', at: [0, 0.75, 0], screen: 'demo', play: { open: { lid: 1 } } })
+```
+
+| Kind | What there is |
+| ---- | ------------- |
+| `laptop` | brick, clam in two colours, office, media, netbook and slim in several, studio, gaming, rugged, fold |
+| `peripheral` | joysticks, gamepads, a racing wheel and pedals, headsets, speakers, a microphone, webcams, keyboards, a trackball, mats, a drawing tablet, a hub, floppies, a printer, ink and a router |
+| `bench` | six screwdrivers and a small one, a set in a case that opens, air in a can, screen spray and wipes, thermal paste, a wrist strap, tweezers and cable ties |
+
+Those that take a lead have ports like everything else. The small ones also hang on a card under a blister, as
+`blister_screwdriver_ph2` and `blister_webcam`, and `board_tools` and `board_accessories` are walls of them.
+
+### Armour and weapons
+
+![Eight sets of armour on many bodies](docs/armour.png)
+
+`scripts/lib/equipment.js` dresses anyone from `person.js` for a game with slots: head, neck, shoulders,
+chest, wrists, hands, waist, legs, feet, back, main and off. Every piece is fitted to the body that wears it:
+
+```js
+import { SETS, dress, equip, styleOf } from './scripts/lib/equipment.js'
+
+const { loadout, freed } = equip({ ...SETS.steel, off: 'shield_kite' }, 'main', 'greataxe') // freed is ['shield_kite']
+const { rig, triangles } = dress({ species: 'dwarf', build: 'stocky' }, loadout, fits)
+const { ready, strikes } = styleOf(loadout)    // guard_2h, and swing_2h or slam
+const me = player(rig, { ready })
+me.play(strikes[0])
+const skin = posed(triangles, rig, me.step(1 / 60))
+```
+
+![The same belt on six waists](docs/belts.png)
+
+![Bare feet and 47 kinds of shoe](docs/shoes.png)
+
+- There are nine pieces in each of the sets steel, black, ranger, mage, horde, levy, scrap and rust, two capes and every shoe. The
+  last three sets are what peasants have: quilting and patches, pots and barrel staves, and rusty finds. Pieces go together, as what is put on later is fitted over what is there.
+- Cloth, leather and mail bend with the skin below them. A plate is a bone of its own in `rig.plates`, so it moves and never bends.
+- `equip` keeps to the rules of hands and gives back what had to make room. `ready` is what someone does between blows, for a
+  player and for `moodAt`.
+- `scripts/lib/arms.js` has 44 weapons and shields, from a flamberge to a nailed club and a barrel lid, next to those in `wield.js`
+  and `gear.js`. `scripts/lib/relics.js` has 24 ornate ones: staves and maces of druids, shamans, necromancers and priests, swords of
+  fire, frost, storm, earth and water, and seven elven pieces. These have 4 to 19 thousand triangles each.
+- `equipment.weapons` in `nucleus-props.json` gives each its model, size, weight, textures, grip and the points that hit. See [finding things](#finding-things).
+- With `aim` a gun lies at the shoulder with both hands on it, or a pistol goes out in either hand or both. It follows up and down
+  what `look` is at, and `fire` kicks.
+- Dressing takes a second or more, so do it when the gear changes, best in a worker. After that it is as fast as any other skin of
+  its size, which is 45 to 70 thousand triangles.
+- `node scripts/fit.js` measures how much of the armour has skin coming out through it, on 26 bodies in 16 poses.
+
+The Armour story in Storybook mixes pieces, and [docs/armour.md](docs/armour.md) says how it all works.
+
+![Staves, maces, elemental swords and elven weapons, whole and close up](docs/relics.png)
+
+### Books
+
+![Every book in the kit, standing](docs/books.png)
+
+There are 62 books from three times: fantasy, 1850 to 1949, and now. One can tell from the spine what each is: cords and gilt on
+old leather, signs that glow on a grimoire, loud letters on a thriller and a band of colour on what people read for work.
+
+![Shut, held, open, a page going over, and many at once](docs/reading.png)
+
+- Every one is a `Book` from `scripts/lib/book.js`, so all of them stand, lie, open and turn pages in the same way. Its rig has
+  the kind `book`, with the moves `stand`, `lie`, `read` and `hold`, and the actions `open`, `close`, `turn`, `turn_back`, `riffle`
+  and `riffle_back`. A book stays at the page it was turned to.
+- `scripts/lib/bindings.js` has what they are bound in: `hardback`, `jacketed`, `padded`, `paperback`, `tome`, `stitched` and
+  `wirebound`. A binding says how thick the boards are, how round the spine is and what metal is on it. The rest is the same.
+- A book is one part, `{ shape: 'book', binding, size: [wide, high, thick], texture, faces: { pages, edge, lining } }`, which is
+  about 350 bytes. `build` makes its covers, spine and eight leaves from that. `shut: true` leaves out what is inside, for shelves.
+- The cover is one texture of 256 by 128 with the back, the spine and the front side by side, and `layout` in `book.js` says where.
+  Pages are eight to a sheet and come round again every four leaves. Nobody can read them. Any book can have any of the 24 kinds of
+  page, 8 edges and 4 linings in `tools/kit/pages.mjs`.
+- `tools/kit/volumes.mjs` lists the books, one line each. Add a line there and a cover in `tools/kit/library.mjs`.
+
+```js
+import { player, posed } from './scripts/lib/rig.js'
+
+const { parts, rig } = props.book_tome_ember, skin = build(parts, fits), me = player(rig, { move: 'read' })
+me.play('turn')                             // one leaf goes over, and it stays there
+me.tell({ open: { cover: 0.5, page: 40 } }) // or say how far open and where
+const triangles = posed(skin, rig, me.step(1 / 60))
+```
+
+![Six bookcases, each filled in its own way](docs/bookcases.png)
+
+`shelve(stock, wide, { high, seed, tidy, full })` in `book.js` fills a shelf: books stand, lean and lie in piles, a set stays together,
+and no title comes twice before the others have had their turn. The six `bookcase_` props are filled like this from real books, at 2
+to 19 thousand triangles each. To find them, books are tagged by time (`fantasy`, `victorian`, `vintage`, `modern`), by binding and by
+kind (`novel`, `grimoire`, `encyclopedia`, `textbook`, `professional`, `reference`, `notebook`, `childrens`).
+
+Nobody holds one of these in their hands yet. The `read` action of a person still uses the plain book in `gear.js`.
+
+### Furniture
+
+![Furniture by the range](docs/furniture.png)
+
+Furniture comes by the range, as in a shop where a whole room can be bought to match. `tools/kit/furniture.mjs` makes
+each piece once and every range builds it in its own way, in each of its finishes:
+
+| Range | How it is built | Finishes |
+| --- | --- | --- |
+| `scandi` | pale wood, tapered legs that lean in, flush tops, peg pulls, plain linen | birch, ash, sage, smoked |
+| `pine` | solid knotty pine, square posts, slats, tops that overhang, turned knobs, checks and ticking | waxed, natural, white |
+| `comfy` | deep upholstery, oak tops on dark metal, board on a plinth, bar pulls, wool and velvet | oatmeal, teal, blush, charcoal, moss |
+| `salon` | turned legs, tight buttoned backs, rolled arms, ring pulls and brass, damask, velvet and chenille | walnut, mahogany, ebony, limed |
+| `atelier` | low seats on thin brass legs, slab arms, loose cushions, honed marble tops, boucle, herringbone and leather | ivory, stone, camel, dusk, cognac |
+
+![The salon and atelier ranges](docs/furniture-refined.png)
+
+There are 44 pieces, from a three seat sofa to a wall shelf, with a tub chair, a chaise longue, a pouffe and an
+upholstered bench among them, which with twenty one finishes makes 931 props, and another 71 cushions, throws, rugs,
+vases and baskets that go with any of them.
+
+The last two ranges wear quieter stuff. The palette has no muted colours, so a satin wood, a velvet or a chenille sits
+part way between a colour and the grey that is as light as it, which the dither mixes, and drifts a little to either
+side. Its sheen changes across the tile as well, and that is most of what shows on a plain cloth. A new finish is one line of
+textures, and a new range is one entry that says how its legs, boards and pulls are made.
+
+- Woods and cloth are in `tools/kit/furnish.mjs`. Each is a tile of 64 that covers 25 cm, and is in
+  `scripts/lib/surface-policy.js`, so the grain of a stool is the size of the grain of the wardrobe beside it.
+- Doors and lids open. They are made shut and turn on hinges of their own, as `scripts/lib/opening.js` has it: play
+  `open` or `close`, or set `open` by the name of a hinge. Such a prop has the tag `openable`.
+- Seats, places to lie, drawers and the slots of a bed are measured as the piece is made and kept in
+  `tools/kit/furniture.handoff.json`, by the name of the prop. A seat has the middle of where one sits on the finished
+  cushion, which way it faces, how much room there is and where to stand before sitting down. A drawer has the way it
+  slides and how far. Nothing reads these yet, so they are not on the props and no prop says that it can be sat on.
+
+#### Beds and bedding
+
+![Beds in various states](docs/beds.png)
+
+A bed is a frame and a mattress with slots: one `cover`, a `pillow` for each sleeper, and a place to lie for each.
+What goes in them is `bedding`, and each piece has a state of its own, so no two beds need to look alike.
+
+- A cover is a `duvet`, a `quilt` or a `blanket`, and is `made`, `turned`, `thrown`, `slept` or `heaped`. A pillow is
+  `plump`, `flat`, `dented` or `propped`. A part of shape `cover` holds only that, and `scripts/lib/bedding.js` lays it
+  when the mesh is built.
+- A cover is cloth and lies on whoever is under it. `under(bones, at)` makes round limbs of somebody's bones, and the
+  cover settles over them, on the mattress and against the boards of the bed, which the `cover` slot gives as boxes.
+  A state is where it begins. Its edge is rolled under by its depth: 12 mm for a blanket, 18 for a quilt, 60 for a duvet.
+- `bedclothes(cover, size, how)` is a cover that is lived in. `step(dt, bodies)` gives its rows as the sleepers are
+  now, and it goes along with a limb that moves under it. `grab(spot)` takes hold of it, to pull it up, aside or right
+  off the bed and on to the floor, and `still` says when it has come to rest and needs no more steps.
+
+#### Cloth
+
+![A duvet pulled off a bed](docs/cloth.png)
+
+`scripts/lib/drape.js` is cloth for anything that lies, hangs or is pulled about: `cloth({ cols, rows, wide, long,
+thick, bend, grip, start })` is a net of points with threads that hold their length when pulled and give way when
+pushed together, so it buckles into folds. `step(dt, { limbs, boxes, floor, wind })` lets it fall, rub on what it
+touches and keep off itself by its own depth, `grab(spot, reach)` takes hold of it, and `sunk` measures how far it is
+inside anything, to check it by. A cover of 25 by 35 points settles in about 150 ms and steps in well under a
+millisecond a frame. `scripts/lib/cloth.js` remains what is cut round a body and worn.
+
+- It keeps off itself point by point, so two thin layers can still slip through each other between their points.
+- Nobody takes hold of a cover on their own yet: a host calls `grab`, and the moves to pull one up are still to come.
+
+#### Fantasy
+
+![The tavern, keep and wildwood ranges](docs/furniture-fantasy.png)
+
+Three ranges are for a world with magic in it, and have nothing in them that a joiner and a smith could not make:
+
+| Range | How it is built | Finishes |
+| --- | --- | --- |
+| `tavern` | hewn oak on stout posts, thick tops, doors and chests bound in black iron, hides and homespun | oak, bog, weathered |
+| `keep` | dark wood on heavy turned legs, carved finials, brass rings, velvet and furs | cedar, bog, walnut |
+| `wildwood` | pale wood on slender legs that lean in, pegs for pulls, green cloth | silver, birch |
+
+They leave out what such a house would not have, a television bench or a lamp with a flex, and have pieces of their
+own: `throne`, `settle`, `stool_three`, `bench_long`, `table_trestle`, `table_cask`, `cask_rack`, `bar`,
+`chest_bound`, which opens, `dresser`, `lectern`, which has a slot for a book, `bed_four_poster`, `candle_stand`,
+`chandelier`, `torch` and `wall_hanging`. `dining_set_feast_tavern_oak` is a trestle table for eight with a long bench
+down each side, and `_laid` puts trenchers, bowls, tankards or goblets, jugs and candles on it. `tankard_wood`,
+`goblet_pewter`, `jug_clay`, the `_wood` plates and bowls, `place_setting_feast_wood` and `rug_pelt_bear` go with any
+of them.
+
+#### Village
+
+![Village pieces sound, worn and broken](docs/village.png)
+
+`tools/kit/village.mjs` makes what stands about a village, 41 pieces, each `_sound`, `_worn` and `_broken`:
+
+| Group | Pieces |
+| --- | --- |
+| seating | `chair_ladderback`, `chair_carver`, `chair_rocking`, `chair_stick`, `chair_plank`, `bench_porch` |
+| fence | `fence_post`, `fence_post_tall`, `fence_rails`, `fence_picket`, `fence_paling`, `fence_wattle`, `wall_drystone`, `gate_field`, `gate_garden`, `stile` |
+| village | `notice_board`, `notice_board_wall`, `signpost`, `lantern_post`, `wheelbarrow`, `handcart`, `churn_butter`, `churn_milk`, `trough`, `well`, `bucket_wood`, `rain_barrel`, `haystack`, `woodpile`, `chopping_block`, `ladder_wood`, `washing_line`, `beehive_skep`, `hen_coop`, `hitching_post`, `market_stall`, `crate_slatted`, `sack_grain`, `scarecrow`, `grave_cross` |
+
+- `tools/kit/joinery.mjs` goes over the fantasy ranges and the village after they are made (`roughened`, by a seed):
+  every timber is bevelled and a little off the size of its neighbour, a wide panel becomes the uneven boards it would
+  be made of, doors get ledges, boards are nailed at their ends, posts are pegged, and some timbers have split from an
+  end. Tavern and wildwood doors shut with a wooden latch. The hewn woods have checks and grit painted in.
+- The seed is the name of the prop, so each finish of a piece is its own build: doors ledged, braced, hung on iron
+  straps or studded, rails through their posts as tenons or not, wildwood posts lashed with rope, cleats under a
+  top, and boards that each have their own width, thickness, length, taper, lean and gap. A set and its `_laid` twin are the same build.
+- A wall is its stones. `wall_drystone` and the ring of the `well` are courses of separate bevelled stones
+  (`stone_field`, `stone_field_mossy`) laid to break joint, and a broken wall has its fallen stones beside it.
+- A post or a plank is a box with `bevel`, which cuts its edges back by that many metres: a strip along each edge and
+  a triangle at each corner, 44 triangles for 12. Any box in the kit can have it.
+- Worn is grey, patched with newer boards and a little out of true. Broken has rotted: a member that was marked
+  `loose` as it was made is gone, snapped, askew or lying on the ground, by a seed, so it is broken the same way each
+  time. A chair loses one leg at most, so it still stands.
+- A length of fence is its left post at the origin and two metres toward +x, so lengths go end to end and the last is
+  closed with a `fence_post`. Gates swing on their left post: play `open`. A broken gate lies where it fell.
+- What is broken has no seat and no hinge in the handoff, since nobody can use it.
+
+#### Dining
+
+![Dining sets and tableware](docs/dining.png)
+
+A dining table is laid as a bed is made: it has slots. `cloth_1` takes a tablecloth or a runner, `centre_1` what stands
+in the middle, and there is a `setting_n` for each place, which says where the plate goes, which way it faces and where
+its chair is pushed in. `dining_set_four_salon_walnut` is the table with its chairs round it, and the same name with
+`_laid` has the cloth, the places and the candles of its range on it. Each chair keeps its seat, with `tucked` for how
+far it is drawn back to be sat on.
+
+`tools/kit/tableware.mjs` makes each thing once: plates, bowls, cups and a teapot in four glazes, four glasses, cutlery
+in steel and brass, napkins, placemats, candles that are lit or not, bowls of fruit, and `place_setting_casual`,
+`_formal` and `_breakfast`, which are those put together for one person. A tablecloth is cloth, so it is a `cover`
+part that `draped` in `scripts/lib/bedding.js` lets fall over the top, and it hangs in folds at the corners.
+
+### Finding things
+
+Assets have `tags`, and `scripts/lib/concepts.js` says what each tag means, once for all of them. The same table is `concepts` in
+`nucleus-props.json`, so a search needs no models and no code from here:
+
+```js
+const { concepts, equipment } = JSON.parse(await readFile('nucleus-props.json'))
+const widened = tags => [...new Set(tags.flatMap(t => [t, ...widened(concepts[t].is ?? [])]))]
+const find = word => Object.keys(equipment.weapons).filter(name => widened(equipment.weapons[name].tags).some(t => t === word || concepts[t].also?.includes(word)))
+find('necromancy') // staff_bone, staff_lich and mace_skull, which are only tagged necromancer
+```
+
+- `is` names the wider concepts and `also` other words for the same. Tag an asset with the narrowest that fit, and leave the rest to the table.
+- Weapons, armour, books, bookcases and the `clothes` that `person` takes all have tags. Most other props have none yet.
+- Tags say what a thing is. What can be done with it follows from its data, such as `hits`, `two` or `hold`.
+- `npm run check` fails on a tag that is not in the table, or that follows from another one the asset has.
 
 ### Handling things
 
@@ -1022,7 +1409,7 @@ example and not for shipping. The World Kit stories in Storybook show both.
 Add props in `tools/props.mjs` and places in `tools/places.mjs`, then run
 `npm run draw -- props places`.
 
-The pictures on posters are photographs of the same people and props, taken in a small studio
+The pictures on boxes are taken the same way, by `node tools/photographs.mjs products`. The pictures on posters are photographs of the same people and props, taken in a small studio
 by `tools/photographs.mjs`. Run `node tools/photographs.mjs` when one of them should change, or
 with a name to take only that one, and then draw the textures.
 
@@ -1058,6 +1445,7 @@ scripts/
   sprites.js            compiles the sprites and atmospheres
   kit.js                checks the props and places and compiles the models
   acts.js               lets people handle things and checks every frame of it
+  fit.js                puts armour on many bodies and checks that nothing comes through
   lib/mesh.js           turns props and places into triangles, usable in any JS host
   lib/person.js         builds people from a look, usable in any JS host
   lib/flesh.js          grows one skin over the blobs of an animal
@@ -1075,6 +1463,26 @@ scripts/
   lib/grip.js           how fingers close round what is held
   lib/torso.js          the skin of a trunk, and straps that lie on it
   lib/wield.js          tools, weapons and utensils, with where they are held and what hits
+  lib/arms.js           guns, bows and more to swing
+  lib/relics.js         ornate staves, maces, swords and elven weapons
+  lib/book.js           books that open, pages that turn, and filling a shelf
+  lib/bindings.js       what a book is bound in, from paperback to tome
+  lib/bedding.js        covers and pillows that lie on a bed and on whoever is in it
+  lib/drape.js          cloth that lies, hangs and is pulled about
+  lib/ornament.js       scrolls, leaves, jewels, skulls and blades to build those from
+  lib/concepts.js       the words that assets are found by, with their meaning
+  lib/tagged.js         which of those words weapons, armour and clothes have
+  lib/aim.js            brings up what shoots, in the hands of anyone
+  lib/armoury.js        every piece of armour as a pattern, and the sets
+  lib/tailor.js         cuts those patterns to a body and holds them on it
+  lib/equipment.js      slots, the rules of hands, and getting dressed
+  lib/shoe.js           shoes of 47 kinds, each moulded on a last
+  lib/trimming.js       buckles, bows, flowers, pearls, eyelets and laces
+  lib/hosiery.js        socks, stockings and tights
+  lib/skirt.js          how skirts, dresses and shorts are cut
+  lib/cloth.js          lets skirts hang, and keeps legs inside them
+  lib/foot.js           bare feet, of one skin with the leg, and nails
+  lib/last.js           how a foot and its shoe bend over a heel
   lib/reach.js          brings hands to where they should be, within what joints can do
   lib/handling.js       takes, carries, puts, presses, plugs in and strikes
   lib/things.js         what can be handled, and how a basket fills up
@@ -1086,6 +1494,9 @@ scripts/
   lib/ports.js          types of port, plug, cable and bay, and what fits what
   lib/wiring.js         pulls, breaks, follows and loads the cables between things
   lib/cable.js          how a cable hangs and looks
+  lib/screens.js        screens that are off, show a demo or show what is drawn on them
+  lib/computers.js      which parts a computer is built of
+  lib/opening.js        lids on hinges
   lib/mass.js           materials, and what everything weighs
   lib/load.js           what stands on what, and how hard that is on it
   lib/creatures.js      the skeletons of beasts, birds and fish, and how machines turn
@@ -1100,12 +1511,20 @@ scripts/
 tools/                  pixel generators that draw the SVG sources, one file per group
   kit/                  textures for home, fixtures, city, places, alien,
                         life, face, sea, dress, cosmos, weather, hulls, grocery, brands, shops,
-                        vehicles, facades, signage and posters.
+                        vehicles, facades, signage, posters, computing,
+                        desktops, finishes, media, sundries and packaging.
                         Props: living, beasts, worlds, ships, stations,
                         shop, vehicles, streets, structures, fronts, fittings
                         and instruments. music is a room to play them in.
                         wiring gives everything its ports, racks what goes in
                         a cabinet, weights its kilos. network is a room of them.
+                        computers has parts, cases and monitors, atelier the
+                        pretty ones, laptops those that fold, peripherals what is
+                        plugged in, bench tools and cans, and variants the same
+                        parts in other colours. blisters has cards to hang, products
+                        lists what comes in a box, retail has the boxes and
+                        what a computer shop needs to sell them, and
+                        workshop a room where they all stand.
                         premises has the shops, buildings and civic what stands over and
                         beside them, and downtown and highstreet the streets
   photographs/          pictures for posters, taken by photographs.mjs

@@ -58,7 +58,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
   const palmOf = p => add(p.at, times(p.axes[1], m.palm))
   const pointOn = (t, v) => add(t.at, through(t.axes, v))
   const loadOf = id => things.get(id).made.kilos + (things.get(id).pack?.inside.reduce((sum, v) => sum + loadOf(v.id), 0) ?? 0)
-  const fingersFor = made => gripOf(made.grab.hold, size).fingers
+  const fingersFor = made => gripOf(made.grab.hold, size, rig.anatomy).fingers
   // The way a handle has to go to point ahead, whichever end of it is nearer
   const lined = (made, turn = 0) => {
     const own = Math.abs(made.grab.handle[0]) > 0.5 ? 90 : 0
@@ -72,7 +72,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
 
   // ---- Where a hand goes to take a thing as it stands: { hold, at, way, thumb, come }, where come is the way it arrives
   const grasp = (t, i) => {
-    const { grab } = t.made, at = pointOn(t, grab.at), from = flatWay(sub(at, out([i ? 0.12 : -0.12, 0, 0]))), handle = through(t.axes, grab.handle), hold = gripOf(grab.hold, size), k = i ? 1 : -1
+    const { grab } = t.made, at = pointOn(t, grab.at), from = flatWay(sub(at, out([i ? 0.12 : -0.12, 0, 0]))), handle = through(t.axes, grab.handle), hold = gripOf(grab.hold, size, rig.anatomy), k = i ? 1 : -1
     const taking = (handleTo, edge, come) => ({ hold, ...handFor(hold, { at, handle: handleTo, edge }, k, size), flat: hold.at, come })
     if (grab.edge) return taking(handle, through(t.axes, grab.edge), handle)
     if (t.made.hangs) return taking(dot(handle, from) < 0 ? times(handle, -1) : handle, [0, -1, 0], [0, -1, 0])
@@ -81,7 +81,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
       // One that shows its front is taken by the side, with the fingers behind it
       if (dot(ahead, from) > 0.6) return taking(handle, ahead, times(cross(UP, ahead), -k))
       // One that shows its edge is taken from above
-      const across = dot(thin, outWay([-k, 0, 0])) < 0 ? times(thin, -1) : thin, top = gripOf({ ...grab.hold, deep: t.made.size[1] / 2 }, size)
+      const across = dot(thin, outWay([-k, 0, 0])) < 0 ? times(thin, -1) : thin, top = gripOf({ ...grab.hold, deep: t.made.size[1] / 2 }, size, rig.anatomy)
       return { hold: top, ...handFor(top, { at: pointOn(t, times(add(t.made.low, t.made.high), 0.5)), handle: times(from, -1), edge: across }, k, size), come: [0, -1, 0] }
     }
     // Fingers ahead and somewhat down, with the thumb on the near side
@@ -176,7 +176,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
       last ??= body.step(0).stance
       t.axes = axes(0, where.turn + (t.made.hangs ? lined(t.made) : 0))
       if (!t.made.hangs && !t.made.both) {
-        const hold = gripOf(t.made.grab.hold, size), wrist = worldOf(bones(rig, last)[`hand_${hand}`]), own = asPlace(handFor(hold, { at: [0, 0, 0], handle: t.made.grab.handle, edge: t.made.grab.edge ?? [0, 0, 1] }, k, size))
+        const hold = gripOf(t.made.grab.hold, size, rig.anatomy), wrist = worldOf(bones(rig, last)[`hand_${hand}`]), own = asPlace(handFor(hold, { at: [0, 0, 0], handle: t.made.grab.handle, edge: t.made.grab.edge ?? [0, 0, 1] }, k, size))
         t.axes = own.axes[0].map((_, n) => own.axes.reduce((sum, row, j) => add(sum, times(wrist.axes[j], row[n])), [0, 0, 0]))
         // A tool with a head lies a little aslant in the fist, more in line with the arm
         if (t.made.hits) t.axes = t.axes.map(v => spun(v, wrist.axes[0], k * 18))
@@ -223,7 +223,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
         release(0, id)
         say('put', { id })
       } }] }
-      const shape = fingersFor(t.made), hang = has[i].hang, held = hang && gripOf(t.made.grab.hold, size)
+      const shape = fingersFor(t.made), hang = has[i].hang, held = hang && gripOf(t.made.grab.hold, size, rig.anatomy)
       const goal = up => () => (hang ? asPlace(handFor(held, { at: add(at, add([0, up, 0], through(spot.axes, t.made.grab.at))), handle: lately[i] ? outWay(lately[i].axes[2]) : outWay([0, 0, 1]), edge: [0, -1, 0] }, i ? 1 : -1, size)) : bringing(relOf(i), { at: add(at, [0, up, 0]), axes: spot.axes }))
       return { look: () => at, steps: [{ i, far: true, goal: goal(0.04), come: [0, -1, 0], close: [1, 1], shape }, { i, long: 0.24, goal: goal(0.002), close: [1, 1], shape, done: () => {
         release(i, id, { at, axes: spot.axes })
@@ -257,7 +257,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
         return bringing(relOf(i), { at: pointOn(c, add(sub(held, through(own, made.grab.at)), [0, 0, aside * side])), axes: own.map(v => through(c.axes, v)) })
       }
       // Whichever is easiest on the wrist
-      const flat = gripOf(made.grab.hold, size).at, use = way => { [turn, tip] = way }
+      const flat = gripOf(made.grab.hold, size, rig.anatomy).at, use = way => { [turn, tip] = way }
       use(ways.map(way => {
         use(way)
         return { way, cost: easiest(i, goal(drop)(), flat)[1] + way[1] * 0.006 }
@@ -275,10 +275,10 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
     }),
     // A finger on a button or a key. way points out of what is pressed, and deep is how far it goes in
     press: (at, { way = [0, 0, 1], hand, deep = 0.004, hold = 0.12, newtons = 3 } = {}) => later(() => {
-      const i = hand ? SIDES.indexOf(hand) : home(at)[0] > 0.1 ? 1 : 0, k = i ? 1 : -1, shape = gripOf({ kind: 'press' }, size).fingers, level = Math.abs(way[1]) > 0.7, ahead = outWay([0, 0, 1])
+      const i = hand ? SIDES.indexOf(hand) : home(at)[0] > 0.1 ? 1 : 0, k = i ? 1 : -1, shape = gripOf({ kind: 'press' }, size, rig.anatomy).fingers, level = Math.abs(way[1]) > 0.7, ahead = outWay([0, 0, 1])
       if (has[i]) return say('hands_full', {})
       if (!me.reaches(at)) return say('too_far', {})
-      const y = unit(level ? add(times(way, -0.75), times(ahead, 0.66)) : times(way, -1)), palm = level ? times(ahead, -1) : [0, -1, 0], low = unit(sub(palm, times(y, dot(palm, y)))), z = times(cross(low, y), k), turn = [cross(y, z), y, z], [a, c, o] = endOf('index', shape[0])
+      const y = unit(level ? add(times(way, -0.75), times(ahead, 0.66)) : times(way, -1)), palm = level ? times(ahead, -1) : [0, -1, 0], low = unit(sub(palm, times(y, dot(palm, y)))), z = times(cross(low, y), k), turn = [cross(y, z), y, z], [a, c, o] = endOf('index', shape[0], rig.anatomy)
       const tip = times(add(add(times(y, a), times(z, c)), times(turn[0], o * k)), size), goal = off => () => ({ at: sub(add(at, times(way, off)), tip), axes: turn }), step = { i, shape, flat: [a, c, o], close: [1, 1] }
       return {
         look: () => at, steps: [
@@ -454,7 +454,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
     const t = things.get(own.id), fingers = own.both ? SIDED : fingersFor(t.made)
     let want = own.hang ? hanging(b, i, t) : own.both ? homeOf(sidesOf(t, t)[i]) : carried(b, i, t)
     if (own.rel && isLong(t)) want = turnedOut(b.chest, want, i)
-    arm.flat = own.both ? [m.palm / size, 0, 0] : gripOf(t.made.grab.hold, size).at
+    arm.flat = own.both ? [m.palm / size, 0, 0] : gripOf(t.made.grab.hold, size, rig.anatomy).at
     return k < 1 && arm.from ? goal(toward(arm.from, want, k), { fingers: between(arm.from.fingers, fingers, k) }) : goal(want, { fingers })
   }
   // How far out the elbow has to be for the wrist to stay as straight as it can
@@ -481,7 +481,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
   }
   // What hangs goes far enough out that it never meets a leg, or is held in front when something goes into it
   const hanging = (b, i, { made }) => {
-    const k = i ? 1 : -1, hold = gripOf(made.grab.hold, size), half = (Math.abs(made.grab.handle[0]) > 0.5 ? made.size[2] : made.size[0]) / 2, leg = m.hipWide + 0.092 * m.wide.limbs * (1 + Math.max(0, rig.weight ?? 0) * 0.35) + m.spare * 0.6
+    const k = i ? 1 : -1, hold = gripOf(made.grab.hold, size, rig.anatomy), half = (Math.abs(made.grab.handle[0]) > 0.5 ? made.size[2] : made.size[0]) / 2, leg = m.hipWide + 0.092 * m.wide.limbs * (1 + Math.max(0, rig.weight ?? 0) * 0.35) + m.spare * 0.6
     const x = Math.max(m.shoulder[0] + 0.02, leg + half + 0.03), low = Math.sqrt(Math.max(0.01, ((m.upper + m.fore + m.palm) * 0.98) ** 2 - (x - m.shoulder[0]) ** 2)), ahead = flatWay(b.chest.axes[2]), side = cross(UP, ahead), shoulder = on(b.chest, [k * m.shoulder[0], m.shoulder[1], 0])
     const down = add(shoulder, add(times(side, k * (x - m.shoulder[0])), add([0, -low, 0], times(ahead, 0.03))))
     // In front the arm is bent, and the handle goes across, as a fist round a bar wants it
@@ -494,7 +494,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
     for (const i of [0, 1]) {
       const arm = arms[i], own = has[1 - i], made = own?.rel && things.get(own.id).made
       if (arm.mode !== 'help' || !made) continue
-      const k = i ? 1 : -1, hold = gripOf(made.grab.hold, size), hand = b[`hand_${SIDES[1 - i]}`], turn = own.rel.axes.map(v => through(hand.axes, v)), top = on(hand, own.rel.at), from = b[`upper_${SIDES[i]}`].at, long = (m.upper + m.fore + m.palm) * 0.95, down = d => add(top, times(turn[1], -d))
+      const k = i ? 1 : -1, hold = gripOf(made.grab.hold, size, rig.anatomy), hand = b[`hand_${SIDES[1 - i]}`], turn = own.rel.axes.map(v => through(hand.axes, v)), top = on(hand, own.rel.at), from = b[`upper_${SIDES[i]}`].at, long = (m.upper + m.fore + m.palm) * 0.95, down = d => add(top, times(turn[1], -d))
       // It slides up the handle where the body is in the way, or where it would not get to
       const least = 0.1 * size, most = Math.max(made.two, least), fits = d => Math.hypot(...sub(down(d), from)) < long && back(b.chest.axes, sub(down(d), b.chest.at))[2] > 0.13 * m.tall + m.spare, room = Array.from({ length: 9 }, (_, n) => mix(most, least, n / 8)).find(fits) ?? least
       arm.down = arm.down === undefined || arm.t < 0.02 ? room : arm.down + (room - arm.down) * (1 - Math.exp(-dt * 16))
@@ -581,7 +581,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
     }
     if (!step.both) {
       const arm = arms[step.i]
-      arm.flat = step.flat ?? (has[step.i] ? gripOf(things.get(has[step.i].id).made.grab.hold, size).at : arm.flat)
+      arm.flat = step.flat ?? (has[step.i] ? gripOf(things.get(has[step.i].id).made.grab.hold, size, rig.anatomy).at : arm.flat)
       arm.best = step.elbow ?? easiest(step.i, step.goal(arm.start), arm.flat)[0]
     } else {
       task.from = placeOf(step.both)
@@ -637,7 +637,7 @@ export function handler(rig, { where = { at: [0, 0, 0], turn: 0 }, move = 'stand
   }
   // A weight on a string, with a hand that damps it
   const swung = (hang, t, hand, chest, i, dt) => {
-    const hold = gripOf(t.made.grab.hold, size), k = i ? 1 : -1, [a, c, o] = hold.at, pivot = add(hand.at, times(add(add(times(hand.axes[1], a), times(hand.axes[2], c)), times(hand.axes[0], o * k)), size)), heading = axes(0, headingOf(chest.axes)), long = Math.max(0.12, t.made.grab.at[1] * 0.75)
+    const hold = gripOf(t.made.grab.hold, size, rig.anatomy), k = i ? 1 : -1, [a, c, o] = hold.at, pivot = add(hand.at, times(add(add(times(hand.axes[1], a), times(hand.axes[2], c)), times(hand.axes[0], o * k)), size)), heading = axes(0, headingOf(chest.axes)), long = Math.max(0.12, t.made.grab.at[1] * 0.75)
     if (dt > 0) {
       const speed = hang.was ? times(sub(pivot, hang.was), 1 / dt) : [0, 0, 0], pull = hang.was ? back(heading, times(sub(speed, hang.speed), 1 / dt)).map(v => clamp(v, -12, 12)) : [0, 0, 0], parts = Math.max(1, Math.ceil(dt * 120))
       hang.was = pivot

@@ -7,9 +7,9 @@ import { STOREY, along, alone, builder, escape, flat, gable, home, inside, left,
 import { premises } from './premises.mjs'
 import { civic } from './civic.mjs'
 
-export function buildings() {
+export function buildings(props) {
   const places = {}, build = builder(places)
-  premises(places)
+  premises(places, props)
 
   // Red brick on a corner, with two shops under three floors of flats
   {
@@ -99,6 +99,16 @@ export function buildings() {
       sides: [{ w, from: 4.6, rows: up(on, n, k => cols.map((x, i) => [x, ['window_sash', 'balcony_iron', 'window_casement', 'window_boxed'][(i + k * 2) % 4], home(i * 3 + k)])) }, { ...right(w, d), rows: up(on, n, k => along(3, 4).map((x, i) => [x, i === 1 ? 'balcony_glass' : 'window_casement', home(i + k * 2)])) }, { ...left(w, d), rows: up(on, n, k => [[0, 'window_sash', home(k)]]) }, { ...rear(w, d), rows: [[0, [[-3.4, 'door_loading'], [0.6, 'door_back'], [4, 'window_barred', 'room_drawn']]], ...up(on, n, k => [[-4.2, 'window_casement', home(k + 1)], [-1.4, 'window_bathroom', 'room_drawn'], [1, 'window_sash', home(k + 5)], [4.2, 'door_fire']])] }],
       parts: [roof(w, d, on + n * STOREY + 0.35, 'brick_brown'), each([-5.75, 5.75], x => pier(x, 4.62, 'stone_blocks_sand', 0.3))],
       props: [inside('supermarket', 0, 0.02, -6.5, { room: true, bright: 2 }), put('shop_front_melfood', 0, -0.06), escape(-4.2, -d, n, on), pipe(5.7, -d, n, on, 180), each([-1.2, -2.4], (x, i) => put('air_conditioner', x - 1, -d, 180, 2.6)), put('extractor', -2.3, -d, 180, 3.2), put('roof_plant', -2.6, -6, 0, on + n * STOREY + 0.4), put('roof_tank', 3, -8, 0, on + n * STOREY + 0.4), put('window_stickered', w / 2 + 0.05, -3.4, 90, 0.6), put('billboard_buzz_original', w / 2 + 0.1, -9, 90, 0.4)],
+    })
+  }
+  // The computer superstore, with offices over it where somebody writes the prices
+  {
+    const w = 12.4, d = 12.8, on = 3.6, n = 2, cols = along(4, 2.94)
+    build('superstore', 'Computer superstore with offices above', {
+      w, d, on, storeys: n, wall: 'brick_white', cornice: 'trim_dentil',
+      sides: [{ w, from: 3.46, rows: up(on, n, k => cols.map((x, i) => [x, 'window_office', home(i * 2 + k + 3)])) }, { ...right(w, d), rows: up(on, n, k => along(4, 3).map((x, i) => [x, 'window_office', home(i + k * 2 + 1)])) }, { ...left(w, d), rows: up(on, n, k => along(4, 3).map((x, i) => [x, 'window_office', home(i * 3 + k)])) }, { ...rear(w, d), rows: [[0, [[-3.4, 'door_loading'], [0.6, 'door_back'], [4, 'window_barred', 'room_drawn']]], ...up(on, n, k => [[-4, 'window_casement', home(k + 1)], [0, 'door_fire'], [4, 'window_casement', home(k + 2)]])] }],
+      parts: [roof(w, d, on + n * STOREY + 0.35, 'brick_white'), each([-6.05, 6.05], x => pier(x, 3.5, 'concrete_board', 0.3))],
+      props: [inside('shop_superstore', 0), escape(0, -d, n, on), pipe(6, -d, n, on, 180), put('air_conditioner', 2.4, -d, 180, 2.8), put('air_conditioner', -5.4, -d, 180, 3), put('roof_plant', -2.6, -6, 0, on + n * STOREY + 0.4), put('satellite_dish', 4, -3, 0, on + n * STOREY + 0.4)],
     })
   }
   // Where things are kept before they are sold

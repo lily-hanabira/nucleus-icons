@@ -1,6 +1,7 @@
 // A software renderer for props and places, in the manner of an early 3D card: triangles with a depth buffer, textures
 // sampled without smoothing, lamps, one light that casts shadows, and a dithered 16 bit picture.
 // It uses every map of a texture. Used by Storybook and the showcase.
+import { softenGrain, surfacePolicy } from './surface-policy.js'
 import { trimmed, wardrobe } from './mesh.js'
 
 const SHADOW = 512, TAU = Math.PI * 2, SMALL = [64, 64], sizeOf = surface => surface.size ?? SMALL
@@ -24,10 +25,20 @@ const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5]
 
 // Smaller copies of a texture for use far away, as linear colour and light, with the slopes of its height
 const prepared = new WeakMap()
-function prepare(texture) {
+function prepare(texture, name) {
   if (prepared.has(texture)) return prepared.get(texture)
+  // A live screen keeps its own
+  if (texture.levels) return texture
   const { maps, surface } = texture, [wide, high] = sizeOf(surface), levels = [{ w: wide, h: high, color: Float32Array.from(maps.color, v => linear[v]), glow: Float32Array.from(maps.emissive, v => linear[v] * surface.glow) }]
-  while (Math.min(levels.at(-1).w, levels.at(-1).h) > 4) {
+  const policy = !maps.alpha && (!surface.fit || surface.fit === 'tile') && surfacePolicy(name)
+  softenGrain(levels[0].color, wide, high, policy?.soften)
+  // Suppress the repeating palette grid on skin in linear light, before
+  // mip generation. Reuse the same colour buffer for all viewing distances.
+  if (policy && name.startsWith('skin_')) {
+    softenGrain(levels[0].color, wide, high, 0.68)
+    softenGrain(levels[0].color, wide, high, 0.68)
+  }
+  while (Math.min(levels.at(-1).w, levels.at(-1).h) > 4 && levels.at(-1).w % 2 === 0 && levels.at(-1).h % 2 === 0) {
     const { w, h, ...last } = levels.at(-1), half = w / 2, next = { w: half, h: h / 2 }
     for (const [key, data] of Object.entries(last)) {
       next[key] = Float32Array.from({ length: half * next.h * 3 }, (_, i) => {
@@ -43,7 +54,7 @@ function prepare(texture) {
     slope[i * 2] = clamp((h(x - 1, y) - h(x + 1, y)) / 2, -1.5, 1.5)
     slope[i * 2 + 1] = clamp((h(x, y - 1) - h(x, y + 1)) / 2, -1.5, 1.5)
   }
-  prepared.set(texture, { levels, slope })
+  prepared.set(texture, { levels, slope, relief: policy?.relief })
   return prepared.get(texture)
 }
 // A sky is the six sides of a cube, looked up by direction, so it stays as far off as it should. Gas is smoothed over four
@@ -113,7 +124,8 @@ export function stage(triangles, art, options = {}) {
   for (const l of glowing) rooms.set(l.room, [...(rooms.get(l.room) ?? []), l])
   const mist = fog && { ...fog, color: rgb(fog.color) }
 
-  const textures = wardrobe(art.textures), faces = trimmed(triangles, textures).map(t => {
+  // What comes with the triangles is what live screens show
+  const worn = wardrobe(art.textures), textures = triangles.screens ? new Proxy(worn, { get: (all, name) => triangles.screens[name] ?? all[name] }) : worn, faces = trimmed(triangles, textures).map(t => {
     const { surface, maps } = textures[t.texture], [a, b, c] = t.p
     return { p: t.p, n: t.n, t: t.t, texture: t.texture, double: t.double, shadow: t.shadow, room: t.room, glow: t.glow ?? 1, near: null, flat: unit(cross(sub(b, a), sub(c, a))), surface, size: sizeOf(surface), maps, levels: null, slope: null, right: null, along: null, scale: 0 }
   })
@@ -125,7 +137,7 @@ export function stage(triangles, art, options = {}) {
     const mid = [0, 1, 2].map(i => (a[i] + b[i] + c[i]) / 3), wide = Math.max(...face.p.map(v => Math.hypot(...sub(v, mid))))
     face.near = (rooms.get(face.room) ?? []).filter(l => Math.hypot(...sub(l.at, mid)) < l.reach * 3 + wide)
     const right = [0, 1, 2].map(i => (e1[i] * v2 - e2[i] * v1) / det), along = [0, 1, 2].map(i => (e2[i] * u1 - e1[i] * u2) / det)
-    return Object.assign(face, { right: unit(right), along: unit(along), scale: Math.max(face.size[0] / Math.max(1e-4, Math.hypot(...right)), face.size[1] / Math.max(1e-4, Math.hypot(...along))) }, prepare(textures[face.texture]))
+    return Object.assign(face, { right: unit(right), along: unit(along), scale: Math.max(face.size[0] / Math.max(1e-4, Math.hypot(...right)), face.size[1] / Math.max(1e-4, Math.hypot(...along))) }, prepare(textures[face.texture], face.texture))
   }
 
   // Fill a triangle given as [x, y, 1 / depth, u, v] corners. hit gets a pixel with depth, u and v
@@ -228,8 +240,8 @@ export function stage(triangles, art, options = {}) {
       n = unit([0, 1, 2].map(k => face.n[0][k] * (1 - k1 - k2) + face.n[1][k] * k1 + face.n[2][k] * k2))
     }
     if (dot(face.flat, to) < 0) n = n.map(k => -k)
-    const smooth = n, foot = (face.scale * z) / focal, level = clamp(Math.round(Math.log2(foot * 0.8)), 0, face.levels.length - 1), bump = level > 1 ? 0.3 : 0.8
-    const sx = face.slope[q * 2] * bump, sy = face.slope[q * 2 + 1] * bump
+    const smooth = n, foot = (face.scale * z) / focal, level = clamp(Math.round(Math.log2(foot * 0.8)), 0, face.levels.length - 1), bump = face.relief == null ? (level > 1 ? 0.3 : 0.8) : face.relief * 0.8 / Math.max(1, foot)
+    const sx = face.slope ? face.slope[q * 2] * bump : 0, sy = face.slope ? face.slope[q * 2 + 1] * bump : 0
     n = unit([0, 1, 2].map(k => n[k] + face.right[k] * sx + face.along[k] * sy))
     const { w: cols, h: rows, color, glow } = face.levels[level], m = texel(v, rows) * cols + texel(u, cols), f = mist ? 1 - Math.exp(-((z / mist.reach) ** 2)) : 0
     result[3] = clamp(dot(smooth, to), 0, 1)
@@ -237,7 +249,7 @@ export function stage(triangles, art, options = {}) {
       for (const c of RGB) result[c] = mix(glow[m * 3 + c] * 1.5 * face.glow, mist?.color[c] ?? 0, f)
       return result
     }
-    const rough = Math.max(0.12, maps.roughness[q] / 255), metal = maps.metalness ? maps.metalness[q] / 255 : surface.metalness, a2 = rough ** 4
+    const rough = Math.max(0.12, maps.roughness ? maps.roughness[q] / 255 : surface.roughness), metal = maps.metalness ? maps.metalness[q] / 255 : surface.metalness, a2 = rough ** 4
     const nv = Math.max(0.05, dot(n, to)), up = 0.5 + n[1] * 0.5, bounce = 2 * nv * n[1] - to[1], mirror = mix(bounce > 0 ? 1.1 : 0.45, 0.8, rough), fresnel = (1 - nv) ** 5 * (1 - rough)
     const diffuse = [0, 0, 0], shine = [0, 0, 0]
     const { soft = 0, strand = 0 } = surface, over = strand && dot(face.along, smooth), grain = strand && unit([0, 1, 2].map(k => face.along[k] - smooth[k] * over))

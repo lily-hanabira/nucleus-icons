@@ -76,6 +76,50 @@ function print(name, { size: [w, h] = [128, 192], people = [], props: things = [
   console.log(name)
 }
 
+// ---- Things on their own with nothing behind them, for the boxes they are sold in. [prop, turn, size], with the camera as near as
+// it can be without cutting anything off
+const card = [12, -24, 0], lying = [58, -28, 0], PRODUCTS = {
+  ...Object.fromEntries(['2d', 'accelerator', 'robot', 'passive', 'single', 'white', 'blower', 'gaming', 'flagship'].map(name => [`graphics_${name}`, [`graphics_${name}`, card, [128, 72]]])),
+  ...Object.fromEntries(['card_audio', 'card_network', 'card_flash'].map(name => [name, [name, card, [96, 64]]])),
+  motherboard_gaming: ['motherboard_gaming', [6, -28, 0], [96, 96]], motherboard_green: ['motherboard_green', [6, -28, 0], [96, 96]], ...Object.fromEntries(['', '_66', '_500', '_900', '_2300', '_dual', '_six'].map(name => [`processor${name}`, [`processor${name}`, [50, 34, 0], [64, 48]]])), cooler_tower: ['cooler_tower', [14, -34, 0], [64, 80]], cooler_stock: ['cooler_stock', [38, 30, 0], [64, 48]],
+  memory_green: ['memory_green', card, [96, 32]], memory_gaming: ['memory_gaming', card, [96, 32]], drive_nvme: ['drive_nvme', lying, [96, 48]], drive_ssd_25: ['drive_ssd_25', lying, [64, 64]], drive_hdd_35: ['drive_hdd_35', lying, [64, 64]], drive_dvd: ['drive_dvd', [26, -32, 0], [96, 48]],
+  psu_300: ['psu_300', [24, 148, 0], [64, 64]], psu_750: ['psu_750', [30, 40, 0], [64, 64]], ...Object.fromEntries(['tower_beige', 'tower_window', 'computer_gaming', 'computer_gaming_white'].map(name => [name, [name, [10, 38, 0], [80, 96]]])),
+  // Parts in other colours, and what is no part at all
+  ...Object.fromEntries(['red', 'pink', 'silver'].map(name => [`graphics_${name}`, [`graphics_${name}`, card, [128, 72]]])), card_modem: ['card_modem', card, [96, 64]], motherboard_white: ['motherboard_white', [6, -28, 0], [96, 96]], cooler_white: ['cooler_white', [12, -28, 0], [64, 80]], memory_white: ['memory_white', card, [96, 32]],
+  drive_nvme_1tb: ['drive_nvme_1tb', lying, [96, 48]], ...Object.fromEntries(['ssd_4tb', 'hdd_4tb', 'hdd_80gb', 'external'].map(name => [`drive_${name}`, [`drive_${name}`, lying, [64, 64]]])), ...Object.fromEntries(['550', '1000'].map(name => [`psu_${name}`, [`psu_${name}`, [30, 40, 0], [64, 64]]])),
+  ...Object.fromEntries(['joystick_classic', 'joystick_flight', 'wheel_racing', 'headset_gaming', 'headphones_studio', 'webcam_ball', 'trackball', 'monitor_lcd_15'].map(name => [name, [name, [16, -28, 0], [80, 80]]])), microphone_desk: ['microphone_desk', [10, -28, 0], [48, 96]], monitor_gaming_27: ['monitor_gaming_27', [8, -24, 0], [96, 80]],
+  ...Object.fromEntries(['grey', 'black', 'white', 'red'].map(name => [`gamepad_${name}`, [`gamepad_${name}`, [46, -18, 0], [80, 64]]])), ...Object.fromEntries(['speakers_beige', 'speakers_black', 'router_gaming', 'printer_inkjet'].map(name => [name, [name, [14, -26, 0], [96, 80]]])),
+  ...Object.fromEntries(['gaming', 'compact', 'beige'].map(name => [`keyboard_${name}`, [`keyboard_${name}`, [52, -14, 0], [128, 48]]])), tablet_drawing: ['tablet_drawing', [50, -18, 0], [112, 72]],
+  ...Object.fromEntries(['office', 'media', 'netbook_blue', 'netbook_pink', 'slim_silver', 'slim_coral', 'studio', 'gaming'].map(name => [`laptop_${name}`, [`laptop_${name}`, [14, -26, 0], [112, 80], { open: { lid: 1 } }]])),
+  // On the front of games
+  game_starfall: ['ship_fighter', [24, -36, 14], [96, 64]], game_kesh: ['orc', [0, 24, 0], [64, 96], { action: 'cheer', seconds: 0.4, mood: 'angry' }], game_rally: ['car_sports', [8, 40, 0], [96, 48]], game_deep: ['shark', [4, 40, 0], [96, 64]], game_patrol: ['trooper', [0, -24, 0], [64, 96], { action: 'guard' }],
+  game_harvest: ['cow_highland', [4, 50, 0], [96, 80]], game_orbital: ['ship_shuttle', [26, 40, 0], [96, 64]], game_kingdoms: ['knight_captain', [0, 20, 0], [64, 96], { action: 'fold_arms' }],
+}
+function product(name, [prop, turn, [w, h], pose]) {
+  const place = { lamps: [], sprites: [], parts: [], props: [{ prop, at: [0, 0, 0], turn, ...(pose && { play: pose }) }], ...lit(['#a9c4e0', '#d6e4f2'], { key: 1.15, fill: 0.42, tint: '#ffffff' }) }, art = loadArt(join(ROOT, 'src'), { textures: neededBy(place, props), sprites: [] }), W = w * FINE, H = h * FINE, far = 60
+  const things = scene(place, props, fits, art.textures)(pose?.seconds ?? 0, [0, 0, far]), points = things.flatMap(t => t.p), [[x0, x1], [y0, y1]] = [0, 1].map(k => points.reduce(([a, b], p) => [Math.min(a, p[k]), Math.max(b, p[k])], [Infinity, -Infinity])), mid = [(x0 + x1) / 2, (y0 + y1) / 2, 0]
+  const across = Math.max(x1 - x0, ((y1 - y0) * w) / h) * 1.04, away = Math.max(1, across) * 12, size = Math.max(x1 - x0, y1 - y0)
+  // Two lamps as far from it as it is large, so that small things are lit like large ones
+  const lamps = [[-1, 1.1, 1.2, '#ffffff', 0.5], [1.3, 0.7, -0.7, '#c8e4ff', 1.5], [0.9, -0.2, 1.4, '#ffe6c8', 0.35]].map(([x, y, z, color, power]) => ({ at: [mid[0] + x * size, mid[1] + y * size, z * size], color, power, reach: size * 1.6 }))
+  const seen = stage(Object.assign(things, { lamps }), art, { ...place, lamps, sky: undefined, eye: [mid[0], mid[1], away], look: mid, fov: (2 * Math.atan(across / 2 / away) * 180) / Math.PI, width: W, height: H, dither: false, shadows: 1024 }), out = new Uint8Array(w * h * 4)
+  for (const y of range(0, h)) for (const x of range(0, w)) {
+    const sum = [0, 0, 0]
+    let on = 0
+    for (const j of range(0, FINE)) for (const i of range(0, FINE)) {
+      const k = ((y * FINE + j) * W + x * FINE + i) * 4
+      if (!seen[k + 3]) continue
+      on += 1
+      for (const c of [0, 1, 2]) sum[c] += seen[k + c]
+    }
+    if (on < (FINE * FINE) / 2) continue
+    const weave = (bayer[y % 4][x % 4] + 0.5) / 16 - 0.5
+    out.set([...closest(sum.map(v => clamp((v / on - 118) * 1.14 + 128 + weave * 14, 0, 255))), 255], (y * w + x) * 4)
+  }
+  writeFileSync(join(OUT, `product_${name}.png`), encodeRgbaPng(out, w, h))
+  console.log(`product_${name}`)
+}
+
 mkdirSync(OUT, { recursive: true })
 const wanted = process.argv.slice(2)
 for (const [name, shot] of Object.entries(SHOTS)) if (!wanted.length || wanted.includes(name)) print(name, shot)
+for (const [name, shot] of Object.entries(PRODUCTS)) if (!wanted.length || wanted.includes('products') || wanted.includes(`product_${name}`)) product(name, shot)

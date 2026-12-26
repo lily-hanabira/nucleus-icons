@@ -212,6 +212,9 @@ Props live in `src/props.json` and places in `src/places.json`, written by
 - Real sizes in metres. A chair seat is at 0.45 and a door is 2.1 tall.
 - Let the texture carry the detail. A dozen shapes is enough for most things.
 - A prop stands on the ground at its origin and faces +z.
+- What has a screen lists it in `screens`. Its texture is only the demo, and others must be able to put
+  a picture in its place, so nothing else is painted on that face.
+- Expensive things are plain: one colour, round corners, and no grain or wear.
 - Grain follows the length of a timber, and folds hang down.
 - Places light themselves with lamps where one can see a lamp.
 - Ships and stations are hulls with greebles, lights and wear on them. Give them a clear
@@ -268,10 +271,24 @@ Props live in `src/props.json` and places in `src/places.json`, written by
 - A hand is one skin that bends at its joints. Never build fingers out of separate pieces.
 - Nothing floats. What is worn touches the body or hangs from a strap, and what is held has fingers round it
   and the thumb on the other side.
+- Armour is cut to whoever wears it. A belt, a plate or a strap has an inside, an edge and a thickness, and is never a texture on
+  the skin. Put a new piece on somebody thin, somebody obese, a gnome and a giant, and run `node scripts/fit.js`.
+- Metal does not bend. A plate is held by one bone, and joints are covered by more plates or by mail.
+- A foot is one skin with the leg, toes and all. Where two skins must meet, they do so under cloth or at the same slope, never where
+  one sticks into the other.
+- A shoe is one moulded skin on a sole, with a left and a right. Never a box with a shape on it.
+- Skirts hang. Nothing that swings free is painted on or tied to a leg, and no knee comes through.
+- A shoe or patch never carries the mark of a real maker.
 - What is solid stops what hits it, and the arm behind it. No tool, basket or hand goes through anything.
 - Joints keep to what joints can do. Move the body before bending a wrist further.
 - Offer a range of faces, builds, skin tones, ages and hair textures wherever people appear.
 - Meat, bone and skulls are fine. Keep them storybook, without wounds or cruelty.
+- A book shows what it is from its spine. Titles, authors and publishers are made up, and no cover copies a real one.
+- A shelf is filled with real books by `shelve`. Never paint spines on a board.
+- Furniture belongs to a range and comes in each of its finishes. Add a piece to all ranges, and name no real maker.
+- A bed is a frame and a mattress. Covers and pillows are bedding in its slots, each in a state, never part of the bed.
+- Worked wood has `bevel` on its boxes, and what can be lived in or left comes sound, worn and broken from one
+  recipe: mark what can come loose and let `aged` in `tools/kit/village.mjs` do the rest.
 
 ## Animals
 

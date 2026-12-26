@@ -1,15 +1,20 @@
 // Turns the recipes in src/props.json and src/places.json into triangles.
 // Metres, with y up and the front of a thing toward +z. A part stands on its at point and turns around it.
 // A triangle is { p, n, t, texture, double }: three positions, normals and texture coordinates, where 1 is one tile.
+import { tileSpan } from './surface-policy.js'
+import { gridOf } from './skirt.js'
 import { add, nudge } from './bones.js'
 import { flesh, holder } from './flesh.js'
 import { hull } from './hull.js'
 import { ear } from './ear.js'
 import { visage } from './visage.js'
+import { pressed } from './bindings.js'
+import { spread } from './bedding.js'
 import { SKIES, atHour, burning, darkness, seedOf } from './daylight.js'
 import { drawn } from './cable.js'
 import { accompanied, arranged } from './performer.js'
-import { CABLES, PLUGS } from './ports.js'
+import { CABLES, PLUGS, TYPES } from './ports.js'
+import { onAir, screened, screensOf } from './screens.js'
 import { wiringOf } from './wiring.js'
 import { aboard, boardingOf, doorAt, groundUnder, moodAt, momentOf, placeOf, posed, seatOn, settled, speedOf } from './rig.js'
 
@@ -56,7 +61,13 @@ export const wardrobe = textures => new Proxy(textures, {
 const fitOf = (fits, name) => fits[plain(name).at(-1)]
 
 // How often a texture repeats over a surface of w by h metres. A strip fills the height and a face fills both
-const repeats = (part, fit, w, h) => part.repeat ?? (fit === 'face' || fit === 'globe' ? [1, 1] : fit === 'strip' ? [w / h, 1] : [w / (part.tile ?? 1), h / (part.tile ?? 1)])
+const repeats = (part, fit, w, h, texture = part.texture) => {
+  if (part.repeat) return part.repeat
+  if (fit === 'face' || fit === 'globe') return [1, 1]
+  if (fit === 'strip') return [w / h, 1]
+  const tile = part.crop || part.view ? part.tile ?? 1 : tileSpan(texture, part.tile ?? 1, fit)
+  return [w / tile, h / tile]
+}
 
 // Each side with the axes its texture runs along: right and down, as seen from outside
 const SIDES = {
@@ -81,13 +92,43 @@ function quad(corners, uvs, texture, double, normals) {
 
 // A box, or with taper a top that is smaller than the base: 1, 0 makes a roof with a ridge. crop gives a side one area of the
 // texture, as [left, top, right, bottom] from 0 to 1, so that a single picture can wrap a whole carton
+// A box with its edges cut back by bevel metres: a flat strip along each edge and a triangle at each corner, 44 triangles
+// for 12, so that a post or a plank catches the light along its edges as worked wood does
+function bevelled(part, fits) {
+  const { size: dims, taper = [1, 1], faces = {}, crop = {} } = part, b = Math.min(part.bevel, Math.min(...dims) * 0.45), out = [], mid = [0, dims[1] / 2, 0]
+  const corner = s => [(s[0] * dims[0] * (s[1] > 0 ? taper[0] : 1)) / 2, (s[1] * dims[1]) / 2 + dims[1] / 2, (s[2] * dims[2] * (s[1] > 0 ? taper[1] : 1)) / 2]
+  const pulled = (s, c) => corner(s).map((v, i) => (i === c ? v : v - s[i] * b))
+  const sideOf = (c, sign) => Object.keys(SIDES).find(side => SIDES[side][2][0] === c && SIDES[side][2][1] === sign)
+  const put = (side, points) => {
+    const texture = side in faces ? faces[side] : part.texture, [[a, sa], [bb, sb]] = SIDES[side]
+    if (!texture) return
+    const spin = texture === part.texture && AXES[part.along] === bb, [w, h] = spin ? [dims[bb], dims[a]] : [dims[a], dims[bb]], [ru, rv] = repeats(part, part.fit ?? fitOf(fits, texture), w, h, texture), [x0, y0, x1, y1] = crop[side] ?? [0, 0, ru, rv]
+    const uv = q => { const across = ((q[a] - mid[a]) * sa) / dims[a] + 0.5, down = ((q[bb] - mid[bb]) * sb) / dims[bb] + 0.5; return spin ? [down * ru, (1 - across) * rv] : [x0 + across * (x1 - x0), y0 + down * (y1 - y0)] }
+    for (const list of points.length > 3 ? [[0, 1, 2], [0, 2, 3]] : [[0, 1, 2]]) {
+      let q = list.map(i => points[i]), flat = cross(sub(q[1], q[0]), sub(q[2], q[0]))
+      if (size(flat) < 1e-12) continue
+      if (sub(q[0].map((v, i) => (v + q[1][i] + q[2][i]) / 3), mid).reduce((sum, v, i) => sum + v * flat[i], 0) < 0) q = [q[0], q[2], q[1]], flat = flat.map(v => -v)
+      out.push({ p: q, n: Array(3).fill(unit(flat)), t: q.map(uv), texture, double: part.double })
+    }
+  }
+  const signs = [-1, 1]
+  for (const c of [0, 1, 2]) {
+    const [u, v] = [0, 1, 2].filter(i => i !== c), at = (sc, su, sv) => { const s = [0, 0, 0]; s[c] = sc; s[u] = su; s[v] = sv; return s }
+    for (const sc of signs) put(sideOf(c, sc), [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([su, sv]) => pulled(at(sc, su, sv), c)))
+    // The strips along the edges that run this way, each between the two sides it joins
+    for (const su of signs) for (const sv of signs) put(sideOf(u, su), [pulled(at(-1, su, sv), u), pulled(at(1, su, sv), u), pulled(at(1, su, sv), v), pulled(at(-1, su, sv), v)])
+  }
+  for (const sx of signs) for (const sy of signs) for (const sz of signs) put(sideOf(1, sy), [0, 1, 2].map(c => pulled([sx, sy, sz], c)))
+  return out
+}
 function box(part, fits) {
+  if (part.bevel > 0) return bevelled(part, fits)
   const { size: dims, taper = [1, 1], faces = {}, crop = {} } = part, out = []
   for (const [side, [[a, sa], [b, sb], [c, sc]]] of Object.entries(SIDES)) {
     const texture = side in faces ? faces[side] : part.texture
     if (!texture) continue
     // The grain belongs to the main texture, not to a picture on one side
-    const spin = texture === part.texture && AXES[part.along] === b, [w, h] = spin ? [dims[b], dims[a]] : [dims[a], dims[b]], [ru, rv] = repeats(part, part.fit ?? fitOf(fits, texture), w, h)
+    const spin = texture === part.texture && AXES[part.along] === b, [w, h] = spin ? [dims[b], dims[a]] : [dims[a], dims[b]], [ru, rv] = repeats(part, part.fit ?? fitOf(fits, texture), w, h, texture)
     const corners = [], uvs = []
     for (const [i, j] of [[0, 1], [1, 1], [1, 0], [0, 0]]) {
       const v = [0, 0, 0]
@@ -140,6 +181,7 @@ function lathe(part, fits) {
   // Sides land on the edges of every view, so that layers share their corners with the skin below
   for (const edge of snap) for (const a of [-edge, edge]) turns[turns.reduce((best, v, i) => (Math.abs(v - a) < Math.abs(turns[best] - a) ? i : best), 0)] = a
   const angle = i => turns[i] * rad
+  const narrow = (!fit || fit === 'tile') && !part.repeat && !crop && !view && arc === 360 && raw[k] < 0.75 && tileSpan(part.texture, null) != null
   let along = 0
   for (const [i, step] of steps.entries()) {
     const [r0, y0, q0 = 0] = profile[i], [r1, y1, q1 = 0] = profile[i + 1], low = soft(i, i - 1), high = soft(i, i + 1), v0 = 1 - along / length, v1 = 1 - (along + step) / length
@@ -152,7 +194,12 @@ function lathe(part, fits) {
         const s = Math.sin(a), c = Math.cos(a), flat = Math.hypot(s ** 7, c ** 7)
         return q ? unit([(s + ((s ** 7) / flat - s) * q) * n[0], n[1], (c + ((c ** 7) / flat - c) * q) * n[0]]) : at(n[0], n[1], a)
       })
-      const part0 = i => (focus === 1 ? i / sides : turns[i] / arc + 0.5), across = i => turns[i] / view[0] + 0.5, down = y => (view[2] - y) / (view[2] - view[1])
+      // Small poles cannot fit even one repeat. Mirror a partial tile across
+      // the back instead of squeezing the entire texture onto a thin shaft.
+      const part0 = i => {
+        const u = focus === 1 ? i / sides : turns[i] / arc + 0.5
+        return narrow ? Math.min(u, 1 - u) * raw[k] : u
+      }, across = i => turns[i] / view[0] + 0.5, down = y => (view[2] - y) / (view[2] - view[1])
       const uvs = view ? [[across(s), down(y0)], [across(s + 1), down(y0)], [across(s + 1), down(y1)], [across(s), down(y1)]] : [[s, v0], [s + 1, v0], [s + 1, v1], [s, v1]].map(([i, v]) => (crop ? [crop[0] + part0(i) * (crop[2] - crop[0]), crop[1] + v * (crop[3] - crop[1])] : spin ? [v * ru, part0(i) * rv] : [part0(i) * ru, v * rv]))
       const flip = list => (inside && list ? [...list].reverse() : list)
       out.push(...quad(flip(corners), flip(uvs), part.texture, part.double, inside && normals ? flip(normals).map(n => n.map(v => -v)) : normals))
@@ -161,7 +208,7 @@ function lathe(part, fits) {
   if (view || arc < 360 || open === 'both') return out
   for (const [[r, y, q], way] of [[profile[0], -1], [profile.at(-1), 1]]) {
     if (r < 1e-4 || open === (way < 0 ? 'bottom' : 'top')) continue
-    const texture = cap ?? part.texture, scale = fitOf(fits, texture) === 'face' ? 2 * r : part.tile ?? 1
+    const texture = cap ?? part.texture, scale = fitOf(fits, texture) === 'face' ? 2 * r : tileSpan(texture, part.tile ?? 1, fitOf(fits, texture))
     for (const s of Array(sides).keys()) {
       const rim = [at(r, y, angle(s), q), at(r, y, angle(s + 1), q)], p = way > 0 ? [[0, y, 0], ...rim] : [[0, y, 0], rim[1], rim[0]]
       out.push({ p, n: Array(3).fill([0, way, 0]), t: p.map(([x, , z]) => [x / scale + 0.5, (z * way) / scale + 0.5]), texture, double: part.double })
@@ -212,10 +259,10 @@ function pillow({ size: [w, h, d], texture, crop = {}, coarse }) {
 }
 
 // A skin over a grid of points, each row from left to right as seen from outside, and the rows from the top down
-function sheet({ rows, texture, tile = 1, crop, double, facet }, fits) {
+function sheet({ rows, texture, tile = 1, crop, double, facet, round }, fits) {
   const wide = rows[0].length, last = rows.length - 1, whole = crop || fitOf(fits, texture) === 'face', [x0, y0, x1, y1] = crop ?? [0, 0, 1, 1]
   const long = list => list.reduce((out, p, i) => [...out, i ? out[i - 1] + size(sub(p, list[i - 1])) : 0], []), across = rows.map(long), down = rows[0].map((_, j) => long(rows.map(row => row[j])))
-  const at = (i, j) => rows[Math.max(0, Math.min(last, i))][Math.max(0, Math.min(wide - 1, j))], normal = (i, j) => unit(cross(sub(at(i + 1, j), at(i - 1, j)), sub(at(i, j + 1), at(i, j - 1))))
+  const at = (i, j) => rows[Math.max(0, Math.min(last, i))][round ? (j + wide - 1) % (wide - 1) : Math.max(0, Math.min(wide - 1, j))], normal = (i, j) => unit(cross(sub(at(i + 1, j), at(i - 1, j)), sub(at(i, j + 1), at(i, j - 1))))
   const uv = (i, j) => (whole ? [x0 + (j / (wide - 1)) * (x1 - x0), y0 + (i / last) * (y1 - y0)] : [across[i][j] / tile, down[j][i] / tile])
   return Array.from({ length: last }, (_, i) => Array.from({ length: wide - 1 }, (_, j) => {
     const c = [[i + 1, j], [i + 1, j + 1], [i, j + 1], [i, j]]
@@ -248,7 +295,18 @@ function wall({ size: [w, h], holes = [], thick = 0.3, texture, reveal = texture
   return out
 }
 
-const shapes = { box, wall, sheet, pillow, panel, lathe, lock, flesh, visage, ear, hull: (part, fits) => hull(part, name => part.fit ?? fitOf(fits, name)) }
+// A skirt as it was cut. Its triangles know the numbers of their points, so that cloth.js can let them hang
+function skirt({ cut, ...rest }, fits) {
+  const { lines, cols } = gridOf(cut), ids = new Map(lines.flatMap((row, r) => row.map((p, c) => [p, r * cols + c % cols])))
+  // The pattern goes round a whole number of times, and runs straight down from the waist
+  const tile = tileSpan(rest.texture, rest.tile, fitOf(fits, rest.texture)), round = Math.max(2, Math.round(lines[Math.floor(lines.length / 2)].reduce((sum, p, i, row) => sum + (i ? size(sub(p, row[i - 1])) : 0), 0) / tile)), top = lines[0][0][1]
+  return sheet({ ...rest, rows: lines }, fits).map(t => {
+    const own = t.p.map(p => ids.get(p)), over = own.some(i => i % cols > cols / 2)
+    return { ...t, ids: own, t: t.p.map((p, k) => [((over && own[k] % cols === 0 ? cols : own[k] % cols) / cols) * round, (top - p[1]) / tile]) }
+  })
+}
+
+const shapes = { box, wall, sheet, skirt, pillow, panel, lathe, lock, flesh, visage, ear, hull: (part, fits) => hull(part, name => part.fit ?? fitOf(fits, name)) }
 // Scale each axis on its own, so a ball becomes a head or a fish
 const stretched = (triangles, by) => (by ? triangles.map(({ p, n, ...rest }) => ({ ...rest, p: p.map(v => v.map((c, i) => c * by[i])), n: n.map(v => unit(v.map((c, i) => c / by[i]))) })) : triangles)
 // Bumps push a surface about, as a thumb does clay. Each is the middle, the reach and the push, three numbers apiece, and
@@ -296,13 +354,30 @@ function jointed(triangles, { shape, bone, follow, pulls, cling }, hold) {
   }
   return triangles.map(t => ({ ...t, weights: t.p.map(held) }))
 }
+// What goes with a foot gives way at its ball: toes is { at, over }, how far ahead that is and how far round it the bend reaches
+const toed = (triangles, toes) => (toes ? triangles.map(t => {
+  if (t.p.every(v => v[2] <= toes.at - toes.over) || !(t.weights ?? [[[t.bone ?? '']]]).some(w => w.some(([b]) => b.startsWith('foot_')))) return t
+  return { ...t, weights: t.p.map((v, i) => (t.weights?.[i] ?? [[t.bone, 1]]).flatMap(([bone, w]) => {
+    const t = bone.startsWith('foot_') ? Math.max(0, Math.min(1, 0.5 + (v[2] - toes.at) / toes.over / 2)) : 0
+    // A steep last can put the ankle directly above the ball. Confine
+    // the blend to the sole and vamp, leaving the ankle and shaft rigid.
+    const rise=toes.smooth ? Math.max(0,Math.min(1,((v[1]-toes.height)/toes.size-.029)/.041)) : 0
+    const k = toes.smooth ? t*t*(3-2*t)*(1-rise*rise*(3-2*rise)) : t
+    return [...(k < 1 ? [[bone, w * (1 - k)]] : []), ...(k ? [[bone.replace('foot', 'toe'), w * k]] : [])]
+  })) }
+}) : triangles)
 // fits: the fit of each texture by name, from surfaces.json or the manifest
 export function build(all, fits, detail = 1) {
   // Small round things can do with fewer sides from far off, crisp packets with fewer folds, and people with larger facets
   const simple = p => (p.shape === 'flesh' ? { ...p, cell: p.cell * (detail < 0.4 ? 2.6 : 1.7) } : p.shape === 'visage' || p.shape === 'ear' ? { ...p, coarse: true } : p.bone || p.follow || p.cling ? p : p.shape === 'pillow' ? { ...p, coarse: detail < 0.8 } : p.shape === 'lathe' && Math.max(...p.profile.map(([r]) => r)) < 0.2 ? { ...p, sides: Math.max(5, Math.round((p.sides ?? 12) * detail)) } : p), parts = detail < 1 ? all.map(simple) : all
   const skin = parts.find(p => p.shape === 'flesh'), hold = skin && holder(skin)
-  return parts.flatMap(part => {
-    const own = dressed(part, fits), put = part.cling ? jointed(moved(own, part), part, hold) : moved(jointed(own, part), part)
+  return parts.flatMap(given => {
+    // Bedding is laid from its recipe, and a book is bound from its own
+    const part = given.shape === 'cover' ? spread(given) : given
+    if (part.shape === 'book') return moved(build(pressed(part), fits, detail), part).map(t => ({ ...t, ...(part.bone && { bone: part.bone }), room: part.room }))
+    const tiled = (part.shape === 'sheet' || part.shape === 'wall') && !part.crop && !part.repeat
+    const surface = tiled ? { ...part, tile: tileSpan(part.texture, part.tile, part.fit ?? fitOf(fits, part.texture)) } : part
+    const own = dressed(surface, fits), put = toed( part.cling ? jointed(moved(own, part), part, hold) : moved(jointed(own, part), part), part.toes)
     const tagged = part.piece || part.lamp || part.room || part.when ? put.map(t => ({ ...t, piece: part.piece, lamp: part.lamp, room: part.room, when: part.when })) : put
     return part.shadow === false ? tagged.map(t => ({ ...t, shadow: false })) : tagged
   })
@@ -435,7 +510,9 @@ export function whole(place, places, swap = {}) {
 // path is a loop of [x, z] to go round at its own speed, or at pace metres a second for what has wheels, and riding is a prop to sit on, with a play of its own. For a vehicle there are paint,
 // livery, seats, cargo and damage as well, as in crewed. playing on a person, player on an instrument and stool are as in accompanied.
 // A spot with an id can have cables: { from, to, cable, long, through }, as in wiring.js. What comes back has the wiring of the
-// place, and whatever is moved, cut or switched off there shows from then on
+// place, and whatever is moved, cut or switched off there shows from then on.
+// A prop with screens shows its demo, or says screen: 'off' or 'on'. What comes back has screens by the id of the spot, each as in
+// screens.js, to turn on and draw on
 // The triangles come with the lamps that burn, and at an hour also with the light of that hour, for stage to use. An hour
 // counts in places that have one. when on a part or a lamp says what hours it keeps, as in daylight.js, and what has a room
 // is lit by the lamps of that room and by nothing else but the sun
@@ -443,7 +520,14 @@ export function scene(place, props, fits, textures) {
   const made = new Map(), skin = (name, far = 0) => {
     const key = `${name} ${+far}`
     return made.get(key) ?? made.set(key, lean(build(props[name].parts, fits, props[name].rig ? [1, place.detail, 0.3][+far] : place.detail), textures)).get(key)
-  }, spots = place.props ?? [], wiring = (place.cables || spots.some(s => s.in)) && wired(place, props).wiring, lively = ({ id, prop, riding, playing, player }) => props[prop].rig || riding || playing || player || (wiring && id), land = landOf(place.humps)
+  }, all = place.props ?? [], wiring = (place.cables || all.some(s => s.in)) && wired(place, props).wiring
+  // What sits in something else is where that puts it, unless the place says so already
+  const spots = all.map(s => (s.in && !s.at ? { ...s, at: wiring.item(s.id).at, turn: wiring.item(s.id).turn } : s)), lively = ({ id, prop, screen, riding, playing, player }) => props[prop].rig || (props[prop].screens && (id || screen)) || riding || playing || player || (wiring && id), land = landOf(place.humps)
+  const shows = new Map(spots.filter(s => props[s.prop].screens && (s.id || s.screen)).map((s, i) => {
+    const screens = screensOf(props[s.prop], { state: s.screen })
+    return [s, { id: s.id ?? `screen_${i}`, screens, list: Object.values(screens) }]
+  }))
+  let air = {}
   const roomed = (triangles, s, i) => (s.room || s.wear || triangles.some(t => t.room) ? triangles.map(t => ({ ...t, ...(s.wear?.[t.texture] && { texture: s.wear[t.texture] }), room: t.room ? `${i}:${t.room}` : s.room })) : triangles)
   const still = [...build(place.parts, fits), ...spots.flatMap((s, i) => (lively(s) ? [] : roomed(moved(skin(s.prop), s), s, i)))], seeds = new Map(), seed = name => seeds.get(name) ?? seeds.set(name, seedOf(name)).get(name)
   const lamps = [...(place.lamps ?? []), ...spots.flatMap((s, i) => (props[s.prop].lamps ?? []).map(l => ({ ...l, at: turned(l.at.map(v => v * (s.scale ?? 1)), s.turn).map((v, k) => v + s.at[k]), room: l.room ? `${i}:${l.room}` : s.room, seed: i })))]
@@ -475,7 +559,7 @@ export function scene(place, props, fits, textures) {
     // Nobody makes out who is in a room down the street
     if (place.detail < 1 && s.room && Math.hypot(...sub(s.at, eye)) > FAR * 3.4) return []
     if (parked.has(given)) return parked.get(given)
-    if (!props[s.prop].rig && !s.riding) return unlit(roomed(moved(skin(s.prop, tier(s.at)), s), s, i), item)
+    if (!props[s.prop].rig && !s.riding) return unlit(roomed(moved(skin(s.prop, tier(s.at)), s), s, i), item, given)
     const { prop, riding, play, scale = 1, path } = s, { rig } = props[prop], mine = { ...(path && { move: { fish: 'swim', machine: 'fly', vehicle: 'drive' }[rig.kind] ?? 'walk' }), ...rig.pose, ...(riding && { move: 'ride' }), ...play }, moment = mine.exact ? seconds : seconds ? seconds + i * 1.37 : mine.seconds ?? i * 0.4, steed = riding && props[riding.prop].rig
     let { at, turn = [0, 0, 0] } = s
     if (rig.kind === 'vehicle') {
@@ -498,19 +582,29 @@ export function scene(place, props, fits, textures) {
     if (heard) {
       const all = accompanied(s, props, name => skin(name, tier(at)), { ...(path && { move: 'walk' }), ...play, look: inner, seconds: moment, seed: i }), tool = wiring?.items.get(s.playing?.id)
       if (tool) wiring.carry(tool.id, carried({ at, turn, scale }, all.held))
-      return unlit(roomed(moved(all, { at, turn, scale }), s, i), item ?? tool)
+      return unlit(roomed(moved(all, { at, turn, scale }), s, i), item ?? tool, given)
     }
     const now = moodAt(rig, { ...mine, look: inner, seconds: moment, seed: i })
     const own = posed(skin(prop, tier(at)), rig, now)
     if (item && path) wiring.carry(item.id, { at, turn })
-    if (!steed) return unlit(roomed(moved(own, { at, turn, scale }), s, i), item)
+    if (!steed) return unlit(roomed(moved(own, { at, turn, scale }), s, i), item, given)
     const under = moodAt(steed, { ...riding, prop: undefined, seconds: moment })
     return moved([...posed(skin(riding.prop), steed, under), ...moved(own, { at: seatOn(steed, under.stance, rig, now.stance) })], { at, turn, scale })
   })
   // Without power a screen is dark. Only what is wired up needs any
-  const unlit = (triangles, item) => {
-    const { dark } = item?.made ?? {}
-    return dark && !wiring.live(item.id) ? triangles.map(t => (dark[t.texture] ? { ...t, texture: dark[t.texture] } : t)) : triangles
+  const unlit = (triangles, item, spot) => {
+    const { dark = {} } = item?.made ?? {}, power = !item || wiring.live(item.id), list = shows.get(spot)?.list ?? [], how = { power, signal: !item || sent(item) }
+    const swap = { ...(!power && dark), ...Object.fromEntries(list.map(s => [s.wears, s.shows(how)])) }
+    Object.assign(air, onAir(list, how))
+    return Object.keys(swap).length ? triangles.map(t => (swap[t.texture] ? { ...t, texture: swap[t.texture] } : t)) : triangles
+  }
+  // Whether something that is on is plugged into it to show. What has nowhere to plug it in has its own picture
+  const sent = ({ id, ports }) => {
+    const ins = Object.keys(ports).filter(k => TYPES[ports[k].type].picture && ports[k].role === 'in')
+    return !ins.length || ins.some(k => {
+      const link = wiring.linkAt(id, k), from = link?.ends.find(e => e.item !== id)
+      return link && wiring.joined(link) && wiring.live(from.item)
+    })
   }
   const hung = new Map(), cabled = () => wiring.links.flatMap(link => {
     const key = JSON.stringify([link.whole, link.cut, link.long, link.ends.map(e => (e.in ? Object.values(wiring.spot(e)) : e.lies)).flat(2).map(v => v.toFixed(3)), wiring.path(link).slice(1, -1).flat().map(v => v.toFixed(3))]), was = hung.get(link.id)
@@ -518,9 +612,10 @@ export function scene(place, props, fits, textures) {
     return hung.get(link.id).triangles
   })
   return Object.assign((seconds = 0, eye = place.eye, hour = place.hour) => {
+    air = {}
     const now = lit(hour), shone = [...now.lamps], list = [...now.list, ...live(seconds, eye, hour, shone), ...(wiring ? cabled() : [])]
-    return Object.assign(list, { lamps: shone, ...(hour !== undefined && { light: atHour(place, hour) }) })
-  }, { wiring })
+    return Object.assign(list, { lamps: shone, ...(shows.size && { screens: air }), ...(hour !== undefined && { light: atHour(place, hour) }) })
+  }, { wiring, screens: Object.fromEntries([...shows.values()].map(({ id, screens }) => [id, screens])) })
 }
 // Where something is that a person has in hand, from where the person is
 const carried = ({ at, turn, scale }, held) => ({ at: turned(held.at.map(v => v * scale), turn).map((v, k) => v + at[k]), axes: held.axes.map(row => turned(row, turn)), scale: scale * held.size })
@@ -530,6 +625,6 @@ export const assemble = (place, props, fits) => scene(place, props, fits)()
 // Every texture a place or a prop may need, by plain name
 export const needed = (parts, rig) => [...new Set([...worn(parts).flatMap(plain), ...worn(parts.filter(p => p.lamp)).filter(name => name.startsWith('lamp_')).map(name => `${name}_on`)])]
 const aboardOf = ({ prop, riding, playing, player, stool, seats = {}, cargo = {} }) => [prop, riding?.prop, stool, ...[playing, player, ...Object.values({ ...seats, ...cargo })].filter(Boolean).map(v => named(v).prop)].filter(Boolean)
-export const neededBy = (place, props) => [...new Set([...needed(place.parts), ...(place.sky?.cubes ?? []).map(([name]) => name), ...(place.hour === undefined ? [] : SKIES), ...((place.cables ?? []).length ? [...Object.values(CABLES), ...Object.values(PLUGS)].map(c => c.texture ?? 'plastic_black').concat('metal_copper') : []), ...(place.props ?? []).flatMap(s => [...(s.id ? Object.values({ ...props[s.prop].dark, ...props[named(s.playing ?? s.prop).prop].dark }) : []), ...(s.paint ? [`car_paint_${s.paint}`] : []), ...Object.values(s.wear ?? {}), ...(s.livery ? [`livery_${s.livery}`] : []), ...(s.damage ? ['glass_cracked'] : []), ...aboardOf(s).flatMap(name => needed(props[name].parts, props[name].rig))])])]
+export const neededBy = (place, props) => [...new Set([...needed(place.parts), ...(place.sky?.cubes ?? []).map(([name]) => name), ...(place.hour === undefined ? [] : SKIES), ...((place.cables ?? []).length ? [...Object.values(CABLES), ...Object.values(PLUGS)].map(c => c.texture ?? 'plastic_black').concat('metal_copper') : []), ...(place.props ?? []).flatMap(s => [...(s.id || s.screen ? screened(props[s.prop]) : []), ...(s.id ? Object.values({ ...props[s.prop].dark, ...props[named(s.playing ?? s.prop).prop].dark }) : []), ...(s.paint ? [`car_paint_${s.paint}`] : []), ...Object.values(s.wear ?? {}), ...(s.livery ? [`livery_${s.livery}`] : []), ...(s.damage ? ['glass_cracked'] : []), ...aboardOf(s).flatMap(name => needed(props[name].parts, props[name].rig))])])]
 // The textures a list of parts wears
-export const worn = parts => [...new Set(parts.flatMap(part => [part.texture, part.cap, part.reveal, part.inner, ...Object.values(part.faces ?? {}), ...Object.values(part.tones ?? {}), ...(part.layers ?? []).map(l => asLayer(l).texture), ...(part.lines ?? []).map(l => l.texture), ...(part.bands ?? []).map(b => b.texture), ...(part.patches ?? []).map(p => p.texture)]).filter(Boolean))]
+export const worn = parts => [...new Set(parts.flatMap(part => [part.texture, part.cap, part.reveal, part.inner, ...Object.values(part.faces ?? {}), ...Object.values(part.tones ?? {}), ...(part.layers ?? []).map(l => asLayer(l).texture), ...(part.lines ?? []).map(l => l.texture), ...(part.bands ?? []).map(b => b.texture), ...(part.patches ?? []).map(p => p.texture), ...(part.cuts ?? []).map(c => c.texture)]).filter(Boolean))]

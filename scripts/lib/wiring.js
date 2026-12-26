@@ -1,9 +1,11 @@
 // Things and the cables between them: what is joined to what, how far it can go before something gives, and what flows.
 // Runs in any JS host. Lengths are in metres, weights in kilos, pulls in newtons, and angles in degrees
-import { add, clamp, dot, sub, through, times, unit } from './bones.js'
+import { add, angles, axes as axesOf, clamp, cross, dot, inside, sub, through, times, unit } from './bones.js'
 import { CABLES, PLUGS, baysOf, fits, joins, portsOf } from './ports.js'
 
 const G = 9.81, rad = Math.PI / 180, STEP = 0.02
+// What goes straight into a port has nothing in between that could get warm
+const STRAIGHT = { volts: Infinity, amps: Infinity, ohms: 0 }, specOf = link => CABLES[link.cable] ?? STRAIGHT
 const size = v => Math.hypot(...v), far = (a, b) => size(sub(a, b)), key = e => `${e.item}.${e.port}`
 // Around z, then x, then y, as mesh.js turns a prop
 const turned = ([x, y, z], [ax = 0, ay = 0, az = 0] = []) => {
@@ -70,13 +72,18 @@ export class Wiring {
     const names = bays[want] ? [want] : Object.keys(bays).filter(k => bays[k].type === want)
     if (!names.length) return { why: `${host} has no bay ${want}` }
     if (bays[names[0]].type !== type) return { why: `${type} is not ${bays[names[0]].type}` }
+    if (bays[names[0]].only && bays[names[0]].only !== guest.made.sits.is) return { why: `${host} is made for ${bays[names[0]].only}` }
     const taken = this.taken(host), needs = name => Array.from({ length: takes }, (_, i) => `${type}_${bays[name].number + i}`), bay = names.find(name => needs(name).every(k => bays[k] && !taken.has(k)))
     if (!bay) return { why: bays[want] && needs(want).some(k => !bays[k]) ? `${id} takes ${takes} and sticks out of ${host}` : `${into} is taken` }
     guest.sits = { item: host, bay, fills: needs(bay) }
+    this.flow = null
     this.nest(host)
     return { bay }
   }
-  take(id) { this.item(id).sits = null }
+  take(id) {
+    this.item(id).sits = null
+    this.flow = null
+  }
   // What sits in a thing, and which of its bays are full: Map of bay to id
   contents(id) { return [...this.items.values()].filter(i => i.sits?.item === id).map(i => i.id) }
   taken(id) { return new Map(this.contents(id).flatMap(k => this.item(k).sits.fills.map(bay => [bay, k]))) }
@@ -84,8 +91,9 @@ export class Wiring {
   nest(id) {
     const { at, turn, axes, scale, made } = this.item(id)
     for (const k of this.contents(id)) {
-      const guest = this.item(k), from = sub(times(baysOf(made)[guest.sits.bay].at, scale), times(guest.made.sits.at ?? [0, 0, 0], guest.scale))
-      Object.assign(guest, { at: add(at, axes ? through(axes, from) : turned(from, turn)), turn, axes })
+      const guest = this.item(k), bay = baysOf(made)[guest.sits.bay], foot = times(guest.made.sits.at ?? [0, 0, 0], guest.scale), from = times(bay.at, scale), own = bay.turn && inside(axes ?? axesOf(...(turn ?? [0, 0, 0])), axesOf(...bay.turn))
+      const put = v => (axes ? through(axes, v) : turned(v, turn))
+      Object.assign(guest, { at: sub(add(at, put(from)), own ? through(own, foot) : put(foot)), turn: own ? angles(own) : turn, axes: axes && (own ?? axes) })
       this.nest(k)
     }
   }
@@ -110,7 +118,15 @@ export class Wiring {
     if (!direct && link.long < needed) return { why: `${link.long} m does not reach over ${needed.toFixed(2)} m` }
     this.links.push(link)
     this.flow = null
+    for (const [i, e] of ends.entries()) if (this.port(e).tip) this.dock(e, ends[1 - i])
     return { link }
+  }
+  // Something that is its own plug goes to where the socket is. Its plug faces back, and up stays up unless the socket does too
+  dock(tip, socket) {
+    const guest = this.item(tip.item), { at, way } = this.spot(socket), up = this.place(socket.item, [0, 1, 0]).map((v, k) => v - this.place(socket.item, [0, 0, 0])[k]), flat = Math.abs(up[0] * way[0] + up[1] * way[1] + up[2] * way[2]) > 0.9 ? [1, 0, 0] : up
+    const x = unit(cross(flat, way)), own = [x, cross(way, x), way]
+    Object.assign(guest, { turn: angles(own), axes: undefined })
+    guest.at = sub(at, through(own, times(this.port(tip).at, guest.scale)))
   }
   // Out at one end, 0 or 1, or at both, which takes it away
   unplug(id, end) {
@@ -150,7 +166,7 @@ export class Wiring {
     }
     const state = shared.some(l => this.joined(l)) ? 'connected' : shared.length ? 'disconnected' : ways.length ? 'compatible' : 'incompatible'
     const why = state === 'disconnected' ? shared.at(-1).why : state === 'incompatible' ? reasons[0] ?? 'they have no type of port in common' : null
-    const [one, two] = [a, b].map(id => this.item(id)), held = one.sits?.item === b || two.sits?.item === a, goes = [[one, two], [two, one]].find(([x, y]) => x.made.sits && Object.values(baysOf(y.made)).some(bay => bay.type === x.made.sits.type))
+    const [one, two] = [a, b].map(id => this.item(id)), held = one.sits?.item === b || two.sits?.item === a, goes = [[one, two], [two, one]].find(([x, y]) => x.made.sits && Object.values(baysOf(y.made)).some(bay => bay.type === x.made.sits.type && (!bay.only || bay.only === x.made.sits.is)))
     if (goes) ways.push({ from: goes[0].id, to: `${goes[1].id}.${goes[0].made.sits.type}`, cables: [], sits: true, free: !goes[0].sits })
     return { state: held ? 'connected' : state === 'incompatible' && goes ? 'compatible' : state, why: held || goes ? null : why, ...(held && { inside: one.sits?.item === b ? b : a }), links: shared.map(l => l.id), ways, full: ways.length > 0 && !ways.some(w => w.free) }
   }
@@ -336,43 +352,64 @@ export class Wiring {
     return events
   }
 
+  // ---- The case something is in, which is the nearest thing round it, or itself, that has a bay for a power supply. All in there
+  // that needs power and has no port to take it at gets it from the supplies in those bays, as the parts of a computer do
+  case(id) {
+    for (let item = this.item(id); item; item = item.sits && this.item(item.sits.item)) if ((item.made.bays ?? []).some(b => b.type.startsWith('psu'))) return item.id
+    return null
+  }
+  fed(item) { return item.draws > 0 && !item.made.supplies && !Object.values(item.ports).some(p => p.role !== 'out' && Array.isArray(p.volts)) ? this.case(item.id) : null }
   // ---- Electricity. A port that gives has volts as a number, and one that takes has a range. What a thing draws, in watts, it
   // gets at any port that takes power, so also over usb. Gives { links, ports, faults, bare }, each amps with the rating it has
   load() {
     if (this.flow) return this.flow
+    const housed = new Map([...this.items.values()].flatMap(i => (this.fed(i) ? [[i.id, this.fed(i)]] : []))), supplies = new Map()
+    for (const item of this.items.values()) if (item.made.supplies) supplies.set(this.case(item.id), [...(supplies.get(this.case(item.id)) ?? []), item])
     const volts = new Map(), feeds = new Map(), next = new Map(), faults = [], bare = [], queue = []
     const gives = p => p.role !== 'in' && typeof p.volts === 'number', takes = p => p.role !== 'out' && Array.isArray(p.volts), shut = (item, p) => item.off || item.dead || p.off || p.tripped || p.burnt, suits = (v, p) => v >= p.volts[0] && v <= p.volts[1]
     const is = (item, k, want) => k === want || item.ports[k].type === want
     // The ports its power comes in by before it goes out at another. What draws power itself hands on some of that
     const feeders = (item, out) => Object.keys(item.ports).filter(k => takes(item.ports[k]) && (item.draws || (item.made.inside ?? []).some(([a, b]) => is(item, k, a) && is(item, out, b))))
-    for (const item of this.items.values()) for (const [k, p] of Object.entries(item.ports)) if (gives(p) && !shut(item, p) && !feeders(item, k).length) queue.push({ item: item.id, port: k })
-    while (queue.length) {
-      const end = queue.shift(), p = this.port(end), link = this.linkAt(end.item, end.port)
-      if (volts.has(key(end))) continue
-      volts.set(key(end), p.volts)
-      if (!link?.cable || CABLES[link.cable].optic) continue
-      if (!this.joined(link)) {
-        bare.push({ link: link.id, by: key(end), volts: p.volts, at: link.whole ? 'plug' : 'wire' })
-        continue
+    for (const item of this.items.values()) for (const [k, p] of Object.entries(item.ports)) if (gives(p) && !shut(item, p) && !feeders(item, k).length && !housed.has(item.id)) queue.push({ item: item.id, port: k })
+    const flow = () => {
+      while (queue.length) {
+        const end = queue.shift(), p = this.port(end), link = this.linkAt(end.item, end.port)
+        if (volts.has(key(end))) continue
+        volts.set(key(end), p.volts)
+        if (!link || specOf(link).optic) continue
+        if (!this.joined(link)) {
+          bare.push({ link: link.id, by: key(end), volts: p.volts, at: link.whole ? 'plug' : 'wire' })
+          continue
+        }
+        const to = link.ends.find(e => key(e) !== key(end)), item = this.item(to.item), q = this.port(to)
+        if (p.volts > specOf(link).volts) faults.push({ what: 'too_many_volts', link: link.id, volts: p.volts, rating: specOf(link).volts })
+        if (!takes(q) || shut(item, q) || volts.has(key(to))) continue
+        volts.set(key(to), p.volts)
+        if (!suits(p.volts, q)) {
+          faults.push({ what: 'wrong_volts', port: key(to), volts: p.volts, range: q.volts })
+          continue
+        }
+        feeds.set(key(to), link)
+        next.set(key(end), to)
+        for (const [k, out] of Object.entries(item.ports)) if (gives(out) && !shut(item, out) && feeders(item, k).includes(to.port)) queue.push({ item: item.id, port: k })
       }
-      const to = link.ends.find(e => key(e) !== key(end)), item = this.item(to.item), q = this.port(to)
-      if (p.volts > CABLES[link.cable].volts) faults.push({ what: 'too_many_volts', link: link.id, volts: p.volts, rating: CABLES[link.cable].volts })
-      if (!takes(q) || shut(item, q) || volts.has(key(to))) continue
-      volts.set(key(to), p.volts)
-      if (!suits(p.volts, q)) {
-        faults.push({ what: 'wrong_volts', port: key(to), volts: p.volts, range: q.volts })
-        continue
-      }
-      feeds.set(key(to), link)
-      next.set(key(end), to)
-      for (const [k, out] of Object.entries(item.ports)) if (gives(out) && !shut(item, out) && feeders(item, k).includes(to.port)) queue.push({ item: item.id, port: k })
     }
     const ins = item => Object.keys(item.ports).filter(k => feeds.has(`${item.id}.${k}`)), live = id => {
       const item = this.item(id)
-      return !item.off && !item.dead && (!item.draws || ins(item).length > 0)
+      if (item.off || item.dead) return false
+      if (!housed.has(id)) return !item.draws || item.made.battery || ins(item).length > 0
+      // Switched off with whatever it sits in, up to the case
+      for (let on = item; on.id !== housed.get(id); ) if ((on = this.item(on.sits.item)).off || on.dead) return false
+      return (supplies.get(housed.get(id)) ?? []).some(s => live(s.id))
     }
+    // What has a battery gives without being given anything
+    for (const [id, { made }] of this.items) if (made.battery && live(id)) for (const [k, p] of Object.entries(this.item(id).ports)) if (gives(p) && !shut(this.item(id), p)) queue.push({ item: id, port: k })
+    flow()
+    // What is inside a case gives nothing until its supply is on, such as the sockets on a motherboard
+    for (const id of housed.keys()) if (live(id)) for (const [k, p] of Object.entries(this.item(id).ports)) if (gives(p) && !shut(this.item(id), p)) queue.push({ item: id, port: k })
+    flow()
     // Watts are added up from the far ends back to where they come from
-    const drawn = new Map(), amps = new Map(), links = {}, ports = {}
+    const drawn = new Map(), amps = new Map(), links = {}, ports = {}, rails = {}
     const watts = item => {
       if (drawn.has(item.id)) return drawn.get(item.id)
       drawn.set(item.id, 0)
@@ -380,12 +417,19 @@ export class Wiring {
       for (const k of Object.keys(item.ports)) {
         const from = `${item.id}.${k}`, to = next.get(from)
         if (!to) continue
-        const other = this.item(to.item), link = feeds.get(key(to)), spec = CABLES[link.cable], v = volts.get(from), w = watts(other) / ins(other).length, i = w / v, drop = i * spec.ohms * link.long
+        const other = this.item(to.item), link = feeds.get(key(to)), spec = specOf(link), v = volts.get(from), w = watts(other) / ins(other).length, i = w / v, drop = i * spec.ohms * link.long
         amps.set(from, i).set(key(to), i)
         links[link.id] = { volts: v, amps: i, watts: w, rating: spec.amps, share: i / spec.amps, drop, lost: i * drop }
         if (i > spec.amps) faults.push({ what: 'overloaded', link: link.id, amps: i, rating: spec.amps })
         // To make one voltage out of another costs a tenth
         all += (w + i * drop) / (feeders(item, k).every(f => (volts.get(`${item.id}.${f}`) ?? v) === v) ? 1 : 0.9)
+      }
+      // A supply carries its share of what is in the case, and turns some of it into heat
+      if (item.made.supplies && live(item.id)) {
+        const home = this.case(item.id), both = supplies.get(home).filter(s => live(s.id)), asked = home ? [...housed].filter(([, c]) => c === home).reduce((sum, [id]) => sum + watts(this.item(id)), 0) / both.length : 0, { watts: rating, efficiency = 0.85 } = item.made.supplies
+        rails[item.id] = { watts: asked, rating, share: asked / rating }
+        if (asked > rating) faults.push({ what: 'overloaded', item: item.id, watts: asked, rating })
+        all += asked / efficiency
       }
       drawn.set(item.id, all)
       return all
@@ -396,7 +440,7 @@ export class Wiring {
       ports[name] = { volts: v, amps: i, ...(rating && { rating, share: i / rating }) }
       if (i > rating) faults.push({ what: 'overloaded', port: name, amps: i, rating })
     }
-    return (this.flow = { links, ports, faults, bare, live })
+    return (this.flow = { links, ports, rails, faults, bare, live })
   }
   // Whether a thing has the power it needs
   live(id) { return this.load().live(id) }
@@ -404,6 +448,7 @@ export class Wiring {
   turn(name, on) {
     const [id, port] = name.split('.'), item = this.item(id), what = port ? item.ports[port] : item
     what.off = !on
+    if (on && !port) item.heat = 0
     if (on) for (const p of port ? [what] : Object.values(item.ports)) Object.assign(p, { tripped: false, heat: 0 })
     this.flow = null
   }
@@ -412,7 +457,7 @@ export class Wiring {
   step(seconds) {
     const events = []
     for (let left = seconds; left > 1e-9; left -= 1) {
-      const span = Math.min(1, left), before = events.length, { links, ports, faults } = this.load(), warm = (heat, share, slow) => heat + (share ** 2 - heat) * (1 - Math.exp(-span / slow))
+      const span = Math.min(1, left), before = events.length, { links, ports, rails, faults } = this.load(), warm = (heat, share, slow) => heat + (share ** 2 - heat) * (1 - Math.exp(-span / slow))
       for (const { what, port, volts, range } of faults) if (what === 'wrong_volts' && volts > range[1] * 1.1) {
         const item = this.item(port.split('.')[0])
         if (!item.dead) events.push({ what: 'burnt_out', item: item.id, volts })
@@ -424,6 +469,13 @@ export class Wiring {
         if (p[gone] || !(p.heat > (p.fuse ? 1.6 : 2.6) || (p.fuse && share > 6))) continue
         p[gone] = true
         events.push({ what: gone, port: `${item.id}.${k}`, amps })
+      }
+      // A supply that is asked for too much switches itself off, as a good one does
+      for (const item of this.items.values()) if (item.made.supplies) {
+        item.heat = warm(item.heat ?? 0, rails[item.id]?.share ?? 0, 20)
+        if (item.off || item.heat <= 1.3) continue
+        item.off = true
+        events.push({ what: 'tripped', item: item.id, watts: rails[item.id].watts })
       }
       for (const l of this.links) {
         const now = links[l.id]

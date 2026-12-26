@@ -9,15 +9,15 @@ export const PLUGS = {
   jack_6: { size: [0.014, 0.014, 0.042], holds: 26, round: true, texture: 'chrome' }, jack_3: { size: [0.009, 0.009, 0.026], holds: 12, round: true }, xlr: { size: [0.019, 0.019, 0.05], holds: 320, round: true, texture: 'chrome' }, post: { size: [0.011, 0.011, 0.034], holds: 22, round: true, texture: 'plastic_red' },
   usb_a: { size: [0.017, 0.009, 0.034], holds: 18 }, usb_b: { size: [0.013, 0.012, 0.034], holds: 20 }, usb_c: { size: [0.012, 0.007, 0.028], holds: 14 },
   rj45: { size: [0.013, 0.011, 0.03], holds: 90, texture: 'plastic_grey' }, lc: { size: [0.013, 0.01, 0.034], holds: 70, texture: 'plastic_blue' },
-  vga: { size: [0.034, 0.015, 0.042], holds: 160, texture: 'plastic_blue' }, scart: { size: [0.05, 0.02, 0.045], holds: 32 }, hdmi: { size: [0.021, 0.011, 0.036], holds: 24 }, displayport: { size: [0.021, 0.011, 0.038], holds: 62 }, db9: { size: [0.032, 0.015, 0.042], holds: 160, texture: 'plastic_beige' },
+  vga: { size: [0.034, 0.015, 0.042], holds: 160, texture: 'plastic_blue' }, scart: { size: [0.05, 0.02, 0.045], holds: 32 }, dvi: { size: [0.038, 0.015, 0.042], holds: 160, texture: 'plastic_white' }, hdmi: { size: [0.021, 0.011, 0.036], holds: 24 }, displayport: { size: [0.021, 0.011, 0.038], holds: 62 }, db9: { size: [0.032, 0.015, 0.042], holds: 160, texture: 'plastic_beige' },
   sd: { size: [0.024, 0.0025, 0.03], holds: 6 },
 }
 
 const FACING = { front: [0, 0, 1], back: [0, 0, -1], left: [-1, 0, 0], right: [1, 0, 0], up: [0, 1, 0], down: [0, -1, 0] }
 // ---- Ports. Each family says what it takes for two of its kind to understand each other
 export class Port {
-  constructor({ type, role, plug = TYPES[type].plugs[0], at, facing = 'front', volts, amps, fuse }, name, number) {
-    Object.assign(this, { type, name, number, role: role ?? this.constructor.role, plugs: [plug].flat(), at, way: Array.isArray(facing) ? facing : FACING[facing], volts, amps, fuse })
+  constructor({ type, role, plug = TYPES[type].plugs[0], at, facing = 'front', volts, amps, fuse, tip }, name, number) {
+    Object.assign(this, { tip, type, name, number, role: role ?? this.constructor.role, plugs: [plug].flat(), at, way: Array.isArray(facing) ? facing : FACING[facing], volts, amps, fuse })
   }
   // in takes and out gives. both do either, as most data does
   static role = 'both'
@@ -29,6 +29,7 @@ export class Port {
   // Whether it goes from here to there, for what only goes one way
   gives(other) { return this.role === 'out' || (this.role === 'both' && other.role !== 'out') }
 }
+// tip is for a port that is itself the plug, as on a flash drive. It goes straight into another, and the whole thing with it.
 // volts of what gives is a number, and of what takes the range it can stand. A wrong voltage does go in, so wiring.js deals with that
 export class Power extends Port { static role = 'in' }
 export class Audio extends Port { static role = 'in' }
@@ -44,7 +45,8 @@ export const TYPES = {
   power_ac: { family: Power, plugs: ['iec_c13', 'iec_c7', 'mains', 'iec_c14'] }, power_dc: { family: Power, plugs: ['barrel', 'terminal'] },
   audio_line: { family: Audio, plugs: ['jack_6', 'jack_3', 'xlr'] }, audio_amped: { family: Audio, plugs: ['post', 'jack_6'] },
   data_usb: { family: Data, plugs: ['usb_a', 'usb_b', 'usb_c'] }, data_network: { family: Data, plugs: ['rj45', 'lc'] }, data_serial: { family: Data, plugs: ['db9'] }, data_slot_sd: { family: Slot, plugs: ['sd'] },
-  data_analogue_display: { family: Display, plugs: ['vga'] }, data_analogue_scart: { family: Display, plugs: ['scart'] }, data_digital_display: { family: Display, plugs: ['hdmi', 'displayport'] },
+  // picture is for what carries one to a screen
+  data_analogue_display: { family: Display, plugs: ['vga'], picture: true }, data_analogue_scart: { family: Display, plugs: ['scart'], picture: true }, data_digital_display: { family: Display, plugs: ['hdmi', 'displayport', 'dvi'], picture: true },
 }
 
 // The ports of a prop, one by one, as { data_network_1: Port }. A recipe says { type, count, rows, step, row }, where step leads
@@ -65,10 +67,16 @@ export const portsOf = ({ ports }) => numbered(ports, (spec, name, n) => new TYP
 
 // ---- Bays. One thing goes inside another: a prop has bays, written and numbered as ports are, and what goes into one says
 // sits: { type, takes, at }, where takes is how many in a row it fills, from the one it is put in, and at the point of it that
-// comes to the bay. What sits in a bay can have bays of its own. size is what one bay has room for
+// comes to the bay. A bay with only takes the thing whose sits has the same name in is. What sits in a bay can have bays of its own. size is what one bay has room for. A bay can have a turn, for
+// what goes in another way round than it stands on a table, as a card does in a tower
 export const BAYS = {
   // Nineteen inches wide, and counted from the bottom up
-  rack_unit: { size: [0.4826, 0.04445, 0.75] }, drive_35: { size: [0.103, 0.028, 0.15] }, drive_25: { size: [0.071, 0.016, 0.102] },
+  rack_unit: { size: [0.4826, 0.04445, 0.75] }, drive_35: { size: [0.103, 0.028, 0.15] }, drive_25: { size: [0.071, 0.016, 0.102] }, drive_525: { size: [0.149, 0.0425, 0.2] },
+  // Inside a computer. What was made before 2007 has another socket for its processor, so neither goes into the other's board. A card takes as many slots as it is thick, from the top one down
+  board: { size: [0.244, 0.305, 0.18] }, cpu: { size: [0.045, 0.006, 0.045] }, cpu_old: { size: [0.052, 0.006, 0.052] }, cooler: { size: [0.14, 0.165, 0.11] }, memory: { size: [0.137, 0.046, 0.009] }, drive_m2: { size: [0.08, 0.004, 0.022] }, card: { size: [0.33, 0.14, 0.0203] },
+  // case is for a whole tower, in the box it comes in
+  // and goods for anything else that is sold in one. Such a bay is for only one thing, which is what that says it is
+  goods: { size: [0.6, 0.5, 0.5] }, disc: { size: [0.12, 0.0013, 0.12] }, case: { size: [0.24, 0.5, 0.52] }, psu: { size: [0.152, 0.088, 0.165] }, psu_server: { size: [0.087, 0.041, 0.2] }, fan: { size: [0.12, 0.12, 0.026] },
 }
 export const baysOf = ({ bays }) => numbered(bays, (spec, name, number) => ({ ...spec, name, number }))
 
@@ -101,6 +109,8 @@ export const CABLES = {
   scart_lead: cable('data_analogue_scart', ['scart', 'scart'], { cores: 20, mm2: 0.08, jacket: 90, kilos: 0.09, r: 0.0042 }),
   hdmi_lead: cable('data_digital_display', ['hdmi', 'hdmi'], { cores: 19, mm2: 0.06, jacket: 80, kilos: 0.06, r: 0.0034 }),
   displayport_lead: cable('data_digital_display', ['displayport', 'displayport'], { cores: 20, mm2: 0.06, jacket: 80, kilos: 0.06, r: 0.0034 }),
+  dvi_lead: cable('data_digital_display', ['dvi', 'dvi'], { cores: 24, mm2: 0.08, jacket: 90, kilos: 0.09, r: 0.0042 }),
+  dvi_to_hdmi: cable('data_digital_display', ['dvi', 'hdmi'], { cores: 19, mm2: 0.06, jacket: 80, kilos: 0.07, r: 0.0036 }),
   displayport_to_hdmi: cable('data_digital_display', ['displayport', 'hdmi'], { cores: 19, mm2: 0.06, jacket: 80, kilos: 0.06, r: 0.0034 }),
 }
 
@@ -117,7 +127,8 @@ export function fits(name, from, to) {
 export function joins(from, to) {
   const why = from.refuses(to)
   if (why) return { cables: [], why }
-  if (TYPES[from.type].family.direct) return from.plugs.some(p => to.plugs.includes(p)) ? { cables: [], direct: true } : { cables: [], why: 'the shapes differ' }
+  if (from.tip && to.tip) return { cables: [], why: 'both are plugs' }
+  if (from.tip || to.tip || TYPES[from.type].family.direct) return from.plugs.some(p => to.plugs.includes(p)) ? { cables: [], direct: true } : { cables: [], why: 'the shapes differ' }
   const cables = Object.keys(CABLES).filter(name => fits(name, from, to))
   return cables.length ? { cables } : { cables, why: `no cable goes from ${from.plugs.join(' or ')} to ${to.plugs.join(' or ')}` }
 }

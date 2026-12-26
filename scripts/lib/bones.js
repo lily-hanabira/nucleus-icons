@@ -20,8 +20,8 @@ export const axes = (pitch = 0, yaw = 0, roll = 0) => {
     return [x1 * cy + z2 * sy, y2, z2 * cy - x1 * sy]
   })
 }
-// The pitch, yaw and roll that give these axes
-export const angles = m => [-Math.asin(clamp(m[2][1], -1, 1)) * deg, Math.atan2(m[2][0], m[2][2]) * deg, Math.atan2(m[0][1], m[1][1]) * deg]
+// The pitch, yaw and roll that give these axes. Straight up or down, yaw and roll are the same thing, and all of it is yaw
+export const angles = m => (Math.abs(m[2][1]) > 0.999999 ? [-Math.sign(m[2][1]) * 90, Math.atan2(-m[0][2], m[0][0]) * deg, 0] : [-Math.asin(clamp(m[2][1], -1, 1)) * deg, Math.atan2(m[2][0], m[2][2]) * deg, Math.atan2(m[0][1], m[1][1]) * deg])
 export const through = (m, v) => [0, 1, 2].map(i => m[0][i] * v[0] + m[1][i] * v[1] + m[2][i] * v[2])
 export const back = (m, v) => [dot(m[0], v), dot(m[1], v), dot(m[2], v)]
 export const on = (bone, v) => add(bone.at, through(bone.axes, v))

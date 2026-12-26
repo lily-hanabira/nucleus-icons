@@ -113,7 +113,7 @@ section('lips')
     const v = Math.abs(y - 31.5) / 31.5, u = Math.abs(x - 31.5) / 31.5, fold = line(x, y)
     return [ramp, 0.5 + (y > 32 ? 0.22 * (1 - v) : -0.1) + (fold - 0.5) * 0.5, 0.6 + fold * 0.4, { alpha: clamp(strength * (1.12 - v ** 3 * 0.85) * (1 - u ** 6 * 0.6), 0, 1) }]
   })
-  lips('bare', [r1, r1, k1, r3], 0.52, 0.42)
+  lips('bare', [r1, r1, k1, r3], 0.66, 0.47)
   lips('red', [r1, r2, r2], 0.86, 0.26)
   lips('pink', [k1, k2, k2], 0.74, 0.24)
   lips('berry', [p1, r1, p2], 0.84, 0.26)
@@ -124,6 +124,21 @@ section('lips')
     if (y < gum) return [[r1, r3, k2], 0.5 + y * 0.02, 0.5]
     return gap < 0.6 || (y > 60 && gap < 1.6) ? [[n1, n3], 0.5, 0] : [[n3, n4, n5, g6], 0.95 - i * 0.07 - (y < gum + 6 ? 0.25 : 0), 0.9]
   })
+}
+
+section('nail')
+{
+  // Nails from above, the root at the top. They are a tint as well, with a pale moon and an end of their own colour
+  const nail = (name, ramp, strength, rough, end) => part(`nail_${name}`, [rough, 0.6, { fit: 'face', alpha: 'blend', lift: 0.1, soft: 1 }], (x, y) => {
+    const u = Math.abs(x - 31.5) / 31.5, v = y / 63, root = 0.17 * (1 - Math.sqrt(Math.max(0, 1 - (u * 0.98) ** 2))) + 0.02, tip = 0.97 - u ** 3 * 0.12
+    if (v < root * 1.6 || v > tip || u > 0.94) return clear
+    if (end && v > 0.82 - u ** 2 * 0.05) return [end, 0.75 - u * 0.2, 0.9, { alpha: 0.95 }]
+    const moon = end && v < 0.3 - u ** 2 * 0.35
+    return [moon ? [n4, n5] : ramp, 0.62 - u * 0.3 + (u < 0.35 && u > 0.1 && x < 32 ? 0.3 : 0), 0.8, { alpha: clamp((moon ? 0.75 : strength) - u ** 4 * 0.12, 0, 1) }]
+  })
+  nail('bare', [k2, k3, n5], 0.6, 0.28, [n4, n5, g6])
+  nail('red', [r1, r2, r3], 0.97, 0.12)
+  nail('dark', [ink, n1, n2], 0.85, 0.35)
 }
 
 section('feature')
@@ -183,12 +198,23 @@ section('feature')
   // Colour that goes with the bones, under everything else: warm where blood is near, darker where light does not reach
   const near = (u, y, cx, cy, rx, ry) => clamp(1 - Math.hypot((u - cx) / rx, (y - cy) / ry), 0, 1)
   const toned = (name, deep, flushed) => part(`mark_${name}`, [0.6, 0.2, { fit: 'face', alpha: 'blend', lift: 0, soft: 1 }], (x, y) => {
-    const u = Math.abs(x - 31.5), uneven = 0.75 + (soft(x, y) - 0.5) * 0.5 + (rough(x, y) - 0.5) * 0.6
-    const nostril = near(u, y, 4.6, 40.6, 2.4, 1.5) * 1.5
-    const dark = Math.max(near(u, y, 7.5, 21, 6, 7) * 0.3, near(u, y, 14, 28.5, 9, 3) * 0.2, near(u, y, 0, 42, 8, 3) * 0.42, near(u, y, 8.5, 38, 3, 4) * 0.35, near(u, y, 0, 55.5, 9, 3) * 0.3, near(u, y, 29, 45, 12, 14) * 0.22, clamp(1 - Math.abs(u - 10 - (y - 39) * 0.5) / 2, 0, 1) * (y > 38 && y < 49 ? 0.14 : 0), near(u, y, 30, 14, 9, 12) * 0.14) * deep
-    const warm = Math.max(near(u, y, 19, 37, 14, 11) * 0.4, near(u, y, 0, 37.5, 8, 6) * 0.42, near(u, y, 0, 59, 9, 7) * 0.26, near(u, y, 13.5, 30, 10, 6) * 0.2, near(u, y, 8, 10, 18, 9) * 0.12) * flushed * uneven
-    if (nostril > 0.3) return [[ink, n1, r1], 0.2, 0.5, { alpha: clamp(nostril, 0, 0.85) }]
-    return dark >= warm ? [[n1, r1], 0.5, 0.5, { alpha: dark }] : [[r2, r3], 0.5, 0.5, { alpha: warm }]
+    // Broad pigmentation survives minification. Sparse marks vary by side,
+    // with the alpha channel doing most of the work on a small palette.
+    const u = Math.abs(x - 31.5)
+    const patch = soft(x, y) - 0.5, grain = fine(x, y) - 0.5
+    const orbit = near(u, y, 16, 25, 10, 7)
+    const lid = near(u, y, 15, 21, 9, 3)
+    const cheek = near(u, y, 20, 35, 14, 11)
+    const nose = near(u, y, 4, 38, 6, 6)
+    const muzzle = near(u, y, 0, 50, 16, 8)
+    const fade = clamp(Math.min(x, 63 - x, y, 63 - y) / 6, 0, 1)
+    const warm = (0.17 * cheek + 0.19 * nose + 0.07 * muzzle) * flushed
+    const shadow = (0.29 * orbit + 0.16 * lid + 0.13 * near(u, y, 13, 49, 3, 3)) * deep
+    const spots = Math.max(near(x, y, 12, 39, 1.1, 1.3), near(x, y, 46, 34, 1.3, 1.2), near(x, y, 53, 42, 1, 1))
+    const pigment = 0.055 + patch * 0.12 + grain * 0.08 + spots * 0.28
+    const alpha = clamp((pigment + warm + shadow) * fade, 0, 0.45)
+    const ramp = shadow > warm || spots > 0 ? [n1, r1] : [r1, r3]
+    return [ramp, 0.42 + grain * 0.4, 0.5 + grain * 0.18, { alpha, rough: 0.61 - nose * 0.17 + patch * 0.08 }]
   })
   toned('contour', 1, 0.9)
   toned('complexion', 0.6, 1)

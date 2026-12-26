@@ -1,6 +1,6 @@
 // What is painted and stuck up on shops, schools and offices: the colours of walls, what stands over the door, and lettering
 // for windows. Posters and boards are in posters.mjs, and the shapes that wear them in fittings.mjs and fronts.mjs
-import { ink, g1, g3, g4, g5, g6, white, b1, b2, b3, b4, b5, b6, gr1, gr2, gr3, gr4, a1, a2, a3, a4, r1, r2, r3, r4, p1, p2, n1, n2, n3, n4, n5, k2, k3, ramps } from '../lib.mjs'
+import { ink, g1, g3, g4, g5, g6, white, b1, b2, b3, b4, b5, b6, gr1, gr2, gr3, gr4, a1, a2, a3, a4, r1, r2, r3, r4, p1, p2, p3, n1, n2, n3, n4, n5, k2, k3, ramps } from '../lib.mjs'
 import { range, mod } from '../pixels.mjs'
 import { section, part } from '../texture-lib.mjs'
 import { soft, fine } from './common.mjs'
@@ -82,6 +82,19 @@ section('shopfront')
     big(s, 'VOLT AND WIRE', m, 8, 180, 15, 2, a4)
     for (const x of [18, 238]) s.print(['..##', '.##.', '####', '..##', '.##.', '.#..'], x, 12, a3)
   }, [a4, a3])
+  board('superstore', 256, ink, (s, m) => {
+    s.rect(0, 0, 256, 3, p3)
+    big(s, 'MAINBOARD', m, 8, 170, 16, 2.4, white)
+    for (const x of [12, 218]) for (const i of range(0, 4)) {
+      s.rect(x + i * 7, 9, 5, 14, i % 2 ? p3 : a3)
+      s.rect(x + i * 7 + 1, 24, 3, 2, g4)
+    }
+  }, [white, p3, a3])
+  board('computers', 128, n5, (s, m) => {
+    s.rect(0, 23, 128, 9, b2)
+    big(s, 'BEIGE BOX', m, 5, 112, 14, 2, b2)
+    s.word('SALES  REPAIRS  UPGRADES', m, 25, white)
+  }, [n5, white])
   board('boutique', 256, n5, (s, m) => big(s, 'MAISON ODETTE', m, 10, 190, 12, 0.9, ink, { gap: 6 }))
   board('repair', 128, a3, (s, m) => {
     s.rect(0, 24, 128, 8, ink)
@@ -152,6 +165,8 @@ section('shopfront')
   decal('laundry', [['OPEN ALL DAY', 8, 116, 13, 1.1], ['WASH   DRY   IRON', 32], ['SERVICE WASHES', 46]], white, b6)
   decal('dentist', [['NEW PATIENTS', 8, 114, 12, 1], ['WELCOME', 32]], b1)
   decal('repair', [['SCREENS', 6, 100, 14, 1.8], ['FIXED WHILE YOU WAIT', 32], ['KEYS CUT   HEELS', 46]], a4, white)
+  decal('superstore', [['BUILD DAY', 6, 112, 15, 1.6], ['EVERY SATURDAY', 30], ['BRING A FRIEND', 44]], white, a4)
+  decal('computers', [['PC SLOW', 8, 108, 14, 1.5], ['WE CAN HELP', 30], ['NO FIX NO FEE', 46]], a4, white)
   decal('chippy', [['FRYING TODAY', 8, 116, 13, 1.1], ['COD   HADDOCK   PIES', 34]], a4, white)
   decal('boutique', [['NEW SEASON', 20, 90, 9, 0.8]], white)
   // By the handle: how to open it, when it is open, and how to pay

@@ -2,7 +2,8 @@
 // Whoever stands somewhere pushes on it with their weight, and more or less than that while they speed up or slow down. A blow is
 // all of that in a few thousandths of a second, and what is left of it runs on through whoever gives it and whatever gets it
 import { add, clamp, ease, mix, on, sub, times } from './bones.js'
-import { bones as bipedBones, measure } from './humanoid.js'
+import { bodyWeighs } from './mass.js'
+import { bones as bipedBones, measure, mount } from './humanoid.js'
 import { KINDS } from './rig.js'
 
 export const G = 9.81
@@ -20,6 +21,40 @@ export function centreOf(rig, stance, b = bonesOf(rig, stance)) {
   }), all = list.reduce((s, [, k]) => s + k, 0)
   return list.reduce((sum, [p, k]) => add(sum, times(p, k / all)), [0, 0, 0])
 }
+// Positions are actor-local metres. Paired equipment has one mass for the pair.
+export function massProperties(rig, stance, load = rig.load ?? {}, b = bipedBones(rig, stance)) {
+  const m = measure(rig), bodyKg = rig.bodyKg ?? bodyWeighs(rig)
+  let moment = [0, 0, 0], armourKg = 0
+  function include(kg, at) {
+    if (!Number.isFinite(kg) || kg < 0) throw new RangeError('Invalid mass in kg')
+    moment = add(moment, times(at, kg))
+  }
+  if (!(bodyKg > 0)) throw new RangeError('Body mass must be positive')
+  const midpoint = (a, c) => times(add(a.at, c.at), 0.5)
+  const chest = midpoint(b.chest, b.head), head = on(b.head, [0, 0.11 * m.head, 0])
+  include(bodyKg, centreOf(rig, stance, b))
+  const slots = { chest: [chest], head: [head], neck: [b.head.at], waist: [b.hips.at], back: [on(b.chest, [0, 0.16, -0.14])] }
+  for (const n of ['r', 'l']) {
+    const upper = b['upper_' + n], elbow = b['fore_' + n], hand = b['hand_' + n]
+    const hip = b['thigh_' + n], knee = b['shin_' + n], foot = b['foot_' + n]
+    const thigh = midpoint(hip, knee), shin = midpoint(knee, foot), fore = midpoint(elbow, hand)
+    for (const [slot, point] of Object.entries({ shoulders: upper.at, hands: hand.at, wrists: fore, legs: times(add(thigh, shin), 0.5), feet: foot.at })) {
+      const points = slots[slot] ??= []
+      points.push(point)
+    }
+  }
+  for (const [slot, kg] of Object.entries(rig.armourKg ?? {})) {
+    const points = slots[slot] ?? [chest]
+    for (const point of points) include(kg / points.length, point)
+    armourKg += kg
+  }
+  const { mainKg = 0, offKg = 0, lever = 0.32 } = load
+  if (mainKg !== 0) include(mainKg, on(mount(rig, rig.mainMount ?? 'hand_r', b), [0, lever, 0]))
+  if (offKg !== 0) include(offKg, on(b.upright_l, [0, 0, 0.08]))
+  const kg = bodyKg + armourKg + mainKg + offKg
+  return { kg, bodyKg, armourKg, mainKg, offKg, centre: times(moment, 1 / kg) }
+}
+
 const SOLES = { biped: ['foot_r', 'foot_l'], beast: ['paw_fr', 'paw_fl', 'paw_br', 'paw_bl'] }
 
 // ---- What a body does to the ground, from frame to frame. extra is the kilos of what they carry. step gives { newtons, force, g, feet }:
@@ -30,7 +65,10 @@ export function footing(rig, { kilos, extra = 0 }) {
   return {
     // up is how far the whole body is lifted, and speed how fast it goes ahead
     step(dt, stance, { up = 0, along = [0, 0, 0], carrying = extra } = {}) {
-      const b = bonesOf(rig, stance), centre = add(centreOf(rig, stance, b), [along[0], up + along[1], along[2]]), all = kilos + carrying
+      const b = bonesOf(rig, stance)
+      const equipped = rig.kind === 'biped' && (rig.armourKg || rig.load) && massProperties(rig, stance, rig.load ?? {}, b)
+      const centre = add(equipped ? equipped.centre : centreOf(rig, stance, b), [along[0], up + along[1], along[2]])
+      const all = kilos + carrying + (equipped ? equipped.kg - equipped.bodyKg : 0)
       if (was && dt > 0) {
         const speed = times(sub(centre, was), 1 / dt)
         if (pace) now = now.map((v, i) => mix(v, (i === 1 ? G : 0) + (speed[i] - pace[i]) / dt, 1 - Math.exp(-dt * 45)))

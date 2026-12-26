@@ -3,6 +3,7 @@
 // In a hand the handle runs along y and the edge looks to +z. Hats start at the chin. Some take a texture: cape:wool_navy
 import { ball, box, lathe, limb, moveBy, panel } from './shapes.js'
 import { HELD, WIELDED } from './wield.js'
+import { ARMS } from './arms.js'
 
 const tube = (texture, r, h, at, { top = r, ...extra } = {}) => lathe(texture, [[r, 0], [top, h]], at, { along: 'y', sides: 8, ...extra })
 const DEEP = { stretch: [1, 1, 1.16] }, round = { fit: 'face' }, open = { open: 'both', double: true }
@@ -96,7 +97,7 @@ const GEAR = {
   clipboard: { mount: 'upright_l', parts: () => box('cardboard', [0.21, 0.012, 0.29], [-0.1, 0.02, 0.06], { turn: [34, 0, 0], faces: { top: 'book_pages' } }) },
 }
 for (const [name, held] of Object.entries(HELD)) GEAR[name] = { ...GEAR[name], ...held }
-Object.assign(GEAR, WIELDED)
+Object.assign(GEAR, WIELDED, ARMS)
 export const ITEMS = Object.keys(GEAR), TWINNED = Object.entries(GEAR).filter(([, g]) => g.twin).map(([name]) => name)
 // Look up a name, with its texture after a colon. Also takes { mount, parts } made elsewhere, or { item, mount } to wear a thing
 // in another place

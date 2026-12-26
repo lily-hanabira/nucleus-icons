@@ -26,7 +26,7 @@ export function highstreet() {
     ]),
     props: flat([
       // The side in the sun
-      stands('pub', -31, north), stands('cornershop', -20.6, north), stands('parade', -6.2, north), stands('bank', 10.4, north), stands('studios', 22.8, north), stands('corner', 35.4, north, 0, { wear: { brick_red: 'brick_old' }, swap: { shop_cafe: 'shop_electronics', shop_flowers: 'shop_repair' } }), stands('bakery', 45.6, north, 0, { wear: { brick_white: 'stucco' }, swap: { shop_bakery: 'shop_boutique' } }),
+      stands('pub', -31, north), stands('cornershop', -20.6, north), stands('parade', -6.2, north, 0, { swap: { shop_barber: 'shop_computers' } }), stands('bank', 10.4, north), stands('studios', 22.8, north), stands('corner', 35.4, north, 0, { wear: { brick_red: 'brick_old' }, swap: { shop_cafe: 'shop_electronics', shop_flowers: 'shop_repair' } }), stands('bakery', 45.6, north, 0, { wear: { brick_white: 'stucco' }, swap: { shop_bakery: 'shop_boutique' } }), stands('superstore', 55.4, north),
       stands('terrace', -41, north, 0, { wear: { brick_old: 'brick_red' } }), stands('terrace', -46.8, north), stands('terrace', -52.6, north, 0, { wear: { brick_old: 'stucco', door_green: 'door_red' } }),
       // And the other
       stands('garage', -35, south, 180), stands('dealership', -14.4, 17.2, 180), stands('school', 30, 23, 180), stands('bakery', 5, south, 180, { wear: { brick_white: 'brick_old', roof_slate: 'roof_tiles_red' }, swap: { shop_bakery: 'shop_dentist' } }),

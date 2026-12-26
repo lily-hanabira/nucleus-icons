@@ -6,9 +6,9 @@ const soft = (v, a, b) => ease(clamp((v - a) / (b - a), 0, 1)), bell = (v, at, w
 // How far out from the middle, and how high it is there at the back, on the rim, in the groove, on the fold and in the bowl
 const RINGS = [[0.45, -0.011], [0.82, -0.007], [0.99, -0.001], [1, 0.0024], [0.93, 0.0042], [0.84, 0.0022], [0.74, 0], [0.63, 0.0022], [0.53, 0.0034], [0.42, 0.0002], [0.28, -0.0042], [0.12, -0.0055]]
 
-export function ear({ texture, side, big = 1, wide = 1, square = 0, lobe = 0, joined = 0, out = 24, point, coarse }) {
+export function ear({ texture, side, big = 1, wide = 1, square = 0, lobe = 0, joined = 0, out = 24, point, seat = 0.0725, coarse }) {
   const turns = coarse ? 10 : 26, rings = coarse ? RINGS.filter((_, i) => i % 3 === 0 || i === 11) : RINGS, lean = out / 57.3, high = 0.0315 * big, half = 0.0185 * big * wide
-  const ahead = [-side * Math.sin(lean), 0.16 * Math.cos(lean), Math.cos(lean)], away = unit([side * Math.cos(lean), 0, Math.sin(lean)]), up = [0, 0.987, -0.16], root = [side * (0.0725 + half * Math.sin(lean)), 0.099, -0.006]
+  const ahead = [-side * Math.sin(lean), 0.16 * Math.cos(lean), Math.cos(lean)], away = unit([side * Math.cos(lean), 0, Math.sin(lean)]), up = [0, 0.987, -0.16], root = [side * (seat + half * Math.sin(lean)), 0.099, -0.006]
   const spot = (i, [t, h]) => {
     const a = (i / turns) * Math.PI * 2, c = Math.cos(a), s = Math.sin(a), full = 1 / Math.max(Math.abs(c), Math.abs(s)), r = mix(1, full, square * 0.55 * soft(s, -0.2, 0.5))
     // Broad above and narrow below, where the lobe is

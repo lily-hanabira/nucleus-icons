@@ -6,7 +6,7 @@ import { OUTLINES } from '../scripts/lib/hull.js'
 const surfaces = JSON.parse(readFileSync(new URL('../src/textures/surfaces.json', import.meta.url), 'utf8'))
 const rounded = (v, k) => (typeof v === 'number' ? Math.round(v * k) / k + 0 : Array.isArray(v) ? v.map(n => rounded(n, k)) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).filter(([, n]) => n !== undefined).map(([key, n]) => [key, rounded(n, k)])) : v)
 // To the millimetre, and finer for what is alive or fits in a hand
-const HELD = ['grocery', 'crisps', 'jars', 'cans', 'bottles', 'vorp', 'melfood', 'chilled', 'produce', 'sweets', 'bakery', 'everyday', 'store']
+const HELD = ['grocery', 'crisps', 'jars', 'cans', 'bottles', 'vorp', 'melfood', 'chilled', 'produce', 'sweets', 'bakery', 'everyday', 'store', 'component', 'computer', 'display', 'atelier', 'media', 'retail', 'laptop', 'peripheral', 'bench', 'book', 'bookcase', 'bedding', 'tableware', 'dining']
 const tidy = recipes => Object.fromEntries(Object.entries(recipes).map(([name, recipe]) => [name, rounded(recipe, recipe.rig || HELD.includes(recipe.group) ? 10000 : 1000)]))
 // Grain and strips follow the long side of a thing
 const grained = name => /^(wood_|laminate_|plywood$)/.test(name) || (surfaces[name]?.fit === 'strip' && !name.startsWith('curtain_'))

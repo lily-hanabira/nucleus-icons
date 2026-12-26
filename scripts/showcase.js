@@ -11,12 +11,17 @@ import { shade } from './lib/material.js'
 import { build, needed, neededBy, scene, shown, whole } from './lib/mesh.js'
 import { portrait, stage } from './lib/stage.js'
 import { head, person } from './lib/person.js'
-import { ACTIONS, MOVES, measure } from './lib/humanoid.js'
-import { posed } from './lib/rig.js'
+import { ACTIONS, MOVES, measure, mount } from './lib/humanoid.js'
+import { moodAt, posed } from './lib/rig.js'
+import { ARMS, SETS, dress, readyAt } from './lib/equipment.js'
+import { RELICS } from './lib/relics.js'
+import { gear } from './lib/gear.js'
+import { SHOES } from './lib/shoe.js'
 import { perform, together, wound } from './lib/performer.js'
 import { handler } from './lib/handling.js'
 import { DEMOS, gathered, partsOf, standing } from './lib/demos.js'
 import { needs, view } from './lib/world.js'
+import { boxedOf } from './lib/computers.js'
 import { SIZE, compose as composeScene } from './lib/scene.js'
 import { listSprites, listTextures, loadArt, loadMaterial, loadScene, loadSprite, readIndexed } from './lib/sheet.js'
 
@@ -242,10 +247,69 @@ const bodies = [...['human', 'elf', 'dwarf', 'gnome', 'goblin', 'alien', 'orc', 
 mosaic(bodies.map(look => still(person(look), { move: 'relax' }, look.species ? { mid: 1.2, tall: 2.15 } : { mid: 0.92, tall: 1.72 })), 160, 208, 10, 1, 'bodies.png', true)
 
 // Movement sampler: each move, then each action in the middle of it
-const hands = { hold: 'mug', carry: 'briefcase', staff: 'staff', guard: ['sword', 'shield'], guard_2h: 'greatsword', read: 'book', phone: 'phone', sweep: 'broom', chop: 'axe', dig: 'spade', hammer: 'hammer', drink: 'mug', eat: 'drumstick', swing_1h: ['sword', 'shield'], swing_back: 'sword', stab: 'dagger', swing_2h: 'greatsword', slam: 'warhammer', whirl: 'battleaxe', block: ['sword', 'shield'], shoot_bow: 'bow', hold_left: 'basket' }
+const hands = { hold: 'mug', carry: 'briefcase', staff: 'staff', guard: ['sword', 'shield'], guard_2h: 'greatsword', read: 'book', phone: 'phone', sweep: 'broom', chop: 'axe', dig: 'spade', hammer: 'hammer', drink: 'mug', eat: 'drumstick', swing_1h: ['sword', 'shield'], swing_back: 'sword', stab: 'dagger', aim: 'musket', fire: 'pistol', guard_dual: ['axe', { item: 'axe', mount: 'hand_l' }], swing_left: ['axe', { item: 'axe', mount: 'hand_l' }], stab_left: ['dagger', { item: 'dagger', mount: 'hand_l' }], swing_2h: 'greatsword', slam: 'warhammer', whirl: 'battleaxe', block: ['sword', 'shield'], shoot_bow: 'bow', hold_left: 'basket' }
 const actor = (i, gear = []) => person({ face: i % 2 ? 'feminine' : 'masculine', cut: i % 2 ? 'ponytail' : 'swept', hair: ['brown', 'auburn', 'black', 'blonde'][i % 4], skin: ['fair', 'brown', 'golden', 'deep', 'tan'][i % 5], top: 'garment_tunic', sleeve: ['cotton_blue', 'homespun_green', 'cotton_red'][i % 3], legs: 'suede', feet: 'leather_brown', gear })
-const acts = [...Object.entries(MOVES).map(([move, { seconds }], i) => [actor(i), { move, seconds: seconds * 0.3 }]), ...Object.entries(ACTIONS).map(([action, { seconds, hit = 0.45 }], i) => [actor(i, [hands[action] ?? []].flat()), { action, seconds: seconds * hit }])]
+const acts = [...Object.entries(MOVES).map(([move, { seconds }], i) => [actor(i), { move, seconds: seconds * 0.3 }]), ...Object.entries(ACTIONS).map(([action, { seconds, aims, hit = 0.45 }], i) => [actor(i, [hands[action] ?? []].flat()), { action, seconds: seconds * (aims ? 0.22 : hit) }])]
 mosaic(acts.map(([who, play]) => still(who, play, { width: 144, height: 144, tall: 2.25, mid: 0.98 })), 144, 144, 12, 1, 'moves.png', true)
+
+// Armour sampler: the sets on many bodies, one set from thin to ogre, armour in motion and from behind, and the same belt on six waists
+const { steel, black, ranger, mage, horde, levy, scrap, rust } = SETS, knight = { build: 'athletic', face: 'masculine', hair: 'brown' }, scout = { face: 'feminine', hair: 'auburn', cut: 'long' }, elder = { build: 'slim', face: 'elder_masculine', hair: 'white', cut: 'long' }, big = { species: 'ogre', build: 'overweight' }, bodiesIn = (load, ...more) => [...['thin', 'athletic', 'overweight', 'obese'].map(build => ({ build, face: 'masculine' })), big, ...more].map(look => [look, load])
+const suited = ([look, load, play = {}, yaw = 25], i, all) => {
+  const { rig, triangles } = dress(look, load, fits), { tall, wide } = measure(rig), close = i >= all.length - 6, art = loadArt(join(ROOT, 'src'), { textures: needed(triangles), sprites: [] }), a = (yaw * Math.PI) / 180, now = posed(triangles, rig, play.action ? moodAt(rig, { blink: false, ...play }) : readyAt({ rig, loadout: load }, { blink: false, ...play }))
+  const ends = pick => [0, 1, 2].map(k => now.reduce((m, { p }) => p.reduce((n, v) => pick(n, v[k]), m), now[0].p[0][k])), [low, high] = [ends(Math.min), ends(Math.max)], mid = close ? mount(rig, 'belt').at : low.map((v, k) => (v + high[k]) / 2), far = close ? 1.2 * wide.hips * (1 + Math.max(0, rig.weight) * 0.12) * (0.5 + tall * 0.5) : Math.max(high[1] - low[1], Math.hypot(high[0] - low[0], high[2] - low[2]) * 1.15) * 1.98, height = close ? 180 : 320
+  return color(stage(now, art, { width: 240, height, fov: 24, eye: [mid[0] + Math.sin(a) * far, mid[1] + far * 0.12, mid[2] + Math.cos(a) * far], look: mid, shadows: 1024, sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [Math.sin(a - 0.75), 1.1, Math.cos(a - 0.75)], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 }), 240)
+}
+const suits = [
+  [knight, { ...steel, main: 'sword_great', back: 'cape_red' }], [scout, { ...ranger, main: 'crossbow' }, {}, -35], [elder, { ...mage, main: 'staff' }], [{ species: 'orc', build: 'muscular' }, { ...horde, main: 'hatchet', off: 'hatchet' }], [{ species: 'dwarf', build: 'stocky' }, { ...black, main: 'flail', off: 'shield_kite' }], [{ species: 'goblin' }, { ...ranger, main: 'pistol', off: 'pistol' }, {}, -30],
+  [{ face: 'masculine', hair: 'blonde' }, { ...levy, main: 'billhook' }], [{ face: 'elder_feminine', hair: 'grey' }, { ...scrap, main: 'club_nailed', off: 'shield_lid' }, {}, 15], [{ face: 'masculine', hair: 'black', beard: 'full', skin: 'brown' }, { ...rust, main: 'war_pick', off: 'shield_board' }, {}, -30], [{ species: 'dwarf', build: 'obese' }, { ...levy, main: 'flail_threshing' }, {}, 35], [{ species: 'goblin' }, { ...scrap, main: 'kukri', off: 'kukri' }], [{ species: 'orc' }, { ...rust, main: 'claymore' }, { action: 'swing_2h', seconds: 0.3 }, 35],
+  ...bodiesIn(steel, { species: 'alien' }),
+  [knight, { ...steel, main: 'sword' }, { move: 'run', action: 'swing_1h', seconds: 0.42 }, 40], [scout, ranger, { move: 'crouch' }, 40], [{ build: 'obese', face: 'feminine' }, mage, { move: 'sit' }, 40], [{ species: 'troll' }, horde, { action: 'cheer', seconds: 0.3 }, 30], [knight, { ...black, back: 'cape_navy' }, {}, 160], [scout, ranger, {}, 160],
+  ...bodiesIn(ranger, { species: 'dwarf' }),
+].map(suited)
+mosaic(suits.slice(0, -6), 240, 320, 6, 1, 'armour.png', true)
+mosaic(suits.slice(-6), 240, 180, 6, 1, 'belts.png', true)
+
+// Arms sampler: what arms.js has, each as large as fits. The ornate ones have a picture of their own, whole and then close up
+const arm = (name, width, height, close) => {
+  const all = build(gear(name)[0].parts, fits), ends = (made, pick) => [0, 1, 2].map(k => made.reduce((m, { p }) => p.reduce((n, v) => pick(n, v[k]), m), made[0].p[0][k])), top = ends(all, Math.max)[1], { kind } = ARMS[name], from = !close ? -Infinity : /sword|dagger|bow/.test(name) ? ends(all, Math.min)[1] : top - (kind === 'shield' ? 0.55 : /staff|glaive/.test(name) ? 0.5 : 0.36), upto = close && /sword|dagger|bow/.test(name) ? from + (/bow/.test(name) ? 0.9 : 0.45) : Infinity
+  const made = all.filter(({ p }) => p.some(v => v[1] >= from && v[1] <= upto)), low = ends(made, Math.min).map((v, k) => (k === 1 ? Math.max(v, from) : v)), high = ends(made, Math.max).map((v, k) => (k === 1 ? Math.min(v, upto) : v)), mid = low.map((v, k) => (v + high[k]) / 2), a = kind === 'shield' ? 0.35 : 1.2, far = Math.max(high[1] - low[1], (high[2] - low[2]) * (height / width), (high[0] - low[0]) * (close ? 1.2 : 1)) * 2.6
+  return color(stage(made, loadArt(join(ROOT, 'src'), { textures: needed(made), sprites: [] }), { width, height, fov: 24, eye: [mid[0] + Math.sin(a) * far, mid[1] + far * 0.1, mid[2] + Math.cos(a) * far], look: mid, shadows: 512, sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [0.6, 1, 0.9], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 }), width)
+}
+mosaic(Object.keys(ARMS).filter(name => !RELICS[name]).map(name => arm(name, 128, 180)), 128, 180, 11, 1, 'arms.png', true)
+mosaic([false, true].flatMap(close => Object.keys(RELICS).map(name => arm(name, 160, 240, close))), 160, 240, 12, 1, 'relics.png', true)
+
+// Book sampler: every book standing, a few of them at each step from shut to a page going over, and the bookcases
+{
+  const sky = { zenith: '#7c8296', horizon: '#c3c8d4' }, books = Object.keys(props).filter(name => props[name].group === 'book')
+  const shot = (name, size, play, view) => {
+    const prop = props[name]
+    return color(portrait(shown(prop, fits, prop.rig && { blink: false, ...play }), loadArt(join(ROOT, 'src'), { textures: needed(prop.parts, prop.rig), sprites: [] }), { width: size, height: size, sky, ...view }), size)
+  }
+  mosaic(books.map(name => shot(name, 128, { move: 'stand' }, { yaw: 48, pitch: 14 })), 128, 128, 13, 1, 'books.png', true)
+  const down = { yaw: 4, pitch: 34 }
+  mosaic(['book_tome_arcane', 'book_encyclopaedia_1', 'book_gothic_novel', 'book_thriller', 'book_biology_textbook', 'book_bear_picture_book', 'book_lab_notebook'].flatMap(name => [
+    shot(name, 200, { move: 'lie' }, down), shot(name, 200, { move: 'hold' }, { yaw: 200, pitch: 24 }), shot(name, 200, { move: 'read' }, down), shot(name, 200, { move: 'read', open: { page: 20.35 } }, down),
+    shot(name, 200, { move: 'read', open: { page: 20.7 } }, down), shot(name, 200, { move: 'read', action: 'riffle', seconds: 0.9 }, down),
+  ]), 200, 200, 6, 1, 'reading.png', true)
+  mosaic(Object.keys(props).filter(name => props[name].group === 'bookcase').map(name => shot(name, 420, null, { yaw: 14, pitch: 6 })), 420, 420, 3, 1, 'bookcases.png', true)
+}
+
+// Shoe sampler: bare feet and every style, as high as each lifts its wearer
+mosaic(['skin_fair', 'leather_brown', ...Object.keys(SHOES)].map(feet => {
+  const { parts, rig } = person({ face: 'feminine', shorts: 'none', feet }), tall = SHOES[feet]?.shaft?.top < 0.8, made = posed(build(parts, fits), rig, moodAt(rig)), look = [0, tall ? 0.21 : 0.085, 0.06], far = tall ? 1.3 : 0.68
+  return color(stage(made, loadArt(join(ROOT, 'src'), { textures: needed(made), sprites: [] }), { width: 224, height: 180, fov: 24, eye: [far * 0.78, look[1] + far * 0.26, look[2] + far * 0.6], look, shadows: 1024, sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [0.1, 1.1, 1], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 }), 224)
+}), 224, 180, 7, 1, 'shoes.png', true)
+
+// Socks, stockings and tights, then dresses, skirts and shorts, standing and on the move
+const studio = (look, play, { width, height, eye, at }) => {
+  const { parts, rig } = person({ face: 'feminine', ...look }), made = posed(build(parts, fits), rig, moodAt(rig, play))
+  return color(stage(made, loadArt(join(ROOT, 'src'), { textures: needed(made), sprites: [] }), { width, height, fov: 24, eye, look: at, shadows: 1024, sky: { zenith: '#7c8296', horizon: '#c3c8d4' }, key: { from: [0.5, 1.1, 1], color: '#fdf5d9', power: 1.2 }, ambient: '#c3c8d4', fill: 0.5 }), width)
+}
+mosaic([['footie', 'sneaker_low'], ['ankle', 'mary_jane_block'], ['frilly', 'mary_jane_chunky'], ['folded', 'mary_jane_bow'], ['crew:sock_argyle', 'brogue'], ['slouch', 'sneaker_platform'], ['knee', 'mary_jane'], ['over_knee', 'sneaker_high'], ['over_knee:sock_candy', 'mary_jane_double'], ['stocking', 'stiletto'], ['tights', 'mary_jane_heel'], ['tights:tights_plum', 'boot_ankle'], ['tights:tights_mustard', 'mary_jane_bar'], ['tights:tights_tan', 'pump'], ['tights:tights_sheer_black', 'slingback'], ['tights:tights_dotted', 'mary_jane_flower'], ['tights:tights_hearts', 'ballet_ribbon'], ['tights:tights_floral', 'kitten_heel'], ['tights:tights_diamond', 'loafer'], ['tights:fishnet_black', 'boot_platform'], ['tights:fishnet_wide', 'mule'], ['tights:fishnet_white', 'mary_jane_pearl']].map(([socks, feet], i) => studio({ skirt: 'mini:crepe_black', hem: 0.2, socks, feet, skin: ['fair', 'brown', 'golden', 'deep'][i % 4] }, {}, { width: 128, height: 232, eye: [1.15, 0.62, 1.6], at: [0, 0.39, 0.03] })), 128, 232, 11, 1, 'hosiery.png', true)
+mosaic([
+  [{ dress: 'sundress:gingham_blue', feet: 'mary_jane_bar' }], [{ dress: 'tea:ditsy_navy', feet: 'mary_jane_heel' }, { move: 'walk', seconds: 0.3 }], [{ dress: 'maxi:crepe_green', feet: 'sandal' }, { move: 'walk', seconds: 0.75 }], [{ dress: 'ball:satin_rose', feet: 'pump' }], [{ dress: 'tiered:ditsy_cream', feet: 'sandal' }], [{ dress: 'skater:crepe_red', feet: 'stiletto', socks: 'tights:tights_sheer_black' }, { move: 'dance', seconds: 0.4 }], [{ skirt: 'pleated:tartan_red', top: 'cotton_white', sleeve: 'cotton_white', feet: 'mary_jane', socks: 'knee' }],
+  [{ dress: 'tea:ditsy_pink', feet: 'mary_jane_flower' }, { move: 'sit' }], [{ dress: 'swing:gingham_pink', feet: 'mary_jane_double', build: 'overweight' }, { move: 'run', seconds: 0.2 }], [{ dress: 'shift:crepe_mustard', feet: 'boot_knee', socks: 'tights' }], [{ dress: 'maxi:crepe_lilac', feet: 'sandal' }, { move: 'kneel' }], [{ skirt: 'pencil:tartan_grey', top: 'crepe_ivory', sleeve: 'crepe_ivory', feet: 'pump', socks: 'tights:tights_tan' }, { move: 'walk', seconds: 0.2 }], [{ shorts: 'flared', legs: 'denim', top: 'garment_tshirt', sleeves: 'short', feet: 'sneaker_low' }], [{ shorts: 'hot', legs: 'cotton_black', top: 'garment_hoodie', sleeve: 'wool_grey', feet: 'boot_platform', socks: 'tights:fishnet_black' }],
+].map(([look, play = {}], i) => studio({ cut: ['ponytail', 'bob', 'long', 'braid'][i % 4], hair: ['brown', 'black', 'auburn', 'blonde'][(i * 3) % 4], skin: ['fair', 'brown', 'golden', 'deep', 'tan'][i % 5], ...look }, play, { width: 200, height: 320, eye: [2.6, 1.3, 4.3], at: [0, play.move === 'sit' || play.move === 'kneel' ? 0.68 : 0.86, 0.03] })), 200, 320, 7, 1, 'dresses.png', true)
 
 // Instrument sampler: every way to have one, and most of what can be done with it
 const band = [
@@ -299,3 +363,36 @@ const wiredUp = [['network_room', [-0.75, 1.2, 0.35], [-1.2, 0.72, -1.2]], ['net
   return color(stage(at(1, eye), art, { ...place, eye, look, seconds: 1, width: 480, height: 340 }), 480)
 })
 mosaic(wiredUp, 480, 340, 2, 1, 'wiring.png', true)
+
+// Computer sampler: the room with its demos, the same with pictures drawn on two screens, one cable out and one socket off, and
+// then what is inside
+const tampered = ({ screens, wiring }) => {
+  for (const [id, ring] of [['coral', [245, 184, 60]], ['arm', [63, 201, 195]], ['bubble', [239, 90, 74]]]) {
+    const { screen } = screens[id], { width, height } = screen.target
+    screen.turn('on').draw((x, y) => (Math.floor(Math.hypot(x - width / 2, y - height / 2) / (height / 9)) % 2 ? ring : [30, 36, 48]))
+  }
+  screens.wide.screen.turn('on')
+  wiring.unplug('picture')
+  wiring.turn('lead_retro', false)
+}
+const { computer_room: lab } = places, labArt = loadArt(join(ROOT, 'src'), { textures: neededBy(lab, props), sprites: lab.sprites.map(s => s.sprite) })
+mosaic([[], [undefined, undefined, undefined, tampered], [[-0.35, 1.3, -1.5], [-0.62, 1, -2.6], 60], [[1.3, 1.35, -1.4], [1.3, 0.95, -2.6], 60]].map(([eye = lab.eye, look = lab.look, fov = lab.fov, change]) => {
+  const at = scene(lab, props, fits, labArt.textures)
+  change?.(at)
+  return color(stage(at(1, eye), labArt, { ...lab, eye, look, fov, seconds: 1, width: 480, height: 300 }), 480)
+}), 480, 300, 2, 1, 'computers.png', true)
+
+// Computer shops: both as one comes in, the wall of screens, boxes with their lids open, laptops, and what is plugged into them
+const { shop_superstore: store, shop_computers: beige } = places, opened = {
+  ...store, sky: undefined, lamps: [], sprites: [], ambient: '#c3c8d4', fill: 0.6, key: { from: [0.3, 0.8, 0.8], color: '#ffffff', power: 1.1 },
+  parts: [{ shape: 'panel', texture: 'laminate_oak', size: [3, 2], at: [0, 0, 1], turn: [-90, 0, 0], tile: 1 }, { shape: 'panel', texture: 'paint_navy', size: [3, 2], at: [0, 0, -0.5], tile: 1 }],
+  props: [['graphics_accelerator', -0.72, 0, 12], ['graphics_robot', -0.2, 0, 4], ['graphics_flagship', 0.5, 0, -6], ['processor_900', -0.5, 0.36, 10], ['processor_six', 0.02, 0.36, 0], ['psu_750', 0.42, 0.36, -14]].flatMap(([name, x, z, a]) => boxedOf(props, `box_${name}`, name, { at: [x, 0, z], turn: [0, a, 0], open: 0.85 })),
+}
+// And what else they sell, set out on the same table
+const table = list => ({ ...opened, props: list.map(([prop, x, z, a = 0, y = 0, play]) => ({ prop, at: [x, y, z], turn: [0, a, 0], ...(play && { play }) })) }), up = { open: { lid: 1 } }
+const laptops = table([['laptop_brick', -0.78, -0.05, 14, 0, up], ['laptop_clam_teal', -0.36, -0.08, 8, 0, up], ['laptop_office', 0.04, -0.08, 0, 0, up], ['laptop_gaming', 0.46, -0.08, -8, 0, up], ['laptop_fold', 0.86, -0.05, -14, 0, { open: { lid: 0.4 } }], ['laptop_netbook_pink', -0.46, 0.4, 12, 0, up], ['laptop_rugged', -0.04, 0.42, 4, 0, up], ['laptop_slim_coral', 0.42, 0.42, -10, 0, up]])
+const bits = table([['wheel_racing', -0.72, -0.1, 14], ['joystick_flight', -0.38, -0.08, 10], ['printer_inkjet', 0.06, -0.12], ['router_gaming', 0.5, -0.1, -8], ['speakers_beige', 0.84, -0.1, -14], ['joystick_classic', -0.64, 0.26, 16], ['gamepad_red', -0.4, 0.3, 14], ['headset_gaming', -0.12, 0.26, 8], ['microphone_desk', 0.12, 0.28, -6], ['webcam_ball', 0.28, 0.3, -10], ['duster_air', 0.42, 0.28, 40], ['wipes_screen', 0.54, 0.28, 30], ['screwdriver_set', 0.74, 0.34, -16, 0, up], ['mat_gaming', -0.1, 0.62, 4], ['gamepad_grey', 0.0, 0.62, 12, 0.004], ['screwdriver_ph2', 0.28, 0.56, 40], ['screwdriver_slot_6', 0.36, 0.56, 34], ['screwdriver_torx_t8', 0.44, 0.56, 28], ['floppy_pack_10', -0.44, 0.56, 20]])
+mosaic([[store], [beige], [store, [-0.6, 1.7, -8.1], [-2.6, 1.25, -10.2], 66], [opened, [0, 0.95, 1.5], [0, 0.1, 0.02], 52], [laptops, [0, 0.95, 1.55], [0, 0.1, 0.1], 60], [bits, [0, 0.95, 1.5], [0.04, 0.1, 0.12], 63]].map(([place, eye = place.eye, look = place.look, fov = place.fov]) => {
+  const art = loadArt(join(ROOT, 'src'), { textures: neededBy(place, props), sprites: (place.sprites ?? []).map(s => s.sprite) })
+  return color(stage(scene(place, props, fits, art.textures)(1, eye), art, { ...place, eye, look, fov, seconds: 1, width: 480, height: 300 }), 480)
+}), 480, 300, 2, 1, 'techstore.png', true)

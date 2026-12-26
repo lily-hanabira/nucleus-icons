@@ -614,6 +614,6 @@ section('cutout')
 }
 
 // The parts of the world kit, one file for each kind of place
-for (const kit of ['home', 'fixtures', 'city', 'places', 'alien', 'life', 'face', 'sea', 'dress', 'cosmos', 'weather', 'hulls', 'grocery', 'brands', 'market', 'store', 'motor', 'facades', 'signage', 'posters']) await import(`./kit/${kit}.mjs`)
+for (const kit of ['home', 'fixtures', 'city', 'places', 'alien', 'life', 'face', 'sea', 'dress', 'cosmos', 'weather', 'hulls', 'grocery', 'brands', 'market', 'store', 'motor', 'facades', 'signage', 'posters', 'computing', 'desktops', 'finishes', 'media', 'sundries', 'packaging', 'shoes', 'relics', 'library', 'furnish']) await import(`./kit/${kit}.mjs`)
 
 writeTextures()

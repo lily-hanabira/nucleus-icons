@@ -1,9 +1,12 @@
 // One skin grown over many blobs, so that legs, neck and tail come out of a body without a seam. Each vertex is held by the
 // bones of the blobs near it, and bends with all of them. Runs in any JS host.
-// A blob is { from, to, r, bone, line }: a round limb with a radius at each end. flat squeezes it along x, y and z, and
+// A blob is { from, to, r, bone, line }: a round limb with a radius at each end. flat squeezes it along x, y and z, swell is for one
+// whose thickness changes on the way, as a list from one end to the other with r as the most of it, and
 // soft is how wide it melts into the others. A hollow blob is cut out of them instead, for a socket. A line is { path, texture, tile, round }, along which the texture runs.
 // wrap: 'side' is for a texture painted as a whole animal, its nose at the right and its back in the middle, and plane lays
 // one on flat along two axes, for fins. A skin stays above the ground unless it is afloat
+import { footField, legSection } from './limb-sections.js'
+import { tileSpan } from './surface-policy.js'
 import { TAU, add, clamp, cross, dot, mix, nudge, sub, times, unit } from './bones.js'
 
 // A body is a blob shaped like a lathe, with its profile, stretch and bumps, and goes on for ever at both ends
@@ -24,12 +27,53 @@ const shaped = ({ at, profile, bumps = [], stretch: [sx, , sz] = [1, 1, 1] }) =>
     return (Math.hypot(q[0] / sx, q[2] / sz) - wide(q[1])) * Math.min(sx, sz) * 0.9
   } }
 }
-const reach = blob => (blob.body ? shaped(blob.body).far : limbed(blob))
-const limbed = ({ from: [ax, ay, az], to: [bx, by, bz], r: [r0, r1], flat }) => {
+const reach = blob => blob.foot ? footField(blob.foot) : (blob.body ? shaped(blob.body).far : limbed(blob))
+const swollen = ({ from: [ax, ay, az], to: [bx, by, bz], swell, shiftZ, section }) => {
+  // The contour can sweep forward and back without bending the bone or changing UVs.
+  const offsets = shiftZ && [...shiftZ, shiftZ.at(-1)]
+  const x = bx - ax, y = by - ay, z = bz - az, whole = x * x + y * y + z * z || 1, last = swell.length - 1, thick = [...swell, swell[last]]
+  return (px, py, pz) => {
+    const qx = px - ax, qy = py - ay, qz = pz - az, t = clamp((qx * x + qy * y + qz * z) / whole, 0, 1), i = Math.floor(t * last)
+    const fraction = t * last - i
+    const dz = offsets ? offsets[i] + (offsets[i + 1] - offsets[i]) * fraction : 0
+    const dx = qx - x * t, front = qz - z * t - dz
+    const radius = thick[i] + (thick[i + 1] - thick[i]) * fraction
+    const distance = Math.hypot(dx, qy - y * t, front)
+    if (!section || distance > radius * 1.4) return distance - radius
+    return distance - radius * legSection(dx, front, t, section)
+  }
+}
+const limbed = ({ from: [ax, ay, az], to: [bx, by, bz], r: [r0, r1], flat, swell, shiftZ, section, carpal, upperArm }) => {
+  if (swell) return swollen({ from: [ax, ay, az], to: [bx, by, bz], swell, shiftZ, section })
   const x = bx - ax, y = by - ay, z = bz - az, whole = x * x + y * y + z * z || 1, [fx, fy, fz] = flat ?? [1, 1, 1], least = Math.min(fx, fy, fz)
   return (px, py, pz) => {
     const qx = px - ax, qy = py - ay, qz = pz - az, t = clamp((qx * x + qy * y + qz * z) / whole, 0, 1)
-    return (Math.hypot((qx - x * t) / fx, (qy - y * t) / fy, (qz - z * t) / fz) - r0 - (r1 - r0) * t) * least
+    const dx = (qx - x * t) / fx, front = (qz - z * t) / fz
+    const radius = r0 + (r1 - r0) * t, dy = (qy - y * t) / fy
+    if (upperArm) {
+      const along = upperArm.start + (upperArm.end - upperArm.start) * t
+      const distance = Math.hypot(dx, dy, front)
+      const lateral = upperArm.side * dx / (distance || 1)
+      const forward = front / (distance || 1)
+      const peak = (centre, spread) => Math.exp(-(((along - centre) / spread) ** 2))
+      const cap = lateral * (0.124 * peak(0.13, 0.105) - 0.072 * peak(0.285, 0.09))
+      const flexor = Math.max(0, forward) * peak(0.31, 0.105)
+      const extensor = Math.max(0, -forward) * peak(0.255, 0.145)
+      return distance - radius * (1 + upperArm.amount * (cap + 0.13 * flexor + 0.1 * extensor))
+    }
+    if (carpal) {
+      const amount = carpal.start + (carpal.end - carpal.start) * t
+      const adjustment = (axis, ratio) => {
+        const d = dx * axis[0] + dy * axis[1] + front * axis[2]
+        return d * d * (1 / (ratio * ratio) - 1)
+      }
+      const squared = dx * dx + dy * dy + front * front +
+        adjustment(carpal.deep, 1 - 0.19 * amount) + adjustment(carpal.wide, 1 + 0.12 * amount)
+      return Math.sqrt(Math.max(0, squared)) - radius
+    }
+    const distance = Math.hypot(dx, dy, front)
+    if (!section || distance > radius * 1.4) return (distance - radius) * least
+    return (distance - radius * legSection(dx, front, t, section)) * least
   }
 }
 // How far a point is from the skin, below zero inside
@@ -142,7 +186,8 @@ const laid = ({ path, tile = 0.4, round = 2, plane }) => {
 
 // Clothes are sewn: every line is a piece of cloth of its own, cut cleanly where it meets the next and at its ends, over one
 // skin without a break. A piece has follow: { from, way, stops }, the bones along it, and a piece round a body takes its
-// texture as a lathe does. ends are planes to cut at, as { at, way }, or a height before the bumps as { level }, and give is how widely two pieces share a fold
+// texture as a lathe does. ends are planes to cut at, as { at, way }, or a height before the bumps as { level }, give is how widely two pieces share a fold, and from alone
+// metres on a piece is held by nothing but its own bones
 const along = ({ from, way, stops, split }) => p => {
   const c = dot(sub(p, from), way), i = stops.findIndex(([, at]) => at > c), k = i > 0 ? (c - stops[i - 1][1]) / (stops[i][1] - stops[i - 1][1]) : 0, left = split && clamp(0.5 + p[0] / split / 2, 0, 1)
   return (i > 0 ? [[stops[i - 1][0], 1 - k], [stops[i][0], k]] : [[stops.at(i)[0], 1]]).flatMap(([name, w]) => (name.endsWith('_') ? [[`${name}r`, w * (1 - left)], [`${name}l`, w * left]] : [[name, w]]))
@@ -165,11 +210,11 @@ function sewn(part, fits) {
   const { points, faces } = grown(part), { lines, blobs, texture: main } = part, give = part.give ?? 0.03
   const pieces = lines.map((line, i) => {
     const own = blobs.filter(b => (b.line ?? 0) === i), fars = own.map(reach), body = own.find(b => b.body)?.body, texture = line.texture ?? main
-    return { texture, ends: line.ends ?? [], hold: along(line.follow), far: p => Math.min(...fars.map(f => f(...p))), ...(body ? wrapped({ body, tile: line.tile, fit: fits?.[texture.split('@').at(-1)] }) : { round: line.round ?? 1, lay: laid(line) }) }
+    return { texture, ends: line.ends ?? [], hold: along(line.follow), alone: line.alone && (p => clamp((line.alone - dot(sub(p, line.follow.from), line.follow.way)) / (give * 3), 0, 1)), far: p => Math.min(...fars.map(f => f(...p))), ...(body ? wrapped({ body, tile: tileSpan(texture, line.tile, fits?.[texture]), fit: fits?.[texture.split('@').at(-1)] }) : { round: line.round ?? 2, lay: laid({ ...line, tile: tileSpan(texture, line.tile, fits?.[texture]) }) }) }
   })
   const spots = points.map(({ p, n }) => ({ p, n, d: pieces.map(l => l.far(p)) }))
   const weights = ({ p, d }) => {
-    const first = Math.min(...d), shares = new Map(), each = d.map(v => Math.exp((first - v) / give)).map(w => (w > 0.03 ? w : 0)), sum = each.reduce((a, b) => a + b)
+    const first = Math.min(...d), main = d.indexOf(first), also = pieces[main].alone?.(p) ?? 1, shares = new Map(), each = d.map((v, i) => Math.exp((first - v) / give) * (i === main ? 1 : also)).map(w => (w > 0.03 ? w : 0)), sum = each.reduce((a, b) => a + b)
     for (const [i, w] of each.entries()) if (w) for (const [bone, share] of pieces[i].hold(p)) if (share) shares.set(bone, (shares.get(bone) ?? 0) + share * w / sum)
     return [...shares]
   }
@@ -181,15 +226,46 @@ function sewn(part, fits) {
     for (const { at, way, level } of ends) if (shape.length) shape = trim(shape, c => (level === undefined ? -dot(sub(c.p, at), way) : level - height(c.p)))
     if (shape.length < 3) return []
     const uv = shape.map(c => lay(c.p)), first = Math.max(...uv.map(([u]) => u)), t = uv.map(([u, v]) => [first - u > round / 2 ? u + round : u, v])
-    return shape.slice(2).map((_, k) => [0, k + 1, k + 2]).map(list => ({ p: list.map(k => shape[k].p), n: list.map(k => shape[k].n), t: list.map(k => t[k]), texture, double: part.double, weights: list.map(k => held(shape[k])) }))
+    return shape.slice(2).map((_, k) => [0, k + 1, k + 2]).map(list => ({ p: list.map(k => shape[k].p), n: list.map(k => shape[k].n), t: list.map(k => t[k]), texture, line: i, double: part.double, weights: list.map(k => held(shape[k])) }))
   }))
+}
+
+// What is done to a skin once it has grown. Each cut is a plane { at, way, texture }: what lies beyond it takes that texture, or
+// goes when there is none. veil is for a thin one, laid over what is there. only names the texture it is for, side keeps it to the left
+// with 1 or the right with -1, and round is how many times it goes round where the skin goes once
+function finished(triangles, { cuts = [], lines = [], lift = 0.0007 }) {
+  const blend = (a, b, t) => {
+    const all = new Map()
+    for (const [list, share] of [[a, 1 - t], [b, t]]) for (const [bone, w] of list) all.set(bone, (all.get(bone) ?? 0) + w * share)
+    return [...all]
+  }
+  const half = (shape, far) => shape.flatMap((a, i) => {
+    const b = shape[(i + 1) % shape.length], x = far(a.p), y = far(b.p), t = x / (x - y)
+    return [...(x >= 0 ? [a] : []), ...(x >= 0 !== y >= 0 ? [{ p: a.p.map((v, k) => mix(v, b.p[k], t)), n: unit(a.n.map((v, k) => mix(v, b.n[k], t))), t: a.t.map((v, k) => mix(v, b.t[k], t)), ...(a.w && { w: blend(a.w, b.w, t) }) }] : [])]
+  })
+  let out = triangles
+  for (const { at, way, texture, veil, only, side, round } of cuts) {
+    const far = p => dot(sub(p, at), way), wear = tri => {
+      const times = round ? round / (lines[tri.line]?.round ?? 2) : 1, worn = { ...tri, texture, t: round ? tri.t.map(([u, v]) => [u * times, v * round * 0.33]) : tri.t }
+      return veil ? [tri, { ...worn, underTexture: tri.texture, shadow: false, p: tri.p.map((p, i) => p.map((v, k) => v + tri.n[i][k] * lift)) }] : [worn]
+    }
+    out = out.flatMap(tri => {
+      if ((only && tri.texture !== only) || (side && tri.p.reduce((s, [x]) => s + x, 0) * side < 0)) return [tri]
+      const over = tri.p.map(far)
+      if (over.every(v => v <= 0)) return [tri]
+      if (over.every(v => v >= 0)) return texture ? wear(tri) : []
+      const shape = tri.p.map((p, i) => ({ p, n: tri.n[i], t: tri.t[i], w: tri.weights?.[i] })), fan = (corners, texture) => corners.slice(2).map((_, k) => [corners[0], corners[k + 1], corners[k + 2]]).map(c => ({ ...tri, texture, p: c.map(v => v.p), n: c.map(v => v.n), t: c.map(v => v.t), ...(tri.weights && { weights: c.map(v => v.w) }) }))
+      return [...fan(half(shape, p => -far(p)), tri.texture), ...(texture ? fan(half(shape, far), tri.texture).flatMap(wear) : [])]
+    })
+  }
+  return out
 }
 
 const grownOnce = new WeakMap()
 export function flesh(part, fits) {
   if (grownOnce.has(part.blobs)) return grownOnce.get(part.blobs)
-  if (part.sewn) return grownOnce.set(part.blobs, sewn(part, fits)).get(part.blobs)
-  const { blobs, lines, patches = [], texture, cell } = part, { points, faces } = grown(part), hold = held(blobs), solid = blobs.filter(b => !b.hollow), fars = solid.map(reach), lay = lines.map(laid), boned = blobs.some(b => b.bone)
+  if (part.sewn) return grownOnce.set(part.blobs, finished(sewn(part, fits), part)).get(part.blobs)
+  const { blobs, lines, patches = [], texture, cell } = part, { points, faces } = grown(part), hold = held(blobs), solid = blobs.filter(b => !b.hollow), fars = solid.map(reach), lay = lines.map(laid), boned = blobs.some(b => b.bone) || lines.some(l => l.follow)
   // A part of it that says follow is held along its length, as a sleeve is
   const led = lines.map(l => l.follow && along(l.follow)), weights = boned && points.map(({ p }) => {
     const near = led.some(Boolean) && fars.reduce((b, far, i) => (far(...p) < b.d ? { d: far(...p), i } : b), { d: Infinity }), lead = near && led[solid[near.i].line ?? 0]
@@ -202,11 +278,12 @@ export function flesh(part, fits) {
     }, { d: Infinity }), line = solid[near.i].line ?? 0, { round = 2, texture: own, wrap, plane } = lines[line], t = p.map(lay[line]), first = Math.max(...t.map(c => c[0]))
     return { p, n: ids.map(i => points[i].n), t: t.map(([u, v]) => [!plane && first - u > round / 2 ? u + round : u, v]).map(([u, v]) => (wrap === 'side' ? [1 - v, 0.5 + u] : [u, v])), texture: own ?? texture, ...(boned && { weights: ids.map(i => weights[i]) }), line }
   })
+  const made = finished(triangles, part)
   // Patches are laid on from one side, and reach through to the other unless deep says how far they go. within is a box
   // that holds them, as two corners
-  const [whole, ...rest] = [triangles, ...patches.map(({ texture: name, at, size, way = 'x', deep = [-9, 9], lines: only, turn = 0, within }, i) => {
+  const [whole, ...rest] = [made, ...patches.map(({ texture: name, at, size, way = 'x', deep = [-9, 9], lines: only, turn = 0, within }, i) => {
     const [a, b, c] = { x: [2, 1, 0], y: [0, 2, 1], z: [0, 1, 2] }[way], cos = Math.cos(turn / 57.3), sin = Math.sin(turn / 57.3), lift = cell * (0.05 + i * 0.012)
-    return triangles.flatMap(({ line, ...t }) => {
+    return made.flatMap(({ line, ...t }) => {
       if (only && !only.includes(line)) return []
       if (within && !t.p.every(v => v.every((c, k) => c >= within[0][k] && c <= within[1][k]))) return []
       const uv = t.p.map(v => [(cos * (v[a] - at[a]) + sin * (v[b] - at[b])) / size[0] + 0.5, 0.5 - (cos * (v[b] - at[b]) - sin * (v[a] - at[a])) / size[1]])
